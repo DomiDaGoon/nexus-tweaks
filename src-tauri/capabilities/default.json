@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimale Rechte für das Hauptfenster. Keine Shell-, FS- oder HTTP-Plugins – das Frontend erreicht ausschließlich die explizit registrierten NEXUS-Commands.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

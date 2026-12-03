@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ── NEXUS Design Tokens ─────────────────────────────────────────── */
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  --color-bg: #07070b;
+  --color-surface: #0e0e15;
+  --color-surface-2: #14141d;
+  --color-surface-3: #1b1b27;
+  --color-line: #ffffff12;
+  --color-line-strong: #ffffff22;
+
+  --color-text: #e8e8f0;
+  --color-muted: #8a8aa0;
+  --color-faint: #5a5a70;
+
+  --color-violet: #a855f7;
+  --color-violet-soft: #a855f71f;
+  --color-cyan: #22d3ee;
+  --color-cyan-soft: #22d3ee1f;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+  --color-danger: #f87171;
+
+  --radius-card: 1rem;
+  --shadow-glow-violet: 0 0 24px -6px #a855f766;
+  --shadow-glow-cyan: 0 0 24px -6px #22d3ee66;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #a855f712, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #22d3ee0d, transparent 60%),
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Glas-Panel */
+@utility glass {
+  background: linear-gradient(180deg, #ffffff08, #ffffff03);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius-card);
+}
+
+@utility text-gradient {
+  background: linear-gradient(90deg, var(--color-violet), var(--color-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Schlanke Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff1f transparent;
+}
+
+/* Respektiert Systemeinstellung „Animationen reduzieren“ (Spec §19). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

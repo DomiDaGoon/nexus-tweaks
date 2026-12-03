@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { listen } from "@tauri-apps/api/event";
+import { Sidebar } from "./components/layout/Sidebar";
+import { Topbar, type AppNotice } from "./components/layout/Topbar";
+import { FeedbackProvider, useFeedback } from "./components/ui/feedback";
+import { UpdateBanner } from "./components/UpdateBanner";
+import { useLiveMetrics } from "./hooks/useLiveMetrics";
+import { useLoad } from "./hooks/useLoad";
+import { AppContext, PROFILE_NAMES } from "./lib/app-context";
+import { api, isTauri, type Settings } from "./lib/ipc";
+import type { ModuleId } from "./lib/modules";
+import { Benchmark } from "./pages/Benchmark";
+import { Cleaner } from "./pages/Cleaner";
+import { Dashboard } from "./pages/Dashboard";
+import { GameProfiles } from "./pages/GameProfiles";
+import { Gaming } from "./pages/Gaming";
+import { Hardware } from "./pages/Hardware";
+import { InputDelay } from "./pages/InputDelay";
+import { NetworkPage } from "./pages/NetworkPage";
+import { ProcessManager } from "./pages/ProcessManager";
+import { QuickOptimize } from "./pages/QuickOptimize";
+import { RestoreCenter } from "./pages/RestoreCenter";
+import { SettingsPage } from "./pages/SettingsPage";
+import { WindowsTweaks } from "./pages/WindowsTweaks";
+
+/** Seiten, die Live-Messwerte anzeigen – nur dort wird gepollt. */
+const LIVE_PAGES: ModuleId[] = ["dashboard", "gaming", "hardware"];
+
+export default function App() {
+  return (
+    <FeedbackProvider>
+      <Shell />
+    </FeedbackProvider>
+  );
+}
+
+function Shell() {
+  const fb = useFeedback();
+  const [active, setActive] = useState<ModuleId>("dashboard");
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1200);
+  const [version, setVersion] = useState<string | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const system = useLoad(() => api.getSystemInfo());
+
+  const reloadSettings = useCallback(async () => {
+    try {
+      setSettings(await api.getSettings());
+    } catch {
+      /* außerhalb von Tauri */
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadSettings();
+    api.getAppVersion().then(setVersion).catch(() => setVersion(null));
+    const onResize = () => window.innerWidth < 900 && setCollapsed(true);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [reloadSettings]);
+
+  // Ereignisse der automatischen Profilaktivierung
+  useEffect(() => {
+    if (!isTauri()) return;
+    let un: (() => void) | undefined;
+    listen<{ active: boolean; message: string }>("nexus://session", (e) => {
+      fb.toast(e.payload.active ? "info" : "success", e.payload.message);
+      void reloadSettings();
+    }).then((u) => (un = u));
+    return () => un?.();
+  }, [fb, reloadSettings]);
+
+  const live = useLiveMetrics(settings?.monitoringIntervalMs ?? 1000, settings?.historySecs ?? 180, LIVE_PAGES.includes(active));
+
+  const backendOk = !isTauri() ? false : system.loading && !system.data ? null : !system.error;
+  const notices = useMemo<AppNotice[]>(() => {
+    const list: AppNotice[] = [];
+    if (!isTauri()) list.push({ id: "no-tauri", level: "error", text: "Die Oberfläche läuft im Browser – Systemfunktionen sind nur in der Desktop-App verfügbar." });
+    system.data?.notes.forEach((n, i) => list.push({ id: `note-${i}`, level: "warn", text: n }));
+    if (system.error && isTauri()) list.push({ id: "sys-err", level: "error", text: system.error });
+    if (settings?.session) list.push({ id: "session", level: "info", text: `${PROFILE_NAMES[settings.session.profileId] ?? "Profil"} ist aktiv.` });
+    return list;
+  }, [system.data, system.error, settings?.session]);
+
+  const ctx = useMemo(
+    () => ({ settings, setSettings, reloadSettings, navigate: setActive, system: system.data, systemError: system.error }),
+    [settings, reloadSettings, system.data, system.error],
+  );
+
+  const page = (() => {
+    switch (active) {
+      case "dashboard": return <Dashboard latest={live.latest} history={live.history} liveError={live.error} />;
+      case "quick": return <QuickOptimize />;
+      case "windows": return <WindowsTweaks />;
+      case "gaming": return <Gaming latest={live.latest} history={live.history} />;
+      case "profiles": return <GameProfiles />;
+      case "hardware": return <Hardware latest={live.latest} />;
+      case "input": return <InputDelay />;
+      case "network": return <NetworkPage />;
+      case "process": return <ProcessManager />;
+      case "benchmark": return <Benchmark />;
+      case "cleaner": return <Cleaner />;
+      case "restore": return <RestoreCenter />;
+      case "settings": return <SettingsPage version={version} />;
+    }
+  })();
+
+  return (
+    <AppContext.Provider value={ctx}>
+      <MotionConfig reducedMotion={settings?.reduceMotion ? "always" : "user"}>
+        <div className="flex h-full flex-col">
+          <Topbar
+            onNavigate={setActive}
+            onToggleSidebar={() => setCollapsed((c) => !c)}
+            notices={notices}
+            backendOk={backendOk}
+            monitoringPaused={live.paused || !LIVE_PAGES.includes(active)}
+            sessionLabel={settings?.session ? `${PROFILE_NAMES[settings.session.profileId] ?? "Profil"} aktiv` : null}
+          />
+          <UpdateBanner />
+          <div className="flex min-h-0 flex-1">
+            <Sidebar active={active} onSelect={setActive} collapsed={collapsed} />
+            <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+              <AnimatePresence mode="wait">
+                <motion.div key={active} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
+                  {page}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </div>
+        </div>
+      </MotionConfig>
+    </AppContext.Provider>
+  );
+}

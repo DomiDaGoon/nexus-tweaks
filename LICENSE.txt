@@ -1,0 +1,9 @@
+NEXUS TWEAKS
+Copyright (c) 2026
+
+Alle Rechte vorbehalten. Diese Software wird ohne Gewährleistung bereitgestellt.
+Die Nutzung erfolgt auf eigene Verantwortung. Alle Systemänderungen werden vor
+der Ausführung gesichert und können im Restore Center rückgängig gemacht werden.
+
+Verwendete Open-Source-Komponenten (Tauri, React, Rust-Crates, npm-Pakete)
+unterliegen ihren jeweiligen Lizenzen (überwiegend MIT/Apache-2.0).

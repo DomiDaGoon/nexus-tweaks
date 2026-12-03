@@ -1,0 +1,247 @@
+//! Spielekatalog: Erkennungsmerkmale, Konfigurationsdateien und Hinweise.
+//! NEXUS liest und sichert nur Konfigurationsdateien – Spieldateien,
+//! Anti-Cheat-Komponenten und Spielmechaniken werden nie verändert.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Base {
+    Install,
+    LocalAppData,
+    RoamingAppData,
+    Documents,
+    UserProfile,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Support {
+    Yes,
+    No,
+    Unknown,
+}
+
+impl Support {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Support::Yes => "yes",
+            Support::No => "no",
+            Support::Unknown => "unknown",
+        }
+    }
+}
+
+pub struct GameDef {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub steam_appids: &'static [u32],
+    /// Teilstrings von Epic `AppName`/`DisplayName` (klein geschrieben).
+    pub epic_match: &'static [&'static str],
+    /// Riot-Produkt-ID (Metadata-Ordner).
+    pub riot_product: Option<&'static str>,
+    /// Fallback-Installationspfade (Umgebungsvariablen in %…% erlaubt).
+    pub default_paths: &'static [&'static str],
+    /// Ausführbare Dateien relativ zum Installationsordner.
+    pub exe_rel: &'static [&'static str],
+    /// Prozessnamen für die Starterkennung.
+    pub process_names: &'static [&'static str],
+    pub configs: &'static [(Base, &'static str)],
+    pub reflex: Support,
+    pub anti_lag2: Support,
+    pub tips: &'static [&'static str],
+}
+
+pub const GAMES: &[GameDef] = &[
+    GameDef {
+        id: "fortnite", name: "Fortnite", steam_appids: &[], epic_match: &["fortnite"], riot_product: None,
+        default_paths: &[r"%ProgramFiles%\Epic Games\Fortnite"],
+        exe_rel: &[r"FortniteGame\Binaries\Win64\FortniteClient-Win64-Shipping.exe"],
+        process_names: &["FortniteClient-Win64-Shipping.exe"],
+        configs: &[(Base::LocalAppData, r"FortniteGame\Saved\Config\WindowsClient\GameUserSettings.ini")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "Rendermodus „Performance“ liefert auf schwächerer Hardware deutlich mehr FPS; DirectX 12 lohnt sich auf aktuellen GPUs.",
+            "NVIDIA Reflex „An“ senkt die Systemlatenz, wenn die GPU voll ausgelastet ist.",
+            "FPS-Limit knapp unter dem stabil erreichbaren Wert hält Frametimes gleichmäßig.",
+        ],
+    },
+    GameDef {
+        id: "cs2", name: "Counter-Strike 2", steam_appids: &[730], epic_match: &[], riot_product: None, default_paths: &[],
+        exe_rel: &[r"game\bin\win64\cs2.exe"], process_names: &["cs2.exe"],
+        configs: &[(Base::Install, r"game\csgo\cfg")],
+        reflex: Support::Yes, anti_lag2: Support::Yes,
+        tips: &[
+            "CS2 ist meist CPU-limitiert – weniger Hintergrundlast bringt hier am meisten.",
+            "NVIDIA Reflex bzw. AMD Anti-Lag 2 im Spiel aktivieren.",
+            "fps_max knapp unter der stabil erreichbaren FPS setzen; V-Sync aus für niedrigste Latenz.",
+        ],
+    },
+    GameDef {
+        id: "valorant", name: "Valorant", steam_appids: &[], epic_match: &[], riot_product: Some("valorant.live"),
+        default_paths: &[r"C:\Riot Games\VALORANT\live"],
+        exe_rel: &[r"ShooterGame\Binaries\Win64\VALORANT-Win64-Shipping.exe"],
+        process_names: &["VALORANT-Win64-Shipping.exe"],
+        configs: &[(Base::LocalAppData, r"VALORANT\Saved\Config")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "Valorant ist meist CPU-limitiert; hohe FPS profitieren von wenig Hintergrundlast.",
+            "Reflex „An + Boost“ hält die CPU-Taktraten hoch (mehr Verbrauch).",
+            "Vanguard (Anti-Cheat) wird von NEXUS nicht angefasst.",
+        ],
+    },
+    GameDef {
+        id: "minecraft", name: "Minecraft", steam_appids: &[], epic_match: &[], riot_product: None,
+        default_paths: &[r"%APPDATA%\.minecraft"], exe_rel: &[], process_names: &["Minecraft.Windows.exe", "javaw.exe"],
+        configs: &[(Base::RoamingAppData, r".minecraft\options.txt")],
+        reflex: Support::No, anti_lag2: Support::No,
+        tips: &[
+            "Java Edition: Performance-Mods wie Sodium steigern die FPS deutlich.",
+            "RAM-Zuweisung im Launcher nicht übertreiben – 4–8 GB reichen für die meisten Modpacks.",
+            "Sichtweite ist der größte FPS-Faktor.",
+        ],
+    },
+    GameDef {
+        id: "gta5", name: "GTA V", steam_appids: &[271590, 3240220], epic_match: &["gta", "9d2d0eb64d5c44529cece33fe2a46482"], riot_product: None,
+        default_paths: &[r"%ProgramFiles%\Rockstar Games\Grand Theft Auto V"],
+        exe_rel: &["GTA5.exe", "GTA5_Enhanced.exe"], process_names: &["GTA5.exe", "GTA5_Enhanced.exe"],
+        configs: &[(Base::Documents, r"Rockstar Games\GTA V\settings.xml")],
+        reflex: Support::Unknown, anti_lag2: Support::Unknown,
+        tips: &[
+            "Die VRAM-Anzeige im Grafikmenü beachten – Überschreiten führt zu Nachladerucklern.",
+            "MSAA und Gras-Qualität kosten am meisten Leistung.",
+        ],
+    },
+    GameDef {
+        id: "apex", name: "Apex Legends", steam_appids: &[1172470], epic_match: &[], riot_product: None, default_paths: &[],
+        exe_rel: &["r5apex_dx12.exe", "r5apex.exe"], process_names: &["r5apex.exe", "r5apex_dx12.exe"],
+        configs: &[(Base::UserProfile, r"Saved Games\Respawn\Apex\local")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "NVIDIA Reflex im Spiel aktivieren.",
+            "Ein FPS-Limit (Startoption +fps_max) knapp unter dem stabilen Wert glättet Frametimes.",
+        ],
+    },
+    GameDef {
+        id: "cod", name: "Call of Duty", steam_appids: &[1938090], epic_match: &[], riot_product: None,
+        default_paths: &[r"%ProgramFiles(x86)%\Call of Duty"],
+        exe_rel: &["cod.exe"], process_names: &["cod.exe"],
+        configs: &[(Base::Documents, r"Call of Duty\players")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "NVIDIA Reflex im Spiel aktivieren.",
+            "„On-Demand Texture Streaming“ lädt Texturen während des Spielens nach – belastet Netzwerk und Datenträger.",
+        ],
+    },
+    GameDef {
+        id: "rocket_league", name: "Rocket League", steam_appids: &[252950], epic_match: &["rocket league", "sugar"], riot_product: None,
+        default_paths: &[r"%ProgramFiles%\Epic Games\rocketleague"],
+        exe_rel: &[r"Binaries\Win64\RocketLeague.exe"], process_names: &["RocketLeague.exe"],
+        configs: &[(Base::Documents, r"My Games\Rocket League\TAGame\Config\TASystemSettings.ini")],
+        reflex: Support::No, anti_lag2: Support::Unknown,
+        tips: &[
+            "FPS-Limit auf ein Vielfaches der Monitorfrequenz oder „Uncapped“ setzen.",
+            "Kein Reflex – Treiber-Low-Latency-Modus (NVIDIA) bzw. Anti-Lag (AMD) kann helfen, wenn die GPU limitiert.",
+        ],
+    },
+    GameDef {
+        id: "overwatch2", name: "Overwatch 2", steam_appids: &[2357570], epic_match: &[], riot_product: None,
+        default_paths: &[r"%ProgramFiles(x86)%\Overwatch"],
+        exe_rel: &["Overwatch.exe", r"_retail_\Overwatch.exe"], process_names: &["Overwatch.exe"],
+        configs: &[(Base::Documents, r"Overwatch\Settings\Settings_v0.ini")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "Mit Strg+Shift+N zeigt das Spiel die tatsächliche Systemlatenz an – ideal für Vorher/Nachher.",
+            "NVIDIA Reflex „Aktiviert + Boost“ verfügbar.",
+        ],
+    },
+    GameDef {
+        id: "r6siege", name: "Rainbow Six Siege", steam_appids: &[359550], epic_match: &[], riot_product: None,
+        default_paths: &[r"%ProgramFiles(x86)%\Ubisoft\Ubisoft Game Launcher\games\Tom Clancy's Rainbow Six Siege"],
+        exe_rel: &["RainbowSix.exe", "RainbowSix_Vulkan.exe"], process_names: &["RainbowSix.exe", "RainbowSix_Vulkan.exe"],
+        configs: &[(Base::Documents, r"My Games\Rainbow Six - Siege")],
+        reflex: Support::Yes, anti_lag2: Support::Unknown,
+        tips: &[
+            "Vulkan- und DirectX-Version im Vergleich testen – je nach GPU unterschiedlich schnell.",
+            "NVIDIA Reflex im Spiel aktivieren.",
+        ],
+    },
+    GameDef {
+        id: "pubg", name: "PUBG: Battlegrounds", steam_appids: &[578080], epic_match: &[], riot_product: None, default_paths: &[],
+        exe_rel: &[r"TslGame\Binaries\Win64\TslGame.exe"], process_names: &["TslGame.exe"],
+        configs: &[(Base::LocalAppData, r"TslGame\Saved\Config\WindowsNoEditor\GameUserSettings.ini")],
+        reflex: Support::Unknown, anti_lag2: Support::Unknown,
+        tips: &[
+            "Im Grafikmenü prüfen, welche Latenzfunktionen deine Spielversion anbietet.",
+            "Sichtweite und Schatten kosten in großen Karten am meisten.",
+        ],
+    },
+    GameDef {
+        id: "lol", name: "League of Legends", steam_appids: &[], epic_match: &[], riot_product: Some("league_of_legends.live"),
+        default_paths: &[r"C:\Riot Games\League of Legends"],
+        exe_rel: &[r"Game\League of Legends.exe"], process_names: &["League of Legends.exe"],
+        configs: &[(Base::Install, r"Config\game.cfg"), (Base::Install, r"Config\PersistedSettings.json")],
+        reflex: Support::No, anti_lag2: Support::Unknown,
+        tips: &[
+            "Sehr leichtes Spiel – ein FPS-Limit (z. B. 144 oder 240) spart Strom und Wärme ohne Nachteil.",
+        ],
+    },
+];
+
+pub fn find(id: &str) -> Option<&'static GameDef> {
+    GAMES.iter().find(|g| g.id == id)
+}
+
+/// Erlaubte Zeichen für eigene Spiel-IDs.
+pub fn custom_id(name: &str) -> String {
+    let s: String = name
+        .to_ascii_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect();
+    format!("custom_{}", s.trim_matches('_'))
+}
+
+/// Ersetzt `%VAR%` mit Werten aus `lookup`. Unbekannte Variablen → None.
+pub fn expand_env(path: &str, lookup: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = path;
+    while let Some(start) = rest.find('%') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        let end = after.find('%')?;
+        out.push_str(&lookup(&after[..end])?);
+        rest = &after[end + 1..];
+    }
+    out.push_str(rest);
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn catalog_unique_and_complete() {
+        let ids: HashSet<_> = GAMES.iter().map(|g| g.id).collect();
+        assert_eq!(ids.len(), GAMES.len());
+        assert_eq!(GAMES.len(), 12);
+        for g in GAMES {
+            assert!(!g.process_names.is_empty(), "{}", g.id);
+            assert!(!g.tips.is_empty(), "{}", g.id);
+            for (_, rel) in g.configs {
+                assert!(!rel.contains(".."), "{}", g.id);
+            }
+        }
+    }
+
+    #[test]
+    fn ids() {
+        assert_eq!(custom_id("My Game 2!"), "custom_my_game_2");
+    }
+
+    #[test]
+    fn env() {
+        let f = |k: &str| (k == "ProgramFiles").then(|| r"C:\Program Files".to_string());
+        assert_eq!(expand_env(r"%ProgramFiles%\Epic", f).as_deref(), Some(r"C:\Program Files\Epic"));
+        assert_eq!(expand_env(r"%Nope%\x", f), None);
+        assert_eq!(expand_env(r"C:\plain", f).as_deref(), Some(r"C:\plain"));
+    }
+}

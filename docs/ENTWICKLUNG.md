@@ -29,7 +29,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 
 | Version | Inhalt | Status |
 |---|---|---|
-| 1.2.0/1.2.1 | Phase 5: Rebranding WRATH TWEAKS, eigenes Logo, Startbildschirm, Migration der NEXUS-Installation | IMPLEMENTED (Windows-Test ausstehend) |
+| 1.2.0–1.2.2 | Phase 5: Rebranding WRATH TWEAKS, Logo, Startbildschirm, Migration der NEXUS-Installation | TESTED (1.2.2-Logo: Test ausstehend) |
 | 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | NOT STARTED |
 | 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
@@ -42,12 +42,12 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Feature | Status | Notiz |
 |---|---|---|
 | Produktname, Fenstertitel, EXE-Name, Installer-Metadaten | IMPLEMENTED | `productName`/`mainBinaryName` = „WRATH TWEAKS“ |
-| Eigenes Logo (Totenkopf im Ring, Flammenschwingen) | IMPLEMENTED | Quelle: `app-icon.svg`; Icons via `tauri icon` im CI |
+| Logo = Bild des Inhabers 1:1 (vektorisiert) | IMPLEMENTED | Quelle: `app-icon.svg` (aus dem Original nachgezeichnet); Icons via `tauri icon` im CI |
 | Logo in Titelleiste, Startbildschirm, Favicon | IMPLEMENTED | `public/wrath-logo.svg`, `index.html` |
 | Alle UI-/Fehlertexte, Doku, Skripte | IMPLEMENTED | Ausnahme: echter Windows-Wert `UseNexusForGameBarEnabled`, Dateiname `nexus-updater.key`, Repo-URL |
 | Profil-Import alter NEXUS-Exporte | IMPLEMENTED | Format `nexus-tweaks-profile` wird weiter akzeptiert |
 | Migration: alte Installation still entfernen, Autostart übernehmen | IMPLEMENTED | `src-tauri/src/migrate.rs`, einmalig, nur Release-Build |
-| Update 1.1.0 → 1.2.0 über In-App-Updater | TESTING | Nutzer testet auf seinem PC |
+| Update 1.1.0 → 1.2.1 über In-App-Updater inkl. Migration | TESTED | Vom Nutzer bestätigt: läuft, Daten erhalten |
 
 ## Nächster konkreter Schritt
 1. Nutzer bestätigt: Update auf 1.2.0 per In-App-Updater erfolgreich, App heißt WRATH TWEAKS, alte NEXUS-App weg, Einstellungen da.

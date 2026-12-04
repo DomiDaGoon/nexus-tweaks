@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2
+- Logo: jetzt exakt das WRATH-Logo des Inhabers (gestochen scharf nachgezeichnet) – App-Icon, Titelleiste, Startbildschirm.
+
 ## 1.2.1
 - Updates nutzen jetzt immer den EXE-Installer (wie bei der Erstinstallation). Kein MSI mehr.
 

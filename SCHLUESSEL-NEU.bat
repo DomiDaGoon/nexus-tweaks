@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title NEXUS TWEAKS - Neuen Update-Schluessel erstellen
+title WRATH TWEAKS - Neuen Update-Schluessel erstellen
 cd /d "%~dp0"
 echo.
 echo  Erstellt einen NEUEN Update-Schluessel mit zufaelligem Passwort.

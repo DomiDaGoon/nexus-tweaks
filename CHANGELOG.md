@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 – WRATH TWEAKS
+- Neuer Name: **WRATH TWEAKS** – neues Logo, Startbildschirm, überall einheitlich.
+- Die alte NEXUS-TWEAKS-Installation wird beim ersten Start automatisch entfernt. Einstellungen, Änderungsprotokoll, Backups und Benchmarks bleiben erhalten.
+- Autostart (falls aktiv) wird übernommen.
+- Profil-Exporte aus NEXUS TWEAKS lassen sich weiterhin importieren.
+
 ## 1.1.0
 - Automatische Updates: NEXUS prüft beim Start auf neue Versionen und installiert sie nach Bestätigung (signiert, aus GitHub Releases).
 - Build-Fehler bei der Energieschema-Liste behoben.

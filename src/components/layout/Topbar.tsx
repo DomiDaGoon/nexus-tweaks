@@ -48,11 +48,9 @@ export function Topbar({
       </button>
 
       <div className="flex items-center gap-2 select-none">
-        <div className="grid h-7 w-7 place-items-center rounded-lg bg-linear-to-br from-violet-500 to-cyan-400 shadow-(--shadow-glow-violet)">
-          <span className="text-xs font-black text-black">N</span>
-        </div>
-        <span className="hidden text-sm font-bold tracking-[0.2em] sm:inline">
-          NEXUS <span className="text-gradient">TWEAKS</span>
+        <img src="/wrath-logo.svg" alt="" className="h-8 w-8 drop-shadow-[0_0_8px_rgba(168,85,247,0.45)]" draggable={false} />
+        <span className="hidden text-sm font-black tracking-[0.25em] sm:inline">
+          WRATH <span className="text-gradient">TWEAKS</span>
         </span>
       </div>
 

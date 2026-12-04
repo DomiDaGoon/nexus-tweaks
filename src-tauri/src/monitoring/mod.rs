@@ -141,7 +141,7 @@ pub fn sample(state: &MonitorState) -> AppResult<LiveMetrics> {
 
     let mut unavailable = vec![Unavailable {
         metric: "cpuTemp",
-        reason: "Windows stellt die CPU-Temperatur ohne Kernel-Treiber nicht zuverlässig bereit – NEXUS installiert bewusst keinen.",
+        reason: "Windows stellt die CPU-Temperatur ohne Kernel-Treiber nicht zuverlässig bereit – WRATH installiert bewusst keinen.",
     }];
     if gpu.is_none() {
         unavailable.push(Unavailable {
@@ -231,7 +231,7 @@ pub fn kill(state: &MonitorState, pid: u32, expected_name: &str) -> AppResult<()
         return Err(AppError::InvalidInput("PID gehört inzwischen zu einem anderen Prozess".into()));
     }
     if pid == std::process::id() {
-        return Err(AppError::InvalidInput("NEXUS kann sich nicht selbst beenden".into()));
+        return Err(AppError::InvalidInput("WRATH kann sich nicht selbst beenden".into()));
     }
     if classify(&name, pid) == crate::logic::process::ProcClass::Critical {
         return Err(AppError::InvalidInput(format!("{name} ist systemkritisch und wird geschützt")));

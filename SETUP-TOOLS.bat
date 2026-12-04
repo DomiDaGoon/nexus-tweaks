@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title NEXUS TWEAKS - Entwicklungswerkzeuge installieren
+title WRATH TWEAKS - Entwicklungswerkzeuge installieren
 echo.
 echo  Installiert ueber winget (offizielle Quellen):
 echo   - Node.js LTS

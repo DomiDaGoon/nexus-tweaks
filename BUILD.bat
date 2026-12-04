@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title NEXUS TWEAKS - Build
+title WRATH TWEAKS - Build
 cd /d "%~dp0"
 echo.
 echo  =============================================
-echo   NEXUS TWEAKS - Installer bauen
+echo   WRATH TWEAKS - Installer bauen
 echo  =============================================
 echo.
 

@@ -58,7 +58,7 @@ export function InputDelay() {
       )}
       <Card title="Systemlatenz (DPC/ISR)">
         <p className="text-sm leading-relaxed text-(--color-muted)">
-          DPC-/ISR-Latenzen von Treibern verursachen Audioknackser und Mikroruckler. Eine zuverlässige Messung braucht Kernel-Tracing; NEXUS installiert dafür bewusst keinen Treiber.
+          DPC-/ISR-Latenzen von Treibern verursachen Audioknackser und Mikroruckler. Eine zuverlässige Messung braucht Kernel-Tracing; WRATH installiert dafür bewusst keinen Treiber.
           Empfohlenes Diagnosewerkzeug: LatencyMon (kostenlos). Hohe Werte bei <i>ndis.sys</i>/<i>wdf01000.sys</i> deuten auf Netzwerk- bzw. USB-Treiber hin, bei <i>nvlddmkm.sys</i>/<i>amdkmdag.sys</i> auf den Grafiktreiber.
         </p>
         <Button size="sm" className="mt-3" onClick={() => api.openExternal("tool:latencymon")}>LatencyMon (offizielle Seite)</Button>

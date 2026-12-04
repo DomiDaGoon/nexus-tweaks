@@ -3,10 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NEXUS TWEAKS</title>
+    <link rel="icon" type="image/svg+xml" href="/wrath-logo.svg" />
+    <title>WRATH TWEAKS</title>
+    <style>
+      /* Startbildschirm – wird ersetzt, sobald die Oberfläche geladen ist. */
+      #splash {
+        position: fixed; inset: 0; display: grid; place-items: center; background: #07070b;
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: #e8e8f0;
+      }
+      #splash .box { display: flex; flex-direction: column; align-items: center; gap: 18px; animation: fade 0.5s ease-out; }
+      #splash img { width: 112px; height: 112px; filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45)); }
+      #splash .name { font-weight: 900; letter-spacing: 0.35em; font-size: 15px; }
+      #splash .name span { background: linear-gradient(90deg, #a855f7, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #splash .bar { width: 140px; height: 2px; border-radius: 2px; overflow: hidden; background: #ffffff14; }
+      #splash .bar::after { content: ""; display: block; width: 40%; height: 100%; background: linear-gradient(90deg, #a855f7, #22d3ee); animation: load 1.1s ease-in-out infinite; }
+      @keyframes fade { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+      @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+      @media (prefers-reduced-motion: reduce) { #splash .box, #splash .bar::after { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="splash">
+        <div class="box">
+          <img src="/wrath-logo.svg" alt="" />
+          <div class="name">WRATH <span>TWEAKS</span></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

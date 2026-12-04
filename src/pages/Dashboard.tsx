@@ -186,7 +186,7 @@ function OptimizeModal({ open, onClose }: { open: boolean; onClose: () => void }
       {phase === "idle" && (
         <div className="space-y-4">
           <p className="text-sm text-(--color-muted)">
-            NEXUS analysiert Hardware, Windows- und Gaming-Einstellungen, Energieschema, Hintergrundlast, Autostart, Speicherplatz und Treiber.
+            WRATH analysiert Hardware, Windows- und Gaming-Einstellungen, Energieschema, Hintergrundlast, Autostart, Speicherplatz und Treiber.
             Danach siehst du jede Empfehlung mit Begründung, Nutzen und Nachteilen – und entscheidest selbst.
           </p>
           <InfoNote>Die Analyse verändert nichts. Garantierte FPS-Gewinne gibt es nicht – miss vorher und nachher im Benchmark-Modul.</InfoNote>

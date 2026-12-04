@@ -1,4 +1,4 @@
-# NEXUS TWEAKS v1.0
+# WRATH TWEAKS
 
 PC-, Windows-, Netzwerk- und Gaming-Optimierung für Windows 10/11 – Tauri 2 · Rust · React · TypeScript.
 
@@ -19,7 +19,7 @@ Ab Version 1.1.0 aktualisiert sich die App danach selbst (Hinweis oben in der Ap
 1. ZIP entpacken (z. B. nach `C:\Projekte\nexus-tweaks` – **kein** OneDrive-Ordner).
 2. `SETUP-TOOLS.bat` doppelklicken (installiert Node.js, Rust, C++ Build Tools über winget). Danach Fenster schließen.
 3. `BUILD.bat` doppelklicken. Beim ersten Mal 10–20 Minuten.
-4. Der Installer öffnet sich: `src-tauri\target\release\bundle\nsis\NEXUS TWEAKS_1.0.0_x64-setup.exe`.
+4. Der Installer öffnet sich: `src-tauri\target\release\bundle\nsis\WRATH TWEAKS_<version>_x64-setup.exe`.
 
 Zum Ausprobieren ohne Installer: `START-DEV.bat`.
 
@@ -47,7 +47,7 @@ Zum Ausprobieren ohne Installer: `START-DEV.bat`.
 ### Ehrliche Grenzen
 - **FPS/Frametimes** werden nicht gemessen (braucht PresentMon o. Ä.).
 - **GPU-Livewerte** nur für NVIDIA (über `nvidia-smi` aus dem Treiber). AMD/Intel: Modell, Treiber, VRAM statisch.
-- **CPU-Temperatur** ist unter Windows ohne Kernel-Treiber nicht zuverlässig lesbar – NEXUS installiert bewusst keinen.
+- **CPU-Temperatur** ist unter Windows ohne Kernel-Treiber nicht zuverlässig lesbar – WRATH installiert bewusst keinen.
 - Mauspolling-Rate und DPC-Latenz sind nicht zuverlässig messbar → Hinweise statt erfundener Werte.
 
 ---
@@ -64,4 +64,4 @@ npm run typecheck                     # TypeScript
 cargo test --manifest-path src-tauri/Cargo.toml   # Rust-Tests
 sh src-tauri/scripts/test-logic.sh    # nur Logikschicht (ohne Abhängigkeiten)
 ```
-Siehe auch [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/TESTING.md](docs/TESTING.md).
+Fortschritt & Fahrplan: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md). Siehe auch [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/TESTING.md](docs/TESTING.md).

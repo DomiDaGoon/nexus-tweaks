@@ -57,6 +57,7 @@ export interface Settings {
   customProfile: string[]; favorites: string[]; customGames: Array<{ id: string; name: string; exe: string }>;
   session: { sessionId: string; profileId: string; startedMs: number; auto: boolean; game: string | null } | null;
   reduceMotion: boolean;
+  migratedFromNexus: boolean;
 }
 
 export type TweakStatus = "optimized" | "default" | "custom" | "unknown";

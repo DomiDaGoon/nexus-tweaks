@@ -29,7 +29,7 @@ export function UpdateBanner() {
       body: (
         <>
           {info.notes && <p className="mb-3 whitespace-pre-line">{info.notes}</p>}
-          NEXUS lädt das signierte Update von GitHub, prüft die Signatur, installiert es und startet neu.
+          WRATH lädt das signierte Update von GitHub, prüft die Signatur, installiert es und startet neu.
           Deine Einstellungen und das Änderungsprotokoll bleiben erhalten.
         </>
       ),

@@ -20,7 +20,7 @@ struct SessionEvent {
 
 pub fn spawn(app: AppHandle, state: Arc<AppState>) {
     std::thread::Builder::new()
-        .name("nexus-auto-gaming".into())
+        .name("wrath-auto-gaming".into())
         .spawn(move || loop {
             std::thread::sleep(Duration::from_secs(5));
             let s = state.settings();
@@ -38,14 +38,14 @@ pub fn spawn(app: AppHandle, state: Arc<AppState>) {
                         Ok(r) => format!("{} erkannt – Profil aktiviert ({} Änderungen).", g.name, r.applied.len()),
                         Err(e) => format!("{} erkannt – Profil konnte nicht aktiviert werden: {e}", g.name),
                     };
-                    let _ = app.emit("nexus://session", SessionEvent { active: true, game: Some(g.name), message: msg });
+                    let _ = app.emit("wrath://session", SessionEvent { active: true, game: Some(g.name), message: msg });
                 }
                 (Some(sess), None) if sess.auto => {
                     let msg = match service::stop_session(&state) {
                         Ok(r) => format!("Spiel beendet – {} Änderungen zurückgesetzt.", r.ok.len()),
                         Err(e) => format!("Spiel beendet – Zurücksetzen fehlgeschlagen: {e}"),
                     };
-                    let _ = app.emit("nexus://session", SessionEvent { active: false, game: None, message: msg });
+                    let _ = app.emit("wrath://session", SessionEvent { active: false, game: None, message: msg });
                 }
                 _ => {}
             }

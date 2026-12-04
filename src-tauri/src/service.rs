@@ -38,7 +38,7 @@ pub struct TweakDto {
     pub status: &'static str,
     pub error: Option<String>,
     pub assigns: Vec<AssignDto>,
-    /// Es gibt eine aktive, von NEXUS vorgenommene Änderung → Undo möglich.
+    /// Es gibt eine aktive, von WRATH vorgenommene Änderung → Undo möglich.
     pub undoable: bool,
 }
 
@@ -118,7 +118,7 @@ pub fn undo_tweak(state: &AppState, id: &str) -> AppResult<(TweakDto, BatchRepor
     Ok((tweak_dto(state, &t), rep))
 }
 
-/// Setzt einen Tweak auf den Windows-Standard (auch wenn NEXUS ihn nicht geändert hat).
+/// Setzt einen Tweak auf den Windows-Standard (auch wenn WRATH ihn nicht geändert hat).
 pub fn reset_tweak(state: &AppState, id: &str) -> AppResult<TweakDto> {
     let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unbekannter Tweak".into()))?;
     let session = new_id("reset");
@@ -487,7 +487,7 @@ pub fn analyze(state: &AppState) -> Analysis {
         id: "no-defender".into(), priority: "info", kind: "not_recommended",
         title: "Windows Defender / Firewall deaktivieren".into(),
         description: "Wird oft in „FPS-Boost“-Anleitungen empfohlen.".into(),
-        reason: "Im Spielbetrieb kein messbarer FPS-Gewinn, aber großes Sicherheitsrisiko. NEXUS bietet das bewusst nicht an.".into(),
+        reason: "Im Spielbetrieb kein messbarer FPS-Gewinn, aber großes Sicherheitsrisiko. WRATH bietet das bewusst nicht an.".into(),
         expected: "Kein Nutzen.".into(),
         downside: "Schutz vor Schadsoftware entfällt.".into(),
         difficulty: "einfach", reversible: true, action: None,

@@ -45,7 +45,7 @@ export function RestoreCenter() {
     setBusy(null);
   };
   const undoAll = async () => {
-    const ok = await fb.confirm({ title: `Alle ${activeCount} aktiven Änderungen rückgängig machen?`, body: "Setzt alles, was NEXUS geändert hat, auf die gesicherten Ursprungswerte zurück.", confirmLabel: "Alles rückgängig", danger: true });
+    const ok = await fb.confirm({ title: `Alle ${activeCount} aktiven Änderungen rückgängig machen?`, body: "Setzt alles, was WRATH geändert hat, auf die gesicherten Ursprungswerte zurück.", confirmLabel: "Alles rückgängig", danger: true });
     if (!ok) return;
     setBusy("all");
     await fb.run(() => api.restoreDefaults(), (r) => `${r.ok.length} zurückgesetzt${r.failed.length ? `, ${r.failed.length} fehlgeschlagen` : ""}.`);
@@ -76,7 +76,7 @@ export function RestoreCenter() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="Alles zurücksetzen" icon={<RotateCcw size={14} />}>
-          <p className="mb-3 text-sm text-(--color-muted)">{activeCount} aktive Änderungen von NEXUS.</p>
+          <p className="mb-3 text-sm text-(--color-muted)">{activeCount} aktive Änderungen von WRATH.</p>
           <Button variant="danger" disabled={activeCount === 0} busy={busy === "all"} onClick={undoAll}>Alle rückgängig machen</Button>
         </Card>
         <Card title="Windows-Wiederherstellungspunkt" icon={<LifeBuoy size={14} />}>
@@ -99,7 +99,7 @@ export function RestoreCenter() {
       <Tabs tabs={[{ id: "active", label: "Aktive Änderungen", count: activeCount }, { id: "all", label: "Gesamtes Änderungsprotokoll", count: data?.length }]} active={filter} onChange={setFilter} />
       {error && <ErrorNote message={error} />}
       {loading && !data && <Spinner />}
-      {data && sessions.length === 0 && <Empty>{filter === "active" ? "Keine aktiven Änderungen – dein System ist im Originalzustand (bezogen auf NEXUS)." : "Noch keine Einträge."}</Empty>}
+      {data && sessions.length === 0 && <Empty>{filter === "active" ? "Keine aktiven Änderungen – dein System ist im Originalzustand (bezogen auf WRATH)." : "Noch keine Einträge."}</Empty>}
 
       <div className="space-y-3">
         {sessions.map(([sid, changes]) => {
@@ -126,7 +126,7 @@ export function RestoreCenter() {
         })}
       </div>
       {filter === "all" && (data?.length ?? 0) > 0 && <Button variant="subtle" onClick={clear}>Abgeschlossene Einträge aus dem Protokoll entfernen</Button>}
-      <InfoNote>Geschützt: Windows Defender, Firewall, Sicherheitsfunktionen und Systemdienste werden von NEXUS nie verändert.</InfoNote>
+      <InfoNote>Geschützt: Windows Defender, Firewall, Sicherheitsfunktionen und Systemdienste werden von WRATH nie verändert.</InfoNote>
     </div>
   );
 }

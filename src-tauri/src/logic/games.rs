@@ -1,5 +1,5 @@
 //! Spielekatalog: Erkennungsmerkmale, Konfigurationsdateien und Hinweise.
-//! NEXUS liest und sichert nur Konfigurationsdateien – Spieldateien,
+//! WRATH liest und sichert nur Konfigurationsdateien – Spieldateien,
 //! Anti-Cheat-Komponenten und Spielmechaniken werden nie verändert.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,7 +83,7 @@ pub const GAMES: &[GameDef] = &[
         tips: &[
             "Valorant ist meist CPU-limitiert; hohe FPS profitieren von wenig Hintergrundlast.",
             "Reflex „An + Boost“ hält die CPU-Taktraten hoch (mehr Verbrauch).",
-            "Vanguard (Anti-Cheat) wird von NEXUS nicht angefasst.",
+            "Vanguard (Anti-Cheat) wird von WRATH nicht angefasst.",
         ],
     },
     GameDef {

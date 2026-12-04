@@ -116,10 +116,12 @@ pub fn toggle_target(id: &str, enable: bool) -> AppResult<(Target, Val, String)>
     ))
 }
 
-/* ── NEXUS selbst mit Windows starten ───────────────────────────── */
+/* ── WRATH selbst mit Windows starten ───────────────────────────── */
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const SELF_NAME: &str = "NEXUS TWEAKS";
+pub const SELF_NAME: &str = "WRATH TWEAKS";
+/// Name des Autostart-Eintrags der Vorgängerversion (NEXUS TWEAKS ≤ 1.1).
+pub const LEGACY_SELF_NAME: &str = "NEXUS TWEAKS";
 
 pub fn self_autostart_enabled() -> bool {
     registry::read_string(Hive::Hkcu, RUN, SELF_NAME).is_some()

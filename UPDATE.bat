@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title NEXUS TWEAKS - Update
+title WRATH TWEAKS - Update
 cd /d "%~dp0"
 echo.
 echo  =============================================
-echo   NEXUS TWEAKS - Update installieren
+echo   WRATH TWEAKS - Update installieren
 echo  =============================================
 echo.
 
@@ -21,8 +21,8 @@ for /f "delims=" %%f in ('dir /b /o:d "src-tauri\target\release\bundle\nsis\*-se
 if not defined SETUP goto :error
 
 echo [2/3] Laufende App schliessen...
+taskkill /IM "WRATH TWEAKS.exe" /F >nul 2>&1
 taskkill /IM "NEXUS TWEAKS.exe" /F >nul 2>&1
-taskkill /IM "nexus-tweaks.exe" /F >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 echo [3/3] Update installieren (Einstellungen und Protokoll bleiben erhalten)...
@@ -30,16 +30,14 @@ echo [3/3] Update installieren (Einstellungen und Protokoll bleiben erhalten)...
 if errorlevel 1 goto :error
 timeout /t 3 /nobreak >nul
 
-if exist "%LOCALAPPDATA%\NEXUS TWEAKS\NEXUS TWEAKS.exe" (
-  start "" "%LOCALAPPDATA%\NEXUS TWEAKS\NEXUS TWEAKS.exe"
-) else if exist "%LOCALAPPDATA%\NEXUS TWEAKS\nexus-tweaks.exe" (
-  start "" "%LOCALAPPDATA%\NEXUS TWEAKS\nexus-tweaks.exe"
+if exist "%LOCALAPPDATA%\WRATH TWEAKS\WRATH TWEAKS.exe" (
+  start "" "%LOCALAPPDATA%\WRATH TWEAKS\WRATH TWEAKS.exe"
 ) else (
-  echo Update installiert. Bitte NEXUS TWEAKS ueber das Startmenue oeffnen.
+  echo Update installiert. Bitte WRATH TWEAKS ueber das Startmenue oeffnen.
 )
 
 echo.
-echo  FERTIG - NEXUS TWEAKS ist aktualisiert.
+echo  FERTIG - WRATH TWEAKS ist aktualisiert.
 timeout /t 5
 exit /b 0
 

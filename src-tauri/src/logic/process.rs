@@ -23,7 +23,7 @@ const CRITICAL: &[&str] = &[
     "system", "system idle process", "registry", "memory compression", "secure system", "smss.exe", "csrss.exe",
     "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "lsaiso.exe", "svchost.exe", "fontdrvhost.exe",
     "msmpeng.exe", "nissrv.exe", "securityhealthservice.exe", "sgrmbroker.exe", "mpdefendercoreservice.exe",
-    "wudfhost.exe", "dllhost.exe", "conhost.exe", "spoolsv.exe", "nexus-tweaks.exe",
+    "wudfhost.exe", "dllhost.exe", "conhost.exe", "spoolsv.exe", "wrath tweaks.exe", "wrath-tweaks.exe", "nexus tweaks.exe", "nexus-tweaks.exe",
 ];
 
 const CAUTION: &[&str] = &[

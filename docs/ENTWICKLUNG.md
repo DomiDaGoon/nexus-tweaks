@@ -1,0 +1,53 @@
+# WRATH TWEAKS 2.0 – Entwicklungs-Checkliste
+
+Zentrale Fortschrittsdatei. Eine neue Sitzung liest **nur diese Datei + ARCHITECTURE.md** und kann weitermachen.
+
+Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED` · `BLOCKED`
+„TESTED“ heißt: auf echtem Windows ausgeführt. Code, der nur kompiliert und unit-getestet ist, steht auf `IMPLEMENTED`.
+
+## Phase 0 – Bestandsaufnahme (abgeschlossen, Stand 1.1.0)
+
+| Bereich | Ist-Zustand |
+|---|---|
+| Architektur | Tauri 2.13 · Rust-Backend · React 19 + TypeScript + Vite 6 + Tailwind 4 |
+| Daten | Keine Datenbank. JSON-Dateien im App-Datenordner `%APPDATA%\com.nexustweaks.app\`: `settings.json`, `change-journal.json`, `benchmarks.json`, `game-backups\` |
+| Module | 13 Seiten (Dashboard … Settings), 58 IPC-Commands |
+| Tweaks | 26 Tweaks in `src-tauri/src/logic/tweaks.rs`, Profile ebd. |
+| Backup/Restore | `safety/` – Journal vor jeder Änderung, Verifikation, Auto-Rollback, Undo einzeln/Sitzung/alles |
+| Update-System | `tauri-plugin-updater`, signiert (minisign), Endpoint `github.com/DomiDaGoon/nexus-tweaks/releases/latest/download/latest.json`. Release-Workflow `.github/workflows/release.yml` startet automatisch, wenn sich `src-tauri/tauri.conf.json` auf `main` ändert. Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` |
+| Tests | 36 Rust-Unit-Tests (Logikschicht), TypeScript-Typecheck, beides in CI |
+| Bekannte Grenzen | Keine FPS-Messung, GPU-Live nur NVIDIA, keine CPU-Temperatur |
+
+### Update-Risiken (wichtig für jede Version)
+- **App-ID `com.nexustweaks.app` NIE ändern** – daran hängen Datenordner und Updater-Kontinuität.
+- **Updater-Pubkey und Endpoint NIE ändern**, sonst erhalten installierte Versionen keine Updates mehr.
+- Versionsnummer immer in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` gleichzeitig erhöhen.
+- Neue Felder in `Settings` immer mit Standardwert (`#[serde(default)]` ist gesetzt) → alte `settings.json` bleibt lesbar.
+
+## Fahrplan (jede Zeile = eigenes In-App-Update)
+
+| Version | Inhalt | Status |
+|---|---|---|
+| 1.2.0 | Phase 5: Rebranding WRATH TWEAKS, eigenes Logo, Startbildschirm, Migration der NEXUS-Installation | IMPLEMENTED (Windows-Test ausstehend) |
+| 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | NOT STARTED |
+| 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
+| 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
+| 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
+| 1.7.0 | Phase 8: Benchmark-Erweiterung (FPS/Frametimes über PresentMon, falls vorhanden) | NOT STARTED |
+| 2.0.0 | Phase 6/7/10/11: UI-Polishing, Sicherheits-Review, Testlauf, Abschlussdoku | NOT STARTED |
+
+## Phase 5 – Rebranding (1.2.0)
+
+| Feature | Status | Notiz |
+|---|---|---|
+| Produktname, Fenstertitel, EXE-Name, Installer-Metadaten | IMPLEMENTED | `productName`/`mainBinaryName` = „WRATH TWEAKS“ |
+| Eigenes Logo (Totenkopf im Ring, Flammenschwingen) | IMPLEMENTED | Quelle: `app-icon.svg`; Icons via `tauri icon` im CI |
+| Logo in Titelleiste, Startbildschirm, Favicon | IMPLEMENTED | `public/wrath-logo.svg`, `index.html` |
+| Alle UI-/Fehlertexte, Doku, Skripte | IMPLEMENTED | Ausnahme: echter Windows-Wert `UseNexusForGameBarEnabled`, Dateiname `nexus-updater.key`, Repo-URL |
+| Profil-Import alter NEXUS-Exporte | IMPLEMENTED | Format `nexus-tweaks-profile` wird weiter akzeptiert |
+| Migration: alte Installation still entfernen, Autostart übernehmen | IMPLEMENTED | `src-tauri/src/migrate.rs`, einmalig, nur Release-Build |
+| Update 1.1.0 → 1.2.0 über In-App-Updater | TESTING | Nutzer testet auf seinem PC |
+
+## Nächster konkreter Schritt
+1. Nutzer bestätigt: Update auf 1.2.0 per In-App-Updater erfolgreich, App heißt WRATH TWEAKS, alte NEXUS-App weg, Einstellungen da.
+2. Dann Phase 2 (True Stretched) beginnen: `EnumDisplayDevicesW`/`EnumDisplaySettingsExW`/`ChangeDisplaySettingsExW` (windows-sys), Watchdog-Thread mit Auto-Revert nach 15 s ohne Bestätigung, Persistenz eines „pending revert“ auf Platte für Absturzfall.

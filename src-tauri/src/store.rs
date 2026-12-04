@@ -43,6 +43,8 @@ pub struct Settings {
     pub custom_games: Vec<CustomGame>,
     pub session: Option<ActiveSession>,
     pub reduce_motion: bool,
+    /// Einmalige Migration von NEXUS TWEAKS erledigt.
+    pub migrated_from_nexus: bool,
 }
 
 impl Default for Settings {
@@ -60,6 +62,7 @@ impl Default for Settings {
             custom_games: Vec::new(),
             session: None,
             reduce_motion: false,
+            migrated_from_nexus: false,
         }
     }
 }

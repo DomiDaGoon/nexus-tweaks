@@ -80,7 +80,7 @@ export function Hardware({ latest }: { latest: LiveMetrics | null }) {
             <Row label="Mainboard" value={info.mainboard ? [info.mainboard.manufacturer, info.mainboard.product].filter(Boolean).join(" ") || null : null} />
             {info.disks.map((d) => <Row key={d.mountPoint} label={`${d.mountPoint} (${d.kind}, ${d.fileSystem})`} value={`${bytes(d.availableBytes)} frei von ${bytes(d.totalBytes, 0)}`} />)}
           </Card>
-          <InfoNote>Treiber werden nur über die offiziellen Herstellerseiten angeboten. NEXUS lädt selbst nichts herunter.</InfoNote>
+          <InfoNote>Treiber werden nur über die offiziellen Herstellerseiten angeboten. WRATH lädt selbst nichts herunter.</InfoNote>
         </>
       )}
     </div>

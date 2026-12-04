@@ -1,4 +1,4 @@
-//! NEXUS TWEAKS – Backend
+//! WRATH TWEAKS – Backend
 //!
 //! Modulübersicht (siehe docs/ARCHITECTURE.md):
 //! - `logic`      reine, getestete Logik (Katalog, Parser, Validierung, Statistik)
@@ -15,6 +15,7 @@ mod error;
 mod games;
 mod hardware;
 pub mod logic;
+mod migrate;
 mod monitoring;
 mod network;
 mod platform;
@@ -27,7 +28,7 @@ mod watcher;
 
 use std::sync::Arc;
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -38,6 +39,28 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             let state = Arc::new(state::AppState::new(dir));
             watcher::spawn(app.handle().clone(), state.clone());
+            // Einmalige Migration von NEXUS TWEAKS – verzögert, damit der Start nicht gebremst wird.
+            {
+                let handle = app.handle().clone();
+                let st = state.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(6));
+                    if let Some(rep) = migrate::run(&st) {
+                        let mut msg = String::from("Willkommen bei WRATH TWEAKS!");
+                        if rep.old_install_removed {
+                            msg.push_str(" Die alte NEXUS-Version wurde entfernt – deine Einstellungen und das Änderungsprotokoll sind erhalten.");
+                        }
+                        if rep.autostart_moved {
+                            msg.push_str(" Der Autostart wurde übernommen.");
+                        }
+                        for n in &rep.notes {
+                            msg.push(' ');
+                            msg.push_str(n);
+                        }
+                        let _ = handle.emit("wrath://notice", msg);
+                    }
+                });
+            }
             app.manage(state);
             if std::env::args().any(|a| a == "--minimized") {
                 if let Some(w) = app.get_webview_window("main") {
@@ -107,5 +130,5 @@ pub fn run() {
             commands::install_update,
         ])
         .run(tauri::generate_context!())
-        .expect("NEXUS TWEAKS konnte nicht gestartet werden");
+        .expect("WRATH TWEAKS konnte nicht gestartet werden");
 }

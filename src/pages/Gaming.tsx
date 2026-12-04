@@ -56,7 +56,7 @@ export function Gaming({ latest, history }: { latest: LiveMetrics | null; histor
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <PageHeader title="Gaming Optimization" subtitle="Starte dein Spiel, lass NEXUS im Hintergrund offen und komm nach 15–30 Sekunden zurück." icon={<Gamepad2 size={20} />} />
+      <PageHeader title="Gaming Optimization" subtitle="Starte dein Spiel, lass WRATH im Hintergrund offen und komm nach 15–30 Sekunden zurück." icon={<Gamepad2 size={20} />} />
 
       <Card title="Live-Limit-Analyse" icon={<Activity size={14} />}>
         <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

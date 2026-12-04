@@ -240,7 +240,7 @@ pub async fn stop_gaming_mode(state: St<'_>) -> AppResult<BatchReport> {
     blocking(move || service::stop_session(&s)).await
 }
 
-/// Setzt alle von NEXUS vorgenommenen Änderungen zurück („Default Windows“).
+/// Setzt alle von WRATH vorgenommenen Änderungen zurück („Default Windows“).
 #[tauri::command]
 pub async fn restore_defaults(state: St<'_>) -> AppResult<BatchReport> {
     let s = state.inner().clone();
@@ -376,15 +376,15 @@ pub fn export_data(state: St<'_>, what: String) -> AppResult<String> {
     let ts = now_ms();
     let path = match what.as_str() {
         "journal" => {
-            let p = dir.join(format!("nexus-aenderungsprotokoll-{ts}.json"));
+            let p = dir.join(format!("wrath-aenderungsprotokoll-{ts}.json"));
             std::fs::write(&p, serde_json::to_vec_pretty(&state.safety.list())?)?;
             p
         }
         "profile" => {
             let s = state.settings();
-            let p = dir.join(format!("nexus-profil-{ts}.json"));
+            let p = dir.join(format!("wrath-profil-{ts}.json"));
             let e = ProfileExport {
-                format: "nexus-tweaks-profile".into(),
+                format: "wrath-tweaks-profile".into(),
                 version: 1,
                 exported_ms: ts,
                 custom_profile: s.custom_profile,
@@ -405,7 +405,7 @@ pub async fn import_profile(app: AppHandle, state: St<'_>) -> AppResult<Option<S
     use tauri_plugin_dialog::DialogExt;
     let s = state.inner().clone();
     blocking(move || {
-        let Some(file) = app.dialog().file().add_filter("NEXUS-Profil", &["json"]).blocking_pick_file() else {
+        let Some(file) = app.dialog().file().add_filter("WRATH-Profil", &["json"]).blocking_pick_file() else {
             return Ok(None);
         };
         let path = file.into_path().map_err(|e| AppError::System(e.to_string()))?;
@@ -414,9 +414,10 @@ pub async fn import_profile(app: AppHandle, state: St<'_>) -> AppResult<Option<S
             return Err(AppError::InvalidInput("Datei zu groß".into()));
         }
         let e: ProfileExport = serde_json::from_str(&std::fs::read_to_string(&path)?)
-            .map_err(|_| AppError::InvalidInput("Keine gültige NEXUS-Profildatei".into()))?;
-        if e.format != "nexus-tweaks-profile" {
-            return Err(AppError::InvalidInput("Keine gültige NEXUS-Profildatei".into()));
+            .map_err(|_| AppError::InvalidInput("Keine gültige WRATH-Profildatei".into()))?;
+        // Exporte der Vorgängerversion NEXUS TWEAKS bleiben importierbar.
+        if e.format != "wrath-tweaks-profile" && e.format != "nexus-tweaks-profile" {
+            return Err(AppError::InvalidInput("Keine gültige WRATH-Profildatei".into()));
         }
         let cat = crate::logic::tweaks::catalog();
         let known = |id: &String| cat.iter().any(|t| t.id == id);
@@ -435,7 +436,7 @@ pub async fn create_restore_point() -> AppResult<()> {
     blocking(|| {
         platform::run_elevated(
             "powershell.exe",
-            "-NoProfile -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'NEXUS TWEAKS' -RestorePointType MODIFY_SETTINGS\"",
+            "-NoProfile -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'WRATH TWEAKS' -RestorePointType MODIFY_SETTINGS\"",
         )
     })
     .await

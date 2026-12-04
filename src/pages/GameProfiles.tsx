@@ -146,7 +146,7 @@ function GameDetail({ game: g, onGames }: { game: Game; onGames: (g: Game[]) => 
     if (s) setSettings(s);
   };
   const remove = async () => {
-    const ok = await fb.confirm({ title: `„${g.name}“ entfernen?`, body: "Nur der Eintrag in NEXUS wird entfernt – das Spiel bleibt installiert.", confirmLabel: "Entfernen", danger: true });
+    const ok = await fb.confirm({ title: `„${g.name}“ entfernen?`, body: "Nur der Eintrag in WRATH wird entfernt – das Spiel bleibt installiert.", confirmLabel: "Entfernen", danger: true });
     if (!ok) return;
     const r = await fb.run(() => api.removeCustomGame(g.id), "Eintrag entfernt.");
     if (r) onGames(r);

@@ -63,11 +63,16 @@ function Shell() {
   useEffect(() => {
     if (!isTauri()) return;
     let un: (() => void) | undefined;
-    listen<{ active: boolean; message: string }>("nexus://session", (e) => {
+    listen<{ active: boolean; message: string }>("wrath://session", (e) => {
       fb.toast(e.payload.active ? "info" : "success", e.payload.message);
       void reloadSettings();
     }).then((u) => (un = u));
-    return () => un?.();
+    let un2: (() => void) | undefined;
+    listen<string>("wrath://notice", (e) => fb.toast("info", e.payload)).then((u) => (un2 = u));
+    return () => {
+      un?.();
+      un2?.();
+    };
   }, [fb, reloadSettings]);
 
   const live = useLiveMetrics(settings?.monitoringIntervalMs ?? 1000, settings?.historySecs ?? 180, LIVE_PAGES.includes(active));

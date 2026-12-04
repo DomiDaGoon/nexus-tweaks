@@ -96,7 +96,7 @@ export function Benchmark() {
         )}
       </Card>
       <InfoNote>
-        <b>FPS & Frametimes:</b> NEXUS misst keine FPS, weil dafür ein Frame-Capture-Tool nötig ist. Für echte Frametimes und 1 %-Lows eignet sich PresentMon (Intel, Open Source) oder das Overlay deines Grafiktreibers.
+        <b>FPS & Frametimes:</b> WRATH misst keine FPS, weil dafür ein Frame-Capture-Tool nötig ist. Für echte Frametimes und 1 %-Lows eignet sich PresentMon (Intel, Open Source) oder das Overlay deines Grafiktreibers.
         <button className="ml-1 text-violet-300 underline" onClick={() => api.openExternal("tool:presentmon")}>PresentMon öffnen</button>
       </InfoNote>
     </div>

@@ -48,8 +48,8 @@ export function QuickOptimize() {
 
   const defaults = async () => {
     const ok = await fb.confirm({
-      title: "Alle NEXUS-Änderungen zurücksetzen?",
-      body: "Jede noch aktive Änderung, die NEXUS vorgenommen hat, wird auf den gesicherten Ursprungswert zurückgesetzt (Default Windows). Einstellungen, die du außerhalb von NEXUS geändert hast, bleiben unberührt.",
+      title: "Alle WRATH-Änderungen zurücksetzen?",
+      body: "Jede noch aktive Änderung, die WRATH vorgenommen hat, wird auf den gesicherten Ursprungswert zurückgesetzt (Default Windows). Einstellungen, die du außerhalb von WRATH geändert hast, bleiben unberührt.",
       confirmLabel: "Alles zurücksetzen",
       danger: true,
     });
@@ -108,7 +108,7 @@ export function QuickOptimize() {
           </Card>
         ))}
         <Card title="Default Windows" icon={<RotateCcw size={14} />}>
-          <p className="mb-4 text-sm text-(--color-muted)">Setzt alle von NEXUS vorgenommenen, noch aktiven Änderungen auf die gesicherten Ursprungswerte zurück.</p>
+          <p className="mb-4 text-sm text-(--color-muted)">Setzt alle von WRATH vorgenommenen, noch aktiven Änderungen auf die gesicherten Ursprungswerte zurück.</p>
           <Button variant="danger" busy={busy === "defaults"} onClick={defaults}>Alles zurücksetzen</Button>
         </Card>
       </div>

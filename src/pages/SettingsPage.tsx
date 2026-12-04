@@ -52,7 +52,7 @@ export function SettingsPage({ version }: { version: string | null }) {
         <input type="range" min={500} max={10000} step={250} value={interval} onChange={(e) => setIntervalMs(Number(e.target.value))} className="w-full accent-violet-500" />
         <div className="mt-3 flex items-center gap-3">
           <Button variant="primary" disabled={interval === settings.monitoringIntervalMs} onClick={() => save({ monitoringIntervalMs: interval })}>Übernehmen</Button>
-          <span className="text-xs text-(--color-faint)">Höhere Werte = weniger Last durch NEXUS. Live-Daten werden nur auf Seiten abgefragt, die sie anzeigen, und pausieren bei minimiertem Fenster.</span>
+          <span className="text-xs text-(--color-faint)">Höhere Werte = weniger Last durch WRATH. Live-Daten werden nur auf Seiten abgefragt, die sie anzeigen, und pausieren bei minimiertem Fenster.</span>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <span className="text-sm text-(--color-muted)">Latenz-Ziel (Dashboard &amp; Benchmark)</span>
@@ -64,7 +64,7 @@ export function SettingsPage({ version }: { version: string | null }) {
       <Card title="Verhalten">
         <div className="space-y-4">
           <SettingRow title="Mit Windows starten (minimiert)" desc="Nötig, damit die automatische Profilaktivierung ohne manuelles Öffnen funktioniert.">
-            <Toggle checked={!!autostart} disabled={autostart === null} onChange={async (v) => { const r = await fb.run(() => api.setSelfAutostart(v), v ? "NEXUS startet mit Windows." : "Autostart entfernt."); if (r !== undefined) setAutostart(r); }} />
+            <Toggle checked={!!autostart} disabled={autostart === null} onChange={async (v) => { const r = await fb.run(() => api.setSelfAutostart(v), v ? "WRATH startet mit Windows." : "Autostart entfernt."); if (r !== undefined) setAutostart(r); }} />
           </SettingRow>
           <SettingRow title="Profil beim Spielstart automatisch aktivieren" desc="Konfiguration pro Spiel unter Game Profiles.">
             <Toggle checked={settings.autoGamingEnabled} onChange={(v) => save({ autoGamingEnabled: v })} />
@@ -91,7 +91,7 @@ export function SettingsPage({ version }: { version: string | null }) {
       </Card>
 
       <Card title="Updates & Über">
-        <p className="text-sm text-(--color-muted)">NEXUS TWEAKS {version ? `v${version}` : ""} · Keine Telemetrie · Alle Daten bleiben lokal auf diesem PC.</p>
+        <p className="text-sm text-(--color-muted)">WRATH TWEAKS {version ? `v${version}` : ""} · Keine Telemetrie · Alle Daten bleiben lokal auf diesem PC.</p>
         <p className="mt-1 text-xs text-(--color-faint)">Updates kommen ausschließlich signiert aus github.com/DomiDaGoon/nexus-tweaks und werden nur nach deiner Bestätigung installiert.</p>
         <Button className="mt-3" busy={checking} onClick={checkUpdate}>Nach Updates suchen</Button>
       </Card>

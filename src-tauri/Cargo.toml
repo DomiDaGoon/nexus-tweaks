@@ -1,13 +1,13 @@
 [package]
-name = "nexus-tweaks"
-version = "1.1.0"
-description = "NEXUS TWEAKS – PC & Gaming Optimization Suite"
+name = "wrath-tweaks"
+version = "1.2.0"
+description = "WRATH TWEAKS – PC & Gaming Optimization Suite"
 edition = "2021"
 rust-version = "1.77"
 license = "Proprietary"
 
 [lib]
-name = "nexus_tweaks_lib"
+name = "wrath_tweaks_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

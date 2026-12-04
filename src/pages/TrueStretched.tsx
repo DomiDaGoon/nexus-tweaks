@@ -80,7 +80,7 @@ export function TrueStretched() {
   const allPresets = useMemo(() => {
     const p = presets.data;
     if (!p) return [];
-    const nat = native ? [{ id: "native", name: `Native (${native.width} × ${native.height})`, width: native.width, height: native.height, refresh: null as number | null, category: "Native Resolution", comment: "", custom: false }] : [];
+    const nat = native ? [{ id: "native", name: `Größte angebotene (${native.width} × ${native.height})`, width: native.width, height: native.height, refresh: null as number | null, category: "Native Resolution", comment: "", custom: false }] : [];
     return [
       ...nat,
       ...p.builtin.map((b) => ({ ...b, refresh: null as number | null, comment: "", custom: false })),
@@ -90,10 +90,27 @@ export function TrueStretched() {
 
   const tabs = useMemo(() => {
     const cats = presets.data?.categories ?? [];
-    return ["Favoriten", ...cats.slice(0, 5), "Native Resolution", ...cats.slice(5)];
+    return ["Favoriten", "Alle Modi", ...cats.slice(0, 5), "Native Resolution", ...cats.slice(5)];
   }, [presets.data]);
 
-  const visible = allPresets.filter((p) => (tab === "Favoriten" ? presets.data?.favorites.includes(p.id) : p.category === tab));
+  /** Jede Auflösung, die der Treiber für diesen Bildschirm anbietet – z. B. um zur normalen zurückzukehren. */
+  const modePresets = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Array<{ id: string; name: string; width: number; height: number; refresh: number | null; category: string; comment: string; custom: boolean }> = [];
+    for (const m of disp?.modes ?? []) {
+      const key = `${m.width}x${m.height}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const tags = [
+        disp?.saved && disp.saved.width === m.width && disp.saved.height === m.height ? "gespeichert" : "",
+        disp?.current && disp.current.width === m.width && disp.current.height === m.height ? "aktuell" : "",
+      ].filter(Boolean).join(", ");
+      out.push({ id: `mode-${key}`, name: `${m.width} × ${m.height}`, width: m.width, height: m.height, refresh: null, category: "Alle Modi", comment: tags, custom: false });
+    }
+    return out;
+  }, [disp]);
+
+  const visible = tab === "Alle Modi" ? modePresets : allPresets.filter((p) => (tab === "Favoriten" ? presets.data?.favorites.includes(p.id) : p.category === tab));
 
   const choose = (p: Selected) => {
     setSel(p);
@@ -203,7 +220,7 @@ export function TrueStretched() {
       {disp && (
         <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
           <Card title="Preset Library" action={<Button size="sm" icon={<Plus size={12} />} onClick={() => setEditor({ name: "", width: "1440", height: "1080", refresh: "", category: "Custom", newCategory: "", comment: "" })}>Eigene Auflösung</Button>}>
-            <Tabs tabs={tabs.map((t) => ({ id: t, label: t, count: t === "Favoriten" ? presets.data?.favorites.length : allPresets.filter((p) => p.category === t).length }))} active={tab} onChange={setTab} />
+            <Tabs tabs={tabs.map((t) => ({ id: t, label: t, count: t === "Favoriten" ? presets.data?.favorites.length : t === "Alle Modi" ? modePresets.length : allPresets.filter((p) => p.category === t).length }))} active={tab} onChange={setTab} />
             {visible.length === 0 ? <Empty>{tab === "Favoriten" ? "Noch keine Favoriten – markiere Presets mit dem Stern." : "Keine Presets in dieser Kategorie."}</Empty> : (
               <div className="divide-y divide-(--color-line)">
                 {visible.map((p) => {

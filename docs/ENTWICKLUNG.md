@@ -19,6 +19,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Bekannte Grenzen | Keine FPS-Messung, GPU-Live nur NVIDIA, keine CPU-Temperatur |
 
 ### Update-Risiken (wichtig für jede Version)
+- Ein Update über eine **umbenannte** Vorversion legt keine Startmenü-Verknüpfung an (NSIS-Update-Modus) → `migrate::ensure_start_menu_shortcut` (ab 1.3.1).
 - **App-ID `com.nexustweaks.app` NIE ändern** – daran hängen Datenordner und Updater-Kontinuität.
 - **Updater-Pubkey und Endpoint NIE ändern**, sonst erhalten installierte Versionen keine Updates mehr.
 - Versionsnummer immer in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` gleichzeitig erhöhen.
@@ -59,6 +60,8 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Dauerhaft speichern über Safety-Engine (Undo im Restore Center) | IMPLEMENTED | `Target::DisplayMode`, liest `ENUM_REGISTRY_SETTINGS` |
 | Windows-Skalierung (DM_DISPLAYFIXEDOUTPUT) | IMPLEMENTED | Treiberabhängig – viele Treiber ignorieren es; Anleitung für Treiber-Panel vorhanden |
 | Neue Custom Resolutions anlegen | BLOCKED | Keine dokumentierte Windows-API; nur im Treiber-Panel möglich → Anleitung |
+| Tab „Alle Modi“ (jede angebotene Auflösung) | IMPLEMENTED | 1.3.1 – nach Nutzer-Feedback |
+| Native Auflösung exakt (bevorzugter EDID-Modus) | NOT STARTED | Bisher größte angebotene; mit DSR/VSR falsch → QueryDisplayConfig prüfen |
 | Monitor-Modellname | IMPLEMENTED | Oft generisch („Generic PnP Monitor“), EDID-Auslesen wäre Folgearbeit |
 
 ## Nächster konkreter Schritt

@@ -54,6 +54,9 @@ pub fn run() {
                 let st = state.clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_secs(6));
+                    if let Some(msg) = migrate::ensure_start_menu_shortcut() {
+                        let _ = handle.emit("wrath://notice", msg);
+                    }
                     if let Some(rep) = migrate::run(&st) {
                         let mut msg = String::from("Willkommen bei WRATH TWEAKS!");
                         if rep.old_install_removed {

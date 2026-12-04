@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+- Fehlende Startmenü-Verknüpfung wird automatisch angelegt (fehlte nach dem Wechsel von NEXUS zu WRATH).
+- True Stretched: neuer Tab „Alle Modi“ – jede vom Treiber angebotene Auflösung auswählbar, inkl. Markierung „gespeichert/aktuell“.
+- „Native“ heißt jetzt ehrlich „Größte angebotene“ (bei DSR/VSR ist das nicht die echte native Auflösung).
+
 ## 1.3.0 – True Stretched
 - Neues Modul **True Stretched**: Bildschirme erkennen (auch mehrere), aktuelle/gespeicherte/native Auflösung, alle vom Treiber angebotenen Modi.
 - Preset Library: Popular Stretched, 4:3, 5:4, 16:10, Low Resolution, Native, Custom und eigene Kategorien – speichern, bearbeiten, löschen, Favoriten, Import/Export.

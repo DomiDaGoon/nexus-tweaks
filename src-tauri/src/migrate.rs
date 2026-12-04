@@ -18,6 +18,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 
 use crate::logic::tweaks::{Hive, Val};
+use crate::logic::text::{powershell_encoded, ps_quote};
 use crate::platform::{command, env_path, registry};
 use crate::startup::{LEGACY_SELF_NAME, SELF_NAME};
 use crate::state::AppState;
@@ -34,6 +35,38 @@ pub struct MigrationReport {
 
 fn legacy_dir() -> Option<PathBuf> {
     env_path("LOCALAPPDATA").map(|p| p.join("NEXUS TWEAKS"))
+}
+
+/// Legt die Startmenü-Verknüpfung an, falls sie fehlt.
+///
+/// Hintergrund: Wird WRATH per In-App-Update über eine Vorversion installiert, läuft der
+/// Installer im Update-Modus und legt keine neuen Verknüpfungen an. Nach der Umbenennung
+/// fehlte deshalb der Startmenü-Eintrag. Läuft bei jedem Start (nur Release, nur installiert).
+pub fn ensure_start_menu_shortcut() -> Option<String> {
+    if cfg!(debug_assertions) {
+        return None;
+    }
+    let exe = std::env::current_exe().ok()?;
+    let install_dir = env_path("LOCALAPPDATA")?.join("WRATH TWEAKS");
+    if !exe.starts_with(&install_dir) {
+        return None;
+    }
+    let lnk = env_path("APPDATA")?.join(r"Microsoft\Windows\Start Menu\Programs\WRATH TWEAKS.lnk");
+    if lnk.exists() {
+        return None;
+    }
+    let script = format!(
+        "$s = (New-Object -ComObject WScript.Shell).CreateShortcut({}); $s.TargetPath = {}; $s.WorkingDirectory = {}; $s.Save()",
+        ps_quote(&lnk.display().to_string()),
+        ps_quote(&exe.display().to_string()),
+        ps_quote(&install_dir.display().to_string()),
+    );
+    let ok = command("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &powershell_encoded(&script)])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    ok.then(|| "Startmenü-Verknüpfung für WRATH TWEAKS wurde angelegt.".to_string())
 }
 
 /// Führt die Migration aus, falls nötig. Gibt `None` zurück, wenn nichts zu tun war.

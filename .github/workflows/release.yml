@@ -53,3 +53,5 @@ jobs:
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
+          # Installiert wird per NSIS (.exe) – das Update muss denselben Installer nutzen.
+          updaterJsonPreferNsis: true

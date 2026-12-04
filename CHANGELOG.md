@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- Updates nutzen jetzt immer den EXE-Installer (wie bei der Erstinstallation). Kein MSI mehr.
+
 ## 1.2.0 – WRATH TWEAKS
 - Neuer Name: **WRATH TWEAKS** – neues Logo, Startbildschirm, überall einheitlich.
 - Die alte NEXUS-TWEAKS-Installation wird beim ersten Start automatisch entfernt. Einstellungen, Änderungsprotokoll, Backups und Benchmarks bleiben erhalten.

@@ -22,13 +22,14 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 - **App-ID `com.nexustweaks.app` NIE ändern** – daran hängen Datenordner und Updater-Kontinuität.
 - **Updater-Pubkey und Endpoint NIE ändern**, sonst erhalten installierte Versionen keine Updates mehr.
 - Versionsnummer immer in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` gleichzeitig erhöhen.
+- **Nur NSIS bauen** (`bundle.targets = ["nsis"]`, `updaterJsonPreferNsis: true`). Ein MSI-Update würde eine zweite Installation anlegen.
 - Neue Felder in `Settings` immer mit Standardwert (`#[serde(default)]` ist gesetzt) → alte `settings.json` bleibt lesbar.
 
 ## Fahrplan (jede Zeile = eigenes In-App-Update)
 
 | Version | Inhalt | Status |
 |---|---|---|
-| 1.2.0 | Phase 5: Rebranding WRATH TWEAKS, eigenes Logo, Startbildschirm, Migration der NEXUS-Installation | IMPLEMENTED (Windows-Test ausstehend) |
+| 1.2.0/1.2.1 | Phase 5: Rebranding WRATH TWEAKS, eigenes Logo, Startbildschirm, Migration der NEXUS-Installation | IMPLEMENTED (Windows-Test ausstehend) |
 | 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | NOT STARTED |
 | 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |

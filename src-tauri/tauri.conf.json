@@ -60,7 +60,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYzNUQ3MDkwMTUwNkZGMjgKUldRby93WVZrSEJkODAwVmw0OFNUUGFXWVFGcHBzYTZmSnZlZmtISWhoeEZmcXo0RW16ZmhzWmkK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA3RDIxRTE5MDA4MEJCMUMKUldRY3U0QUFHUjdTQjVJZmpYQ2k3RmFDUlJLOGI1RitkeFFyTFI5T2tDODVZREVLQi9uZU0vY2gK",
       "endpoints": [
         "https://github.com/DomiDaGoon/nexus-tweaks/releases/latest/download/latest.json"
       ],

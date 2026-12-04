@@ -127,18 +127,6 @@ export interface InputInfo {
 export interface BenchMetric { key: string; label: string; unit: string; higherIsBetter: boolean; min: number | null; max: number | null; avg: number | null; stddev: number | null; samples: number }
 export interface BenchRun { id: string; label: string; kind: string; createdMs: number; durationSecs: number; powerPlan: string | null; metrics: BenchMetric[]; background: Array<[string, number]> }
 
-export interface DisplayMode { width: number; height: number; hz: number }
-export interface DisplayInfo {
-  device: string; adapter: string; monitor: string | null; primary: boolean;
-  current: DisplayMode | null; saved: DisplayMode | null; native: DisplayMode | null;
-  modes: DisplayMode[]; fixedOutput: number | null;
-}
-export interface BuiltinPreset { id: string; name: string; width: number; height: number; category: string }
-export interface CustomPreset { id: string; name: string; width: number; height: number; refresh: number | null; category: string; comment: string }
-export interface DisplayPresets { builtin: BuiltinPreset[]; custom: CustomPreset[]; categories: string[]; favorites: string[] }
-export interface PendingDisplay { token: string; device: string; width: number; height: number; hz: number; deadlineMs: number }
-export type ScalingMode = "keep" | "stretch" | "center" | "default";
-
 export interface UpdateInfo { available: boolean; current: string; version: string | null; notes: string | null }
 
 /* ── Commands ────────────────────────────────────────────────────── */
@@ -211,20 +199,6 @@ export const api = {
   runBenchmark: (kind: "system" | "cpu" | "memory", seconds: number, label: string) => call<BenchRun>("run_benchmark", { kind, seconds, label }),
   listBenchmarks: () => call<BenchRun[]>("list_benchmarks"),
   deleteBenchmark: (id: string) => call<BenchRun[]>("delete_benchmark", { id }),
-
-  listDisplays: () => call<DisplayInfo[]>("list_displays"),
-  listDisplayPresets: () => call<DisplayPresets>("list_display_presets"),
-  saveDisplayPreset: (preset: { id?: string; name: string; width: number; height: number; refresh: number | null; category: string; comment: string }) =>
-    call<DisplayPresets>("save_display_preset", { preset }),
-  deleteDisplayPreset: (id: string) => call<DisplayPresets>("delete_display_preset", { id }),
-  toggleDisplayFavorite: (id: string) => call<DisplayPresets>("toggle_display_favorite", { id }),
-  displayApply: (device: string, width: number, height: number, hz: number | null, scaling: ScalingMode) =>
-    call<PendingDisplay>("display_apply", { device, width, height, hz, scaling }),
-  displayConfirm: (token: string, persist: boolean) => call<DisplayInfo[]>("display_confirm", { token, persist }),
-  displayRevert: (token: string) => call<DisplayInfo[]>("display_revert", { token }),
-  displayRestoreSaved: (device: string) => call<DisplayInfo[]>("display_restore_saved", { device }),
-  exportDisplayPresets: () => call<string>("export_display_presets"),
-  importDisplayPresets: () => call<DisplayPresets | null>("import_display_presets"),
 
   checkUpdate: () => call<UpdateInfo>("check_update"),
   installUpdate: () => call<void>("install_update"),

@@ -1,4 +1,6 @@
-//! Display-Modi über die dokumentierte Win32-API
+//! Display-Modi über die dokumentierte Win32-API (seit 1.3.2 nur noch für
+//! Restore-Center-Undo und Absturz-Wiederherstellung genutzt).
+//!
 //! (`EnumDisplayDevicesW`, `EnumDisplaySettingsExW`, `ChangeDisplaySettingsExW`).
 //!
 //! Sicherheitsprinzip: Eine neue Auflösung wird zuerst **dynamisch** gesetzt
@@ -247,6 +249,7 @@ mod imp {
     }
 }
 
+#[allow(unused_imports)]
 pub use imp::{list, restore_saved, saved_mode, set};
 
 /// Gerätename prüfen: nur `\\.\DISPLAYn`, wie von Windows geliefert.

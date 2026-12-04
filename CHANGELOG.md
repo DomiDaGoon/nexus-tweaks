@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.2
+- True Stretched wurde auf Wunsch wieder entfernt. Bereits dauerhaft gespeicherte Auflösungen lassen sich weiterhin im Restore Center rückgängig machen.
+
 ## 1.3.1
 - Fehlende Startmenü-Verknüpfung wird automatisch angelegt (fehlte nach dem Wechsel von NEXUS zu WRATH).
 - True Stretched: neuer Tab „Alle Modi“ – jede vom Treiber angebotene Auflösung auswählbar, inkl. Markierung „gespeichert/aktuell“.

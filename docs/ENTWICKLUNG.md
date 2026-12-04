@@ -11,7 +11,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 |---|---|
 | Architektur | Tauri 2.13 · Rust-Backend · React 19 + TypeScript + Vite 6 + Tailwind 4 |
 | Daten | Keine Datenbank. JSON-Dateien im App-Datenordner `%APPDATA%\com.nexustweaks.app\`: `settings.json`, `change-journal.json`, `benchmarks.json`, `game-backups\` |
-| Module | 14 Seiten (inkl. True Stretched ab 1.3.0), 69 IPC-Commands |
+| Module | 13 Seiten, 58 IPC-Commands (Stand 1.3.2) |
 | Tweaks | 26 Tweaks in `src-tauri/src/logic/tweaks.rs`, Profile ebd. |
 | Backup/Restore | `safety/` – Journal vor jeder Änderung, Verifikation, Auto-Rollback, Undo einzeln/Sitzung/alles |
 | Update-System | `tauri-plugin-updater`, signiert (minisign), Endpoint `github.com/DomiDaGoon/nexus-tweaks/releases/latest/download/latest.json`. Release-Workflow `.github/workflows/release.yml` startet automatisch, wenn sich `src-tauri/tauri.conf.json` auf `main` ändert. Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` |
@@ -31,7 +31,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Version | Inhalt | Status |
 |---|---|---|
 | 1.2.0–1.2.2 | Phase 5: Rebranding WRATH TWEAKS, Logo, Startbildschirm, Migration der NEXUS-Installation | TESTED (1.2.2-Logo: Test ausstehend) |
-| 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | IMPLEMENTED (Windows-Test ausstehend) |
+| 1.3.0–1.3.2 | Phase 2: True Stretched | ENTFERNT in 1.3.2 auf Wunsch des Nutzers (funktionierte in der Praxis nicht zufriedenstellend). Nur Undo/Absturz-Wiederherstellung bleibt. |
 | 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
 | 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
@@ -50,7 +50,10 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Migration: alte Installation still entfernen, Autostart übernehmen | IMPLEMENTED | `src-tauri/src/migrate.rs`, einmalig, nur Release-Build |
 | Update 1.1.0 → 1.2.1 über In-App-Updater inkl. Migration | TESTED | Vom Nutzer bestätigt: läuft, Daten erhalten |
 
-## Phase 2 – True Stretched (1.3.0)
+## Phase 2 – True Stretched (1.3.0) – ENTFERNT in 1.3.2
+
+Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMode` in der Safety-Engine (Undo alter Journal-Einträge), `stretched::recover` (Merkdatei). **Nicht wieder einbauen ohne ausdrücklichen Wunsch.**
+
 
 | Feature | Status | Notiz |
 |---|---|---|
@@ -65,5 +68,4 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Monitor-Modellname | IMPLEMENTED | Oft generisch („Generic PnP Monitor“), EDID-Auslesen wäre Folgearbeit |
 
 ## Nächster konkreter Schritt
-1. Nutzer testet 1.3.0 True Stretched (Erkennung, Test mit 15-s-Countdown, Auto-Revert, Dauerhaft + Undo).
-2. Dann Phase 3 (Fortnite Potato Graphics): Fortnite `GameUserSettings.ini` unter `%LOCALAPPDATA%\FortniteGame\Saved\Config\WindowsClient\` – nur dokumentierte Schlüssel, Backup vor jeder Änderung, Vorschau mit Einzelauswahl. Vorher Recherche der Schlüssel (Phase 1B).
+1. Phase 3 (Fortnite Potato Graphics): Fortnite `GameUserSettings.ini` unter `%LOCALAPPDATA%\FortniteGame\Saved\Config\WindowsClient\` – nur dokumentierte Schlüssel, Backup vor jeder Änderung, Vorschau mit Einzelauswahl. Vorher Recherche der Schlüssel (Phase 1B).

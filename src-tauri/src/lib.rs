@@ -139,17 +139,6 @@ pub fn run() {
             commands::list_benchmarks,
             commands::delete_benchmark,
             commands::check_update,
-            commands::list_displays,
-            commands::list_display_presets,
-            commands::save_display_preset,
-            commands::delete_display_preset,
-            commands::toggle_display_favorite,
-            commands::display_apply,
-            commands::display_confirm,
-            commands::display_revert,
-            commands::display_restore_saved,
-            commands::export_display_presets,
-            commands::import_display_presets,
             commands::install_update,
         ])
         .run(tauri::generate_context!())

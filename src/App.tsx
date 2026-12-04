@@ -22,7 +22,6 @@ import { ProcessManager } from "./pages/ProcessManager";
 import { QuickOptimize } from "./pages/QuickOptimize";
 import { RestoreCenter } from "./pages/RestoreCenter";
 import { SettingsPage } from "./pages/SettingsPage";
-import { TrueStretched } from "./pages/TrueStretched";
 import { WindowsTweaks } from "./pages/WindowsTweaks";
 
 /** Seiten, die Live-Messwerte anzeigen – nur dort wird gepollt. */
@@ -98,7 +97,6 @@ function Shell() {
       case "dashboard": return <Dashboard latest={live.latest} history={live.history} liveError={live.error} />;
       case "quick": return <QuickOptimize />;
       case "windows": return <WindowsTweaks />;
-      case "stretched": return <TrueStretched />;
       case "gaming": return <Gaming latest={live.latest} history={live.history} />;
       case "profiles": return <GameProfiles />;
       case "hardware": return <Hardware latest={live.latest} />;

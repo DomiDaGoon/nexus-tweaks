@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 – True Stretched
+- Neues Modul **True Stretched**: Bildschirme erkennen (auch mehrere), aktuelle/gespeicherte/native Auflösung, alle vom Treiber angebotenen Modi.
+- Preset Library: Popular Stretched, 4:3, 5:4, 16:10, Low Resolution, Native, Custom und eigene Kategorien – speichern, bearbeiten, löschen, Favoriten, Import/Export.
+- Eigene Auflösungen mit Live-Berechnung (Seitenverhältnis, Pixel, Streckung, Unterstützung).
+- Sicheres Anwenden: erst vorübergehend, 15-Sekunden-Bestätigung, automatische Rückstellung im Backend, Wiederherstellung nach Absturz. „Dauerhaft“ landet im Restore Center (Undo).
+- Anleitungen für GPU-Skalierung und eigene Auflösungen (NVIDIA/AMD/Intel) sowie Hinweise für Spiele.
+
 ## 1.2.2
 - Logo: jetzt exakt das WRATH-Logo des Inhabers (gestochen scharf nachgezeichnet) – App-Icon, Titelleiste, Startbildschirm.
 

@@ -1,5 +1,5 @@
 import {
-  Activity, Cpu, Gamepad2, Gauge, Layers, LayoutDashboard, MousePointerClick,
+  Activity, Cpu, Gamepad2, Maximize2, Gauge, Layers, LayoutDashboard, MousePointerClick,
   Network, RotateCcw, Settings, SlidersHorizontal, Sparkles, Trash2, type LucideIcon,
 } from "lucide-react";
 
@@ -7,7 +7,7 @@ import {
 export type ModuleStatus = "ready" | "partial";
 
 export type ModuleId =
-  | "dashboard" | "quick" | "windows" | "gaming" | "profiles" | "hardware" | "input"
+  | "dashboard" | "quick" | "stretched" | "windows" | "gaming" | "profiles" | "hardware" | "input"
   | "network" | "process" | "benchmark" | "cleaner" | "restore" | "settings";
 
 export interface ModuleDef {
@@ -25,6 +25,7 @@ export const MODULES: ModuleDef[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, status: "ready", summary: "Echtzeit-Überblick und OPTIMIZE MY PC.", keywords: ["optimize", "übersicht", "live", "temperatur", "auslastung"] },
   { id: "quick", label: "Quick Optimize", icon: Sparkles, status: "ready", summary: "Profile & Gaming Mode mit vollständiger Änderungsliste.", keywords: ["profil", "gaming mode", "low latency", "balanced", "maximum"] },
   { id: "windows", label: "Windows Tweaks", icon: SlidersHorizontal, status: "ready", summary: "Geprüfte Tweaks, Energieschemata und Autostart.", keywords: ["tweak", "energie", "autostart", "animation", "transparenz", "game bar", "dvr", "benachrichtigung"] },
+  { id: "stretched", label: "True Stretched", icon: Maximize2, status: "ready", summary: "Auflösungen & Stretched für Desktop und Spiele – mit Auto-Rückstellung.", limits: "Nur Auflösungen, die der Grafiktreiber anbietet. Neue Custom Resolutions werden im Treiber-Panel angelegt (Anleitung im Modul).", keywords: ["stretched", "auflösung", "4:3", "1440x1080", "resolution", "monitor", "skalierung"] },
   { id: "gaming", label: "Gaming Optimization", icon: Gamepad2, status: "ready", summary: "Limit-Analyse, Overlays, Frame-Limit & V-Sync.", limits: "FPS werden nicht gemessen – die Analyse nutzt CPU-, GPU-, RAM- und VRAM-Last.", keywords: ["limit", "bottleneck", "overlay", "vsync", "fps"] },
   { id: "profiles", label: "Game Profiles", icon: Layers, status: "ready", summary: "Spielerkennung, Config-Backups, GPU-Präferenz, Auto-Profil.", keywords: ["spiel", "fortnite", "valorant", "cs2", "backup", "config"] },
   { id: "hardware", label: "CPU & GPU", icon: Cpu, status: "partial", summary: "Hardware, Treiber, Live-Werte, Herstellerlinks.", limits: "GPU-Livewerte (Last, Takt, Temperatur, VRAM) nur für NVIDIA. CPU-Temperatur nicht verfügbar.", keywords: ["nvidia", "amd", "intel", "treiber", "vram", "reflex"] },

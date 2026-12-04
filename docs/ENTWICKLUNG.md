@@ -11,7 +11,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 |---|---|
 | Architektur | Tauri 2.13 · Rust-Backend · React 19 + TypeScript + Vite 6 + Tailwind 4 |
 | Daten | Keine Datenbank. JSON-Dateien im App-Datenordner `%APPDATA%\com.nexustweaks.app\`: `settings.json`, `change-journal.json`, `benchmarks.json`, `game-backups\` |
-| Module | 13 Seiten (Dashboard … Settings), 58 IPC-Commands |
+| Module | 14 Seiten (inkl. True Stretched ab 1.3.0), 69 IPC-Commands |
 | Tweaks | 26 Tweaks in `src-tauri/src/logic/tweaks.rs`, Profile ebd. |
 | Backup/Restore | `safety/` – Journal vor jeder Änderung, Verifikation, Auto-Rollback, Undo einzeln/Sitzung/alles |
 | Update-System | `tauri-plugin-updater`, signiert (minisign), Endpoint `github.com/DomiDaGoon/nexus-tweaks/releases/latest/download/latest.json`. Release-Workflow `.github/workflows/release.yml` startet automatisch, wenn sich `src-tauri/tauri.conf.json` auf `main` ändert. Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` |
@@ -30,7 +30,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Version | Inhalt | Status |
 |---|---|---|
 | 1.2.0–1.2.2 | Phase 5: Rebranding WRATH TWEAKS, Logo, Startbildschirm, Migration der NEXUS-Installation | TESTED (1.2.2-Logo: Test ausstehend) |
-| 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | NOT STARTED |
+| 1.3.0 | Phase 2: True Stretched (Display-Erkennung, Presets, sicheres Anwenden mit Auto-Rückstellung) | IMPLEMENTED (Windows-Test ausstehend) |
 | 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
 | 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
@@ -49,6 +49,18 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | Migration: alte Installation still entfernen, Autostart übernehmen | IMPLEMENTED | `src-tauri/src/migrate.rs`, einmalig, nur Release-Build |
 | Update 1.1.0 → 1.2.1 über In-App-Updater inkl. Migration | TESTED | Vom Nutzer bestätigt: läuft, Daten erhalten |
 
+## Phase 2 – True Stretched (1.3.0)
+
+| Feature | Status | Notiz |
+|---|---|---|
+| Display-Erkennung (Monitore, Adapter, aktuell/gespeichert/nativ, Modi) | IMPLEMENTED | `platform/display.rs`, Win32 `EnumDisplayDevicesW`/`EnumDisplaySettingsExW`; CI-kompiliert |
+| Presets (eingebaut + eigene, Kategorien, Favoriten, Import/Export) | IMPLEMENTED | `logic/display.rs` (Tests), Speicherung in `settings.json` |
+| Safe-Apply (CDS_TEST → dynamisch → 15-s-Watchdog → Revert) | IMPLEMENTED | `stretched.rs`; Merkdatei `display-pending.txt` für Absturzfall |
+| Dauerhaft speichern über Safety-Engine (Undo im Restore Center) | IMPLEMENTED | `Target::DisplayMode`, liest `ENUM_REGISTRY_SETTINGS` |
+| Windows-Skalierung (DM_DISPLAYFIXEDOUTPUT) | IMPLEMENTED | Treiberabhängig – viele Treiber ignorieren es; Anleitung für Treiber-Panel vorhanden |
+| Neue Custom Resolutions anlegen | BLOCKED | Keine dokumentierte Windows-API; nur im Treiber-Panel möglich → Anleitung |
+| Monitor-Modellname | IMPLEMENTED | Oft generisch („Generic PnP Monitor“), EDID-Auslesen wäre Folgearbeit |
+
 ## Nächster konkreter Schritt
-1. Nutzer bestätigt: Update auf 1.2.0 per In-App-Updater erfolgreich, App heißt WRATH TWEAKS, alte NEXUS-App weg, Einstellungen da.
-2. Dann Phase 2 (True Stretched) beginnen: `EnumDisplayDevicesW`/`EnumDisplaySettingsExW`/`ChangeDisplaySettingsExW` (windows-sys), Watchdog-Thread mit Auto-Revert nach 15 s ohne Bestätigung, Persistenz eines „pending revert“ auf Platte für Absturzfall.
+1. Nutzer testet 1.3.0 True Stretched (Erkennung, Test mit 15-s-Countdown, Auto-Revert, Dauerhaft + Undo).
+2. Dann Phase 3 (Fortnite Potato Graphics): Fortnite `GameUserSettings.ini` unter `%LOCALAPPDATA%\FortniteGame\Saved\Config\WindowsClient\` – nur dokumentierte Schlüssel, Backup vor jeder Änderung, Vorschau mit Einzelauswahl. Vorher Recherche der Schlüssel (Phase 1B).

@@ -1,10 +1,12 @@
 name: Release
 
 # Neue Version veröffentlichen: Version in package.json, src-tauri/Cargo.toml
-# und src-tauri/tauri.conf.json erhöhen, dann Tag "vX.Y.Z" pushen.
+# und src-tauri/tauri.conf.json erhöhen und auf main pushen. Der Build startet
+# automatisch, sobald sich tauri.conf.json (und damit die Version) ändert.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["src-tauri/tauri.conf.json"]
   workflow_dispatch:
 
 permissions:

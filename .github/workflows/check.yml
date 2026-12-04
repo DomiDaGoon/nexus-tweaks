@@ -1,0 +1,30 @@
+name: Prüfung
+
+# Prüft jeden Push auf Windows (Kompilieren, Tests, TypeScript) – veröffentlicht nichts.
+on:
+  push:
+    branches: [main, "feature/**"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm install
+      - run: npx tauri icon app-icon.png
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Frontend-Build
+        run: npx vite build
+      - name: Rust prüfen
+        run: cargo check --manifest-path src-tauri/Cargo.toml --all-targets
+      - name: Rust-Tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml

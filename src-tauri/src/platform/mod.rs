@@ -4,6 +4,7 @@
 //! validierten Argumenten gestartet (powercfg, reg, netsh, ipconfig, explorer,
 //! nvidia-smi). Das Frontend kann keine Befehle übergeben.
 
+pub mod display;
 pub mod powercfg;
 pub mod registry;
 

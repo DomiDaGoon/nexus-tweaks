@@ -776,3 +776,222 @@ pub async fn install_update(app: AppHandle) -> AppResult<()> {
         .map_err(|e| AppError::System(format!("Update-Installation fehlgeschlagen: {e}")))?;
     app.restart();
 }
+
+/* ── True Stretched ─────────────────────────────────────────────── */
+
+#[tauri::command]
+pub async fn list_displays() -> AppResult<Vec<crate::platform::display::DisplayInfo>> {
+    blocking(crate::platform::display::list).await
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BuiltinPresetDto {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub width: u32,
+    pub height: u32,
+    pub category: &'static str,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisplayPresets {
+    pub builtin: Vec<BuiltinPresetDto>,
+    pub custom: Vec<crate::store::DisplayPreset>,
+    pub categories: Vec<String>,
+    pub favorites: Vec<String>,
+}
+
+fn presets_of(s: &Settings) -> DisplayPresets {
+    use crate::logic::display::{BUILTIN, CATEGORIES};
+    let mut categories: Vec<String> = CATEGORIES.iter().map(|c| c.to_string()).collect();
+    categories.push("Custom".into());
+    for c in &s.display_categories {
+        if !categories.contains(c) {
+            categories.push(c.clone());
+        }
+    }
+    DisplayPresets {
+        builtin: BUILTIN.iter().map(|p| BuiltinPresetDto { id: p.id, name: p.name, width: p.width, height: p.height, category: p.category }).collect(),
+        custom: s.display_presets.clone(),
+        categories,
+        favorites: s.display_favorites.clone(),
+    }
+}
+
+#[tauri::command]
+pub fn list_display_presets(state: St<'_>) -> DisplayPresets {
+    presets_of(&state.settings())
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PresetInput {
+    id: Option<String>,
+    name: String,
+    width: u32,
+    height: u32,
+    refresh: Option<u32>,
+    category: String,
+    comment: String,
+}
+
+#[tauri::command]
+pub fn save_display_preset(state: St<'_>, preset: PresetInput) -> AppResult<DisplayPresets> {
+    crate::logic::display::validate_custom(&preset.name, preset.width, preset.height, preset.refresh).map_err(AppError::InvalidInput)?;
+    let category = preset.category.trim().to_string();
+    if category.is_empty() || category.chars().count() > 30 {
+        return Err(AppError::InvalidInput("Kategorie: 1–30 Zeichen".into()));
+    }
+    let comment: String = preset.comment.chars().take(200).collect();
+    let s = state.update_settings(|st| {
+        let p = crate::store::DisplayPreset {
+            id: preset.id.clone().filter(|i| i.starts_with("c-")).unwrap_or_else(|| format!("c-{}", new_id("p"))),
+            name: preset.name.trim().into(),
+            width: preset.width,
+            height: preset.height,
+            refresh: preset.refresh,
+            category: category.clone(),
+            comment,
+        };
+        match st.display_presets.iter_mut().find(|x| x.id == p.id) {
+            Some(x) => *x = p,
+            None => st.display_presets.push(p),
+        }
+        let builtin_cat = crate::logic::display::CATEGORIES.contains(&category.as_str()) || category == "Custom";
+        if !builtin_cat && !st.display_categories.contains(&category) {
+            st.display_categories.push(category);
+        }
+    })?;
+    Ok(presets_of(&s))
+}
+
+#[tauri::command]
+pub fn delete_display_preset(state: St<'_>, id: String) -> AppResult<DisplayPresets> {
+    let s = state.update_settings(|st| {
+        st.display_presets.retain(|p| p.id != id);
+        st.display_favorites.retain(|f| *f != id);
+        // Leere eigene Kategorien entfernen
+        let used: Vec<String> = st.display_presets.iter().map(|p| p.category.clone()).collect();
+        st.display_categories.retain(|c| used.contains(c));
+    })?;
+    Ok(presets_of(&s))
+}
+
+#[tauri::command]
+pub fn toggle_display_favorite(state: St<'_>, id: String) -> AppResult<DisplayPresets> {
+    if id.len() > 80 {
+        return Err(AppError::InvalidInput("Ungültige ID".into()));
+    }
+    let s = state.update_settings(|st| {
+        if let Some(i) = st.display_favorites.iter().position(|f| *f == id) {
+            st.display_favorites.remove(i);
+        } else {
+            st.display_favorites.push(id);
+        }
+    })?;
+    Ok(presets_of(&s))
+}
+
+#[tauri::command]
+pub async fn display_apply(
+    app: AppHandle,
+    state: St<'_>,
+    device: String,
+    width: u32,
+    height: u32,
+    hz: Option<u32>,
+    scaling: String,
+) -> AppResult<crate::stretched::PendingDto> {
+    let s = state.inner().clone();
+    blocking(move || crate::stretched::apply(&app, &s, &device, width, height, hz, &scaling)).await
+}
+
+#[tauri::command]
+pub async fn display_confirm(state: St<'_>, token: String, persist: bool) -> AppResult<Vec<crate::platform::display::DisplayInfo>> {
+    let s = state.inner().clone();
+    blocking(move || {
+        crate::stretched::confirm(&s, &token, persist)?;
+        crate::platform::display::list()
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn display_revert(state: St<'_>, token: String) -> AppResult<Vec<crate::platform::display::DisplayInfo>> {
+    let s = state.inner().clone();
+    blocking(move || {
+        crate::stretched::revert(&s, &token)?;
+        crate::platform::display::list()
+    })
+    .await
+}
+
+/// Setzt einen Bildschirm auf die in Windows gespeicherte Auflösung zurück (z. B. nach „nur bis Neustart“).
+#[tauri::command]
+pub async fn display_restore_saved(device: String) -> AppResult<Vec<crate::platform::display::DisplayInfo>> {
+    blocking(move || {
+        crate::platform::display::check_device(&device)?;
+        crate::platform::display::restore_saved(&device)?;
+        crate::platform::display::list()
+    })
+    .await
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PresetExport {
+    format: String,
+    version: u32,
+    presets: Vec<crate::store::DisplayPreset>,
+}
+
+#[tauri::command]
+pub fn export_display_presets(state: St<'_>) -> AppResult<String> {
+    let p = downloads_dir()?.join(format!("wrath-aufloesungen-{}.json", now_ms()));
+    let e = PresetExport { format: "wrath-display-presets".into(), version: 1, presets: state.settings().display_presets };
+    std::fs::write(&p, serde_json::to_vec_pretty(&e)?)?;
+    let _ = platform::reveal_in_explorer(&p);
+    Ok(p.display().to_string())
+}
+
+#[tauri::command]
+pub async fn import_display_presets(app: AppHandle, state: St<'_>) -> AppResult<Option<DisplayPresets>> {
+    use tauri_plugin_dialog::DialogExt;
+    let s = state.inner().clone();
+    blocking(move || {
+        let Some(file) = app.dialog().file().add_filter("WRATH-Auflösungen", &["json"]).blocking_pick_file() else {
+            return Ok(None);
+        };
+        let path = file.into_path().map_err(|e| AppError::System(e.to_string()))?;
+        if std::fs::metadata(&path)?.len() > 512 * 1024 {
+            return Err(AppError::InvalidInput("Datei zu groß".into()));
+        }
+        let e: PresetExport = serde_json::from_str(&std::fs::read_to_string(&path)?)
+            .map_err(|_| AppError::InvalidInput("Keine gültige Auflösungs-Datei".into()))?;
+        if e.format != "wrath-display-presets" {
+            return Err(AppError::InvalidInput("Keine gültige Auflösungs-Datei".into()));
+        }
+        let valid: Vec<crate::store::DisplayPreset> = e
+            .presets
+            .into_iter()
+            .filter(|p| crate::logic::display::validate_custom(&p.name, p.width, p.height, p.refresh).is_ok())
+            .filter(|p| !p.category.trim().is_empty() && p.category.chars().count() <= 30)
+            .take(200)
+            .collect();
+        let st = s.update_settings(|st| {
+            for mut p in valid {
+                p.id = format!("c-{}", new_id("p"));
+                p.comment = p.comment.chars().take(200).collect();
+                let builtin_cat = crate::logic::display::CATEGORIES.contains(&p.category.as_str()) || p.category == "Custom";
+                if !builtin_cat && !st.display_categories.contains(&p.category) {
+                    st.display_categories.push(p.category.clone());
+                }
+                st.display_presets.push(p);
+            }
+        })?;
+        Ok(Some(presets_of(&st)))
+    })
+    .await
+}

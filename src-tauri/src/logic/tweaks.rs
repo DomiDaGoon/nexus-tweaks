@@ -31,6 +31,8 @@ pub enum Target {
     ActiveScheme,
     /// IPv4-DNS eines Adapters (Wert = "dhcp" oder "a.b.c.d,e.f.g.h").
     Dns { adapter: String },
+    /// Gespeicherte Bildschirmauflösung (Wert = "BxH@Hz").
+    DisplayMode { device: String },
 }
 
 impl Target {
@@ -48,6 +50,7 @@ impl Target {
             ),
             Target::ActiveScheme => "Aktives Energieschema".into(),
             Target::Dns { adapter } => format!("DNS-Server (IPv4) von „{adapter}“"),
+            Target::DisplayMode { device } => format!("Gespeicherte Auflösung von {device}"),
         }
     }
 }

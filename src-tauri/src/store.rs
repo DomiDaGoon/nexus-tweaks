@@ -18,6 +18,19 @@ pub struct CustomGame {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct DisplayPreset {
+    pub id: String,
+    pub name: String,
+    pub width: u32,
+    pub height: u32,
+    pub refresh: Option<u32>,
+    pub category: String,
+    #[serde(default)]
+    pub comment: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ActiveSession {
     pub session_id: String,
     pub profile_id: String,
@@ -45,6 +58,10 @@ pub struct Settings {
     pub reduce_motion: bool,
     /// Einmalige Migration von NEXUS TWEAKS erledigt.
     pub migrated_from_nexus: bool,
+    /// True Stretched: eigene Presets, eigene Kategorien, Favoriten (IDs eingebauter und eigener Presets).
+    pub display_presets: Vec<DisplayPreset>,
+    pub display_categories: Vec<String>,
+    pub display_favorites: Vec<String>,
 }
 
 impl Default for Settings {
@@ -63,6 +80,9 @@ impl Default for Settings {
             session: None,
             reduce_motion: false,
             migrated_from_nexus: false,
+            display_presets: Vec::new(),
+            display_categories: Vec::new(),
+            display_favorites: Vec::new(),
         }
     }
 }

@@ -2,6 +2,7 @@
 //! Alles hier ist bewusst `std`-only, damit es isoliert getestet werden kann
 //! (siehe `src-tauri/scripts/test-logic.sh`).
 
+pub mod display;
 pub mod dns;
 pub mod games;
 pub mod gpu;

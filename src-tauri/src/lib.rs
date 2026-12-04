@@ -24,6 +24,7 @@ mod service;
 mod startup;
 mod state;
 mod store;
+mod stretched;
 mod watcher;
 
 use std::sync::Arc;
@@ -39,6 +40,14 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             let state = Arc::new(state::AppState::new(dir));
             watcher::spawn(app.handle().clone(), state.clone());
+            // Unbestätigte Auflösung aus einer abgestürzten Sitzung zurücksetzen.
+            if let Some(msg) = stretched::recover(&state.data_dir) {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    let _ = handle.emit("wrath://notice", msg);
+                });
+            }
             // Einmalige Migration von NEXUS TWEAKS – verzögert, damit der Start nicht gebremst wird.
             {
                 let handle = app.handle().clone();
@@ -127,6 +136,17 @@ pub fn run() {
             commands::list_benchmarks,
             commands::delete_benchmark,
             commands::check_update,
+            commands::list_displays,
+            commands::list_display_presets,
+            commands::save_display_preset,
+            commands::delete_display_preset,
+            commands::toggle_display_favorite,
+            commands::display_apply,
+            commands::display_confirm,
+            commands::display_revert,
+            commands::display_restore_saved,
+            commands::export_display_presets,
+            commands::import_display_presets,
             commands::install_update,
         ])
         .run(tauri::generate_context!())

@@ -29,6 +29,7 @@ pub enum TargetDto {
     Power { scheme: Option<String>, subgroup: String, setting: String },
     ActiveScheme,
     Dns { adapter: String },
+    DisplayMode { device: String },
 }
 
 impl From<&Target> for TargetDto {
@@ -40,6 +41,7 @@ impl From<&Target> for TargetDto {
             }
             Target::ActiveScheme => TargetDto::ActiveScheme,
             Target::Dns { adapter } => TargetDto::Dns { adapter: adapter.clone() },
+            Target::DisplayMode { device } => TargetDto::DisplayMode { device: device.clone() },
         }
     }
 }
@@ -61,6 +63,7 @@ impl TargetDto {
             }
             TargetDto::ActiveScheme => Target::ActiveScheme,
             TargetDto::Dns { adapter } => Target::Dns { adapter: adapter.clone() },
+            TargetDto::DisplayMode { device } => Target::DisplayMode { device: device.clone() },
         })
     }
 }

@@ -8,12 +8,14 @@ use crate::games::{self, DetectedGame};
 use crate::monitoring::MonitorState;
 use crate::safety::Safety;
 use crate::store::{self, Settings};
+use crate::stretched::StretchState;
 
 pub struct AppState {
     pub data_dir: PathBuf,
     pub safety: Safety,
     pub monitor: MonitorState,
     pub cleaner: CleanerState,
+    pub stretch: StretchState,
     pub settings: Mutex<Settings>,
     games_cache: Mutex<Option<(Instant, Vec<DetectedGame>)>>,
     /// Serialisiert systemverändernde Abläufe (Profile, Auto-Gaming).
@@ -28,6 +30,7 @@ impl AppState {
             settings: Mutex::new(store::load(&data_dir)),
             monitor: MonitorState::new(),
             cleaner: CleanerState::default(),
+            stretch: StretchState::default(),
             games_cache: Mutex::new(None),
             op_lock: Mutex::new(()),
             data_dir,

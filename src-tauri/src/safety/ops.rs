@@ -3,7 +3,8 @@
 use crate::error::{AppError, AppResult};
 use crate::logic::tweaks::{Target, Val};
 use crate::network;
-use crate::platform::{powercfg, registry};
+use crate::logic::display::{format_mode, parse_mode};
+use crate::platform::{display, powercfg, registry};
 
 /// Ersetzt „aktives Schema“ durch die konkrete GUID, damit ein späteres
 /// Rückgängigmachen das richtige Schema trifft – auch nach einem Planwechsel.
@@ -26,6 +27,7 @@ pub fn read(t: &Target) -> AppResult<Val> {
         }
         Target::ActiveScheme => powercfg::active().map(Val::Sz),
         Target::Dns { adapter } => network::dns_read(adapter).map(Val::Sz),
+        Target::DisplayMode { device } => display::saved_mode(device).map(|m| Val::Sz(format_mode(m))),
     }
 }
 
@@ -35,6 +37,11 @@ pub fn write(t: &Target, v: &Val) -> AppResult<()> {
         (Target::Power { scheme: Some(s), subgroup, setting }, Val::Dword(d)) => powercfg::write_ac(s, subgroup, setting, *d),
         (Target::ActiveScheme, Val::Sz(g)) => powercfg::set_active(g),
         (Target::Dns { adapter }, Val::Sz(s)) => network::dns_write(adapter, s),
+        (Target::DisplayMode { device }, Val::Sz(s)) => {
+            display::check_device(device)?;
+            let m = parse_mode(s).ok_or_else(|| AppError::InvalidInput(format!("Ungültiger Modus {s}")))?;
+            display::set(device, m, display::Scaling::Keep, true)
+        }
         _ => Err(AppError::Internal(format!("Unpassender Wert {} für {}", v.display(), t.describe()))),
     }
 }

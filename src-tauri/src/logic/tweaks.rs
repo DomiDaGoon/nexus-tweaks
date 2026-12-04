@@ -33,6 +33,8 @@ pub enum Target {
     Dns { adapter: String },
     /// Gespeicherte Bildschirmauflösung (Wert = "BxH@Hz").
     DisplayMode { device: String },
+    /// Wert in einer INI-Datei (nur freigegebene Dateien/Schlüssel, siehe `potato::is_allowed`).
+    IniValue { file: String, section: Option<String>, key: String },
 }
 
 impl Target {
@@ -51,6 +53,7 @@ impl Target {
             Target::ActiveScheme => "Aktives Energieschema".into(),
             Target::Dns { adapter } => format!("DNS-Server (IPv4) von „{adapter}“"),
             Target::DisplayMode { device } => format!("Gespeicherte Auflösung von {device}"),
+            Target::IniValue { file, key, .. } => format!("{key} in {file}"),
         }
     }
 }

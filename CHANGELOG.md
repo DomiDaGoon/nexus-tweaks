@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 – Fortnite Potato Graphics
+- Neues Modul **Fortnite Potato**: Profile Standard Performance, Low Graphics, Potato, Ultra Low und Custom.
+- Vorschau aller Änderungen (aktueller Wert → neuer Wert) mit Auswahl pro Einstellung.
+- Ändert ausschließlich vorhandene Schlüssel in `GameUserSettings.ini`; vorher automatische Komplettsicherung, jede Änderung zusätzlich einzeln im Restore Center rückgängig machbar.
+- Warnt, wenn Fortnite läuft oder die Datei schreibgeschützt ist (Schreibschutz kann entfernt, aber nie gesetzt werden).
+- Anleitung für den offiziellen Performance-Render-Modus und das Abwählen der HD-Texturen im Launcher.
+- Keine Spieldateien, keine Anti-Cheat-Komponenten. Wirkung auf FPS: UNVERIFIED (hängt von der Hardware ab).
+
 ## 1.3.2
 - True Stretched wurde auf Wunsch wieder entfernt. Bereits dauerhaft gespeicherte Auflösungen lassen sich weiterhin im Restore Center rückgängig machen.
 

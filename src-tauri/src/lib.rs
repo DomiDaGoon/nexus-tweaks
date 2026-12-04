@@ -19,6 +19,7 @@ mod migrate;
 mod monitoring;
 mod network;
 mod platform;
+mod potato;
 mod safety;
 mod service;
 mod startup;
@@ -139,6 +140,10 @@ pub fn run() {
             commands::list_benchmarks,
             commands::delete_benchmark,
             commands::check_update,
+            commands::fortnite_status,
+            commands::fortnite_apply,
+            commands::fortnite_restore_backup,
+            commands::fortnite_clear_read_only,
             commands::install_update,
         ])
         .run(tauri::generate_context!())

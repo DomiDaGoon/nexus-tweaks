@@ -136,6 +136,8 @@ pub fn open_external(target: String) -> AppResult<()> {
         "app:amd" => "https://www.amd.com/de/products/software/adrenalin.html",
         "tool:latencymon" => "https://www.resplendence.com/latencymon",
         "tool:presentmon" => "https://github.com/GameTechDev/PresentMon/releases",
+        "help:fortnite-fps" => "https://www.epicgames.com/help/en-US/c-202300000001636/a202300000013603",
+        "help:fortnite-rendering" => "https://www.epicgames.com/help/en-US/c-Category_Fortnite/c-Fortnite_TechnicalSupport/my-rendering-mode-option-in-fortnite-was-not-saved-a000086836",
         "settings:gamemode" => "ms-settings:gaming-gamemode",
         "settings:gamebar" => "ms-settings:gaming-gamebar",
         "settings:graphics" => "ms-settings:display-advancedgraphics",
@@ -775,4 +777,41 @@ pub async fn install_update(app: AppHandle) -> AppResult<()> {
         .await
         .map_err(|e| AppError::System(format!("Update-Installation fehlgeschlagen: {e}")))?;
     app.restart();
+}
+
+/* ── Fortnite Potato Graphics ───────────────────────────────────── */
+
+#[tauri::command]
+pub async fn fortnite_status(state: St<'_>) -> AppResult<crate::potato::Status> {
+    let s = state.inner().clone();
+    blocking(move || Ok(crate::potato::status(&s))).await
+}
+
+#[tauri::command]
+pub async fn fortnite_apply(state: St<'_>, values: Vec<(String, f64)>) -> AppResult<crate::potato::ApplyReport> {
+    if values.is_empty() || values.len() > 50 {
+        return Err(AppError::InvalidInput("Keine Einstellungen ausgewählt".into()));
+    }
+    let s = state.inner().clone();
+    blocking(move || crate::potato::apply(&s, &values)).await
+}
+
+#[tauri::command]
+pub async fn fortnite_restore_backup(state: St<'_>, id: String) -> AppResult<crate::potato::Status> {
+    let s = state.inner().clone();
+    blocking(move || {
+        crate::potato::restore_backup(&s, &id)?;
+        Ok(crate::potato::status(&s))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn fortnite_clear_read_only(state: St<'_>) -> AppResult<crate::potato::Status> {
+    let s = state.inner().clone();
+    blocking(move || {
+        crate::potato::clear_read_only()?;
+        Ok(crate::potato::status(&s))
+    })
+    .await
 }

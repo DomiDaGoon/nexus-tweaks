@@ -32,7 +32,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 |---|---|---|
 | 1.2.0–1.2.2 | Phase 5: Rebranding WRATH TWEAKS, Logo, Startbildschirm, Migration der NEXUS-Installation | TESTED (1.2.2-Logo: Test ausstehend) |
 | 1.3.0–1.3.2 | Phase 2: True Stretched | ENTFERNT in 1.3.2 auf Wunsch des Nutzers (funktionierte in der Praxis nicht zufriedenstellend). Nur Undo/Absturz-Wiederherstellung bleibt. |
-| 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | NOT STARTED |
+| 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | IMPLEMENTED (CI-geprüft), Nutzer-Test ausstehend |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
 | 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
 | 1.7.0 | Phase 8: Benchmark-Erweiterung (FPS/Frametimes über PresentMon, falls vorhanden) | NOT STARTED |
@@ -68,4 +68,4 @@ Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMo
 | Monitor-Modellname | IMPLEMENTED | Oft generisch („Generic PnP Monitor“), EDID-Auslesen wäre Folgearbeit |
 
 ## Nächster konkreter Schritt
-1. Phase 3 (Fortnite Potato Graphics): Fortnite `GameUserSettings.ini` unter `%LOCALAPPDATA%\FortniteGame\Saved\Config\WindowsClient\` – nur dokumentierte Schlüssel, Backup vor jeder Änderung, Vorschau mit Einzelauswahl. Vorher Recherche der Schlüssel (Phase 1B).
+1. Phase 1 (Research + neue Tweaks, Unterkategorie FORTNITE ADVANCED OPTIMIZATION), danach Phase 4 (Project Retrac: nur Erkennung/Info/Profile).

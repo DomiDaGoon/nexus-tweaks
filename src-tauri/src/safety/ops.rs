@@ -28,6 +28,7 @@ pub fn read(t: &Target) -> AppResult<Val> {
         Target::ActiveScheme => powercfg::active().map(Val::Sz),
         Target::Dns { adapter } => network::dns_read(adapter).map(Val::Sz),
         Target::DisplayMode { device } => display::saved_mode(device).map(|m| Val::Sz(format_mode(m))),
+        Target::IniValue { file, section, key } => crate::potato::read_value(file, section.as_deref(), key),
     }
 }
 
@@ -42,6 +43,7 @@ pub fn write(t: &Target, v: &Val) -> AppResult<()> {
             let m = parse_mode(s).ok_or_else(|| AppError::InvalidInput(format!("Ungültiger Modus {s}")))?;
             display::set(device, m, display::Scaling::Keep, true)
         }
+        (Target::IniValue { file, section, key }, Val::Sz(s)) => crate::potato::write_value(file, section.as_deref(), key, s),
         _ => Err(AppError::Internal(format!("Unpassender Wert {} für {}", v.display(), t.describe()))),
     }
 }

@@ -502,6 +502,25 @@ pub fn analyze(state: &AppState) -> Analysis {
         difficulty: "mittel", reversible: true, action: None,
     });
 
+    recs.push(Recommendation {
+        id: "no-sysresp".into(), priority: "info", kind: "not_recommended",
+        title: "“SystemResponsiveness = 0” and MMCSS game priorities".into(),
+        description: "Popular registry values under …\\Multimedia\\SystemProfile.".into(),
+        reason: "Microsoft documents that values below 10 are clamped to 20 – a 0 does nothing. MMCSS only affects threads that register with it (mainly audio); most games don’t.".into(),
+        expected: "No measurable benefit.".into(),
+        downside: "Wrong values can break audio/MIDI apps.".into(),
+        difficulty: "mittel", reversible: true, action: None,
+    });
+    recs.push(Recommendation {
+        id: "no-prio-sep".into(), priority: "info", kind: "not_recommended",
+        title: "Win32PrioritySeparation “FPS values”".into(),
+        description: "Changes how CPU time slices are split between foreground and background.".into(),
+        reason: "The Windows client default already gives the foreground app short, variable time slices with the maximum boost – the same as “Adjust for best performance of: Programs”. Other values have no proven FPS gain.".into(),
+        expected: "No measurable benefit.".into(),
+        downside: "Background tasks (voice chat, streaming) can get too little CPU time.".into(),
+        difficulty: "mittel", reversible: true, action: None,
+    });
+
     let order = |p: &str| match p {
         "high" => 0,
         "medium" => 1,

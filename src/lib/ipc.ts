@@ -179,6 +179,7 @@ export const api = {
 
   listAdapters: () => call<Adapter[]>("list_adapters"),
   measureLatency: (host: string, port: number, count: number) => call<LatencyResult>("measure_latency", { host, port, count }),
+  measureIcmp: (host: string, count: number) => call<LatencyResult>("measure_icmp", { host, count }),
   dnsBenchmark: (custom?: string) => call<DnsBench[]>("dns_benchmark", { custom: custom || null }),
   setDns: (adapter: string, profile: string, primary?: string, secondary?: string) =>
     call<Adapter[]>("set_dns", { adapter, profile, primary: primary || null, secondary: secondary || null }),

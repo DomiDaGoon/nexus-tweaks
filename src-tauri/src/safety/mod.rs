@@ -31,6 +31,7 @@ pub enum TargetDto {
     Dns { adapter: String },
     DisplayMode { device: String },
     IniValue { file: String, section: Option<String>, key: String },
+    RegistryField { hive: String, path: String, name: String, field: String },
 }
 
 impl From<&Target> for TargetDto {
@@ -44,6 +45,7 @@ impl From<&Target> for TargetDto {
             Target::Dns { adapter } => TargetDto::Dns { adapter: adapter.clone() },
             Target::DisplayMode { device } => TargetDto::DisplayMode { device: device.clone() },
             Target::IniValue { file, section, key } => TargetDto::IniValue { file: file.clone(), section: section.clone(), key: key.clone() },
+            Target::RegField { hive, path, name, field } => TargetDto::RegistryField { hive: hive.as_str().into(), path: path.clone(), name: name.clone(), field: field.clone() },
         }
     }
 }
@@ -67,6 +69,16 @@ impl TargetDto {
             TargetDto::Dns { adapter } => Target::Dns { adapter: adapter.clone() },
             TargetDto::DisplayMode { device } => Target::DisplayMode { device: device.clone() },
             TargetDto::IniValue { file, section, key } => Target::IniValue { file: file.clone(), section: section.clone(), key: key.clone() },
+            TargetDto::RegistryField { hive, path, name, field } => Target::RegField {
+                hive: match hive.as_str() {
+                    "HKCU" => Hive::Hkcu,
+                    "HKLM" => Hive::Hklm,
+                    _ => return Err(AppError::InvalidInput("Unknown registry hive".into())),
+                },
+                path: path.clone(),
+                name: name.clone(),
+                field: field.clone(),
+            },
         })
     }
 }

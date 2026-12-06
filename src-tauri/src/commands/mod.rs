@@ -136,6 +136,7 @@ pub fn open_external(target: String) -> AppResult<()> {
         "app:amd" => "https://www.amd.com/de/products/software/adrenalin.html",
         "tool:latencymon" => "https://www.resplendence.com/latencymon",
         "tool:presentmon" => "https://github.com/GameTechDev/PresentMon/releases",
+        "help:fortnite-ping" => "https://www.epicgames.com/help/en-US/c-202300000001636/a202300000010042",
         "settings:gamemode" => "ms-settings:gaming-gamemode",
         "settings:gamebar" => "ms-settings:gaming-gamebar",
         "settings:graphics" => "ms-settings:display-advancedgraphics",
@@ -485,6 +486,11 @@ pub async fn list_adapters() -> AppResult<Vec<Adapter>> {
 #[tauri::command]
 pub async fn measure_latency(host: String, port: u16, count: usize) -> AppResult<LatencyResult> {
     blocking(move || network::latency(host.trim(), port, count)).await
+}
+
+#[tauri::command]
+pub async fn measure_icmp(host: String, count: usize) -> AppResult<LatencyResult> {
+    blocking(move || network::icmp_latency(host.trim(), count)).await
 }
 
 #[tauri::command]

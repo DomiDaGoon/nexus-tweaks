@@ -60,6 +60,10 @@ pub const GAMES: &[GameDef] = &[
             "Rendering mode “Performance” gives clearly more FPS on weaker hardware; DirectX 12 pays off on current GPUs.",
             "NVIDIA Reflex “On” lowers system latency when the GPU is fully loaded.",
             "An FPS limit just below the stable frame rate keeps frame times even.",
+            "Ping: Epic recommends a wired connection, avoiding large downloads/streams while playing and turning on QoS or gaming mode on the router if it has one.",
+            "Pick a Subregion Preference in Fortnite under Settings → Game → Language and Region – may increase queue times.",
+            "Epic: keep “Epic Quality Assets” / High Resolution Textures installed (Launcher → Fortnite → Options); otherwise assets install mid-game and can cause lag.",
+            "Test your ping to Epic’s official server endpoints in WRATH under Network → Fortnite servers.",
         ],
     },
     GameDef {

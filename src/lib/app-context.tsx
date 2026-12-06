@@ -35,6 +35,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   visual: t("Visuals"),
   background: t("Background"),
   privacy: t("Privacy"),
+  network: t("Network"),
 };
 
 export const BENEFIT: Record<string, { label: string; color: string }> = {

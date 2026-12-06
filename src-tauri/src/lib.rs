@@ -123,6 +123,7 @@ pub fn run() {
             commands::find_large_files,
             commands::list_adapters,
             commands::measure_latency,
+            commands::measure_icmp,
             commands::dns_benchmark,
             commands::set_dns,
             commands::flush_dns,

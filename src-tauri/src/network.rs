@@ -193,6 +193,76 @@ pub fn latency(host: &str, port: u16, count: usize) -> AppResult<LatencyResult> 
     })
 }
 
+/// ICMP echo (like `ping.exe`) to a host – used for Epic's official Fortnite ping endpoints,
+/// which answer ICMP but have no open TCP port.
+pub fn icmp_latency(host: &str, count: usize) -> AppResult<LatencyResult> {
+    if !is_valid_host(host) {
+        return Err(AppError::InvalidInput("Invalid host".into()));
+    }
+    if !(1..=50).contains(&count) {
+        return Err(AppError::InvalidInput("Count 1–50, port > 0".into()));
+    }
+    let ip = (host, 0)
+        .to_socket_addrs()
+        .map_err(|e| AppError::System(format!("Host can’t be resolved: {e}")))?
+        .find_map(|a| match a.ip() {
+            IpAddr::V4(v4) => Some(v4),
+            _ => None,
+        })
+        .ok_or_else(|| AppError::System("No IPv4 address found".into()))?;
+    let samples = icmp::echo(ip, count)?;
+    let LatencySummary { sent, received, loss_percent, min_ms, avg_ms, max_ms, jitter_ms } = summarize(&samples);
+    Ok(LatencyResult { host: host.into(), address: ip.to_string(), port: 0, samples, sent, received, loss_percent, min_ms, avg_ms, max_ms, jitter_ms })
+}
+
+#[cfg(windows)]
+mod icmp {
+    use std::net::Ipv4Addr;
+    use std::time::Duration;
+
+    use windows_sys::Win32::NetworkManagement::IpHelper::{IcmpCloseHandle, IcmpCreateFile, IcmpSendEcho};
+
+    use crate::error::{AppError, AppResult};
+
+    pub fn echo(ip: Ipv4Addr, count: usize) -> AppResult<Vec<Option<f64>>> {
+        // SAFETY: plain Win32 calls; the reply buffer outlives every call and is large
+        // enough for one ICMP_ECHO_REPLY plus the 32-byte payload and an ICMP error message.
+        unsafe {
+            let h = IcmpCreateFile();
+            if h.is_null() || h as isize == -1 {
+                return Err(AppError::System("ICMP is not available".into()));
+            }
+            let data = [0x57u8; 32];
+            let mut reply = [0u8; 512];
+            let dest = u32::from_ne_bytes(ip.octets());
+            let mut out = Vec::with_capacity(count);
+            for i in 0..count {
+                let n = IcmpSendEcho(h, dest, data.as_ptr().cast(), data.len() as u16, std::ptr::null(), reply.as_mut_ptr().cast(), reply.len() as u32, 2000);
+                // Address, Status and RoundTripTime are the first three u32 fields on 32- and 64-bit.
+                let status = u32::from_ne_bytes([reply[4], reply[5], reply[6], reply[7]]);
+                let rtt = u32::from_ne_bytes([reply[8], reply[9], reply[10], reply[11]]);
+                out.push((n > 0 && status == 0).then_some(rtt as f64));
+                if i + 1 < count {
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+            }
+            IcmpCloseHandle(h);
+            Ok(out)
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod icmp {
+    use std::net::Ipv4Addr;
+
+    use crate::error::{AppError, AppResult};
+
+    pub fn echo(_ip: Ipv4Addr, _count: usize) -> AppResult<Vec<Option<f64>>> {
+        Err(AppError::NotSupported("ICMP ping is only implemented on Windows".into()))
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DnsBench {

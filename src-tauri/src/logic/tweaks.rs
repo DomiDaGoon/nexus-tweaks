@@ -33,13 +33,16 @@ pub enum Target {
     Dns { adapter: String },
     /// Gespeicherte Bildschirmauflösung (Wert = "BxH@Hz").
     DisplayMode { device: String },
+    /// One `name=value;` field inside a REG_SZ that holds several settings
+    /// (e.g. `DirectXUserGlobalSettings`). Other fields are kept untouched.
+    RegField { hive: Hive, path: String, name: String, field: String },
     /// Wert in einer INI-Datei (nur freigegebene Dateien/Schlüssel, siehe `potato::is_allowed`).
     IniValue { file: String, section: Option<String>, key: String },
 }
 
 impl Target {
     pub fn needs_admin(&self) -> bool {
-        matches!(self, Target::Reg { hive: Hive::Hklm, .. } | Target::Dns { .. })
+        matches!(self, Target::Reg { hive: Hive::Hklm, .. } | Target::RegField { hive: Hive::Hklm, .. } | Target::Dns { .. })
     }
     pub fn describe(&self) -> String {
         match self {
@@ -54,6 +57,7 @@ impl Target {
             Target::Dns { adapter } => format!("DNS servers (IPv4) of “{adapter}”"),
             Target::DisplayMode { device } => format!("Saved resolution of {device}"),
             Target::IniValue { file, key, .. } => format!("{key} in {file}"),
+            Target::RegField { hive, path, name, field } => format!("{}\\{}\\{} → {}", hive.as_str(), path, name, field),
         }
     }
 }
@@ -85,6 +89,7 @@ pub enum Category {
     Visual,
     Background,
     Privacy,
+    Network,
 }
 
 impl Category {
@@ -96,6 +101,7 @@ impl Category {
             Category::Visual => "visual",
             Category::Background => "background",
             Category::Privacy => "privacy",
+            Category::Network => "network",
         }
     }
 }
@@ -206,6 +212,30 @@ pub fn evaluate(tweak: &Tweak, current: &[Val]) -> TweakStatus {
     }
 }
 
+/// Reads one `name=value` field from a `a=1;b=2;` style string.
+pub fn field_get(s: &str, field: &str) -> Option<String> {
+    s.split(';').filter_map(|p| p.split_once('=')).find(|(k, _)| k.trim() == field).map(|(_, v)| v.trim().to_string())
+}
+
+/// Sets (`Some`) or removes (`None`) one field, keeping all others in their order.
+pub fn field_set(s: &str, field: &str, value: Option<&str>) -> String {
+    let mut out: Vec<(String, String)> = s
+        .split(';')
+        .filter_map(|p| p.split_once('='))
+        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+        .filter(|(k, _)| !k.is_empty())
+        .collect();
+    match (out.iter().position(|(k, _)| k == field), value) {
+        (Some(i), Some(v)) => out[i].1 = v.to_string(),
+        (Some(i), None) => {
+            out.remove(i);
+        }
+        (None, Some(v)) => out.push((field.to_string(), v.to_string())),
+        (None, None) => {}
+    }
+    out.iter().map(|(k, v)| format!("{k}={v};")).collect()
+}
+
 /* ── Katalog ─────────────────────────────────────────────────────── */
 
 fn reg(hive: Hive, path: &str, name: &str) -> Target {
@@ -239,6 +269,8 @@ pub const SUB_PCIE: &str = "501a4d13-42af-4429-9fd1-a8218c268e20";
 pub const SET_ASPM: &str = "ee12f906-d277-404b-b6da-e5fa1a576df5";
 pub const SUB_PROC: &str = "54533251-82be-4824-96c1-47b60b740d00";
 pub const SET_PROC_MIN: &str = "893dee8e-2bef-41e0-89c6-b55d0929964c";
+const EDGE_POL: &str = r"SOFTWARE\Policies\Microsoft\Edge";
+const CHROME_POL: &str = r"SOFTWARE\Policies\Google\Chrome";
 pub const SUB_DISK: &str = "0012ee47-9041-4b5d-9b77-535fba8b1442";
 pub const SET_DISK_IDLE: &str = "6738e2c4-e8a5-4a42-b16a-e040e769756e";
 
@@ -503,6 +535,67 @@ pub fn catalog() -> Vec<Tweak> {
             activation: Immediate,
             assigns: vec![dw(reg(Hkcu, r"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled"), 0, 1, true)],
         },
+        // ── 1.6.0: researched additions ──
+        Tweak {
+            id: "windowed_game_opt", name: "Optimizations for windowed games", category: Gaming, benefit: Performance,
+            description: "Lets Windows 11 present DirectX 10/11 games in windowed and borderless mode with the modern flip model.",
+            technical: "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\\DirectXUserGlobalSettings, field SwapEffectUpgradeEnable=1 (other fields such as VRR/Auto HDR stay unchanged). Same switch as Settings → System → Display → Graphics → “Optimizations for windowed games”.",
+            effect: "Microsoft states lower latency for DX10/DX11 games in windowed and borderless windowed mode. Games on DirectX 12 or Vulkan are not affected.",
+            downsides: "Windows 11 only. In rare cases overlays or capture tools behave differently; can be turned off per game in Windows graphics settings. Restart the game after changing.",
+            activation: Immediate,
+            assigns: vec![Assign {
+                target: Target::RegField { hive: Hkcu, path: r"Software\Microsoft\DirectX\UserGpuPreferences".into(), name: "DirectXUserGlobalSettings".into(), field: "SwapEffectUpgradeEnable".into() },
+                optimized: Val::Sz("1".into()),
+                default: Val::Absent,
+                default_equivalents: vec![Val::Sz("0".into())],
+            }],
+        },
+        Tweak {
+            id: "drag_full_windows_off", name: "Show window contents while dragging off", category: Visual, benefit: Comfort,
+            description: "Shows only an outline while moving windows instead of redrawing their contents.",
+            technical: "HKCU\\Control Panel\\Desktop\\DragFullWindows = \"0\" (default \"1\"). Part of Windows “Adjust for best performance”.",
+            effect: "Less redrawing while dragging windows – noticeable mainly on weak or integrated graphics.",
+            downsides: "Window contents are not visible while dragging.",
+            activation: SignOut,
+            assigns: vec![sz(reg(Hkcu, r"Control Panel\Desktop", "DragFullWindows"), "0", "1")],
+        },
+        Tweak {
+            id: "edge_background_off", name: "Microsoft Edge: no background running", category: Background, benefit: Performance,
+            description: "Stops Edge from preloading at sign-in (startup boost) and from keeping processes running after the last window is closed.",
+            technical: "Official Edge policies HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge: StartupBoostEnabled = 0, BackgroundModeEnabled = 0.",
+            effect: "Fewer msedge.exe processes and less RAM use while gaming when Edge is not open.",
+            downsides: "Edge starts a little slower. Edge shows “Your browser is managed by your organization”. Needs admin rights.",
+            activation: Immediate,
+            assigns: vec![dw_new(reg(Hklm, EDGE_POL, "StartupBoostEnabled"), 0), dw_new(reg(Hklm, EDGE_POL, "BackgroundModeEnabled"), 0)],
+        },
+        Tweak {
+            id: "chrome_background_off", name: "Google Chrome: no background running", category: Background, benefit: Performance,
+            description: "Stops Chrome from keeping background apps running after the last window is closed.",
+            technical: "Official Chrome policy HKLM\\SOFTWARE\\Policies\\Google\\Chrome\\BackgroundModeEnabled = 0.",
+            effect: "No hidden chrome.exe processes after closing the browser.",
+            downsides: "Chrome extensions/apps that rely on background mode stop when Chrome is closed. Chrome shows “Managed by your organization”. Needs admin rights.",
+            activation: Immediate,
+            assigns: vec![dw_new(reg(Hklm, CHROME_POL, "BackgroundModeEnabled"), 0)],
+        },
+        Tweak {
+            id: "last_access_off", name: "NTFS last-access timestamps off", category: Background, benefit: Performance,
+            description: "Windows no longer writes a “last accessed” time every time a file is read.",
+            technical: "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate = 0x80000001 (user-managed, disabled). Windows default since 1803: 0x80000002 (system-managed). Same as “fsutil behavior set disablelastaccess 1”.",
+            effect: "Slightly fewer metadata writes on file access. The effect is small; mostly relevant for HDDs.",
+            downsides: "Programs that rely on last-access times (some backup or cleanup tools) lose that information. Needs admin rights and a restart.",
+            activation: Restart,
+            assigns: vec![dw(reg(Hklm, r"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate"), 0x8000_0001, 0x8000_0002, false)],
+        },
+        // ── Network / ping ──
+        Tweak {
+            id: "do_background_limit", name: "Limit background update downloads", category: Network, benefit: Stability,
+            description: "Limits Windows Update/Store background downloads to 10 % of the available bandwidth.",
+            technical: "Official Delivery Optimization policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DOPercentageMaxBackgroundBandwidth = 10 (default not set = dynamic).",
+            effect: "Background downloads take less of your line, so they are less likely to push up ping while you play.",
+            downsides: "Background updates download more slowly. Manually started downloads are not limited. Needs admin rights.",
+            activation: Immediate,
+            assigns: vec![dw_new(reg(Hklm, r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DOPercentageMaxBackgroundBandwidth"), 10)],
+        },
     ]
 }
 
@@ -559,6 +652,18 @@ pub fn profile(id: &str) -> Option<&'static Profile> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fields_get_and_set() {
+        let s = "VRROptimizeEnable=0;SwapEffectUpgradeEnable=0;";
+        assert_eq!(field_get(s, "SwapEffectUpgradeEnable").as_deref(), Some("0"));
+        assert_eq!(field_get(s, "AutoHDREnable"), None);
+        assert_eq!(field_set(s, "SwapEffectUpgradeEnable", Some("1")), "VRROptimizeEnable=0;SwapEffectUpgradeEnable=1;");
+        assert_eq!(field_set("VRROptimizeEnable=0;", "SwapEffectUpgradeEnable", Some("1")), "VRROptimizeEnable=0;SwapEffectUpgradeEnable=1;");
+        assert_eq!(field_set(s, "SwapEffectUpgradeEnable", None), "VRROptimizeEnable=0;");
+        assert_eq!(field_set("", "SwapEffectUpgradeEnable", None), "");
+        assert_eq!(field_set("", "A", Some("1")), "A=1;");
+    }
+
     use super::*;
     use std::collections::HashSet;
 

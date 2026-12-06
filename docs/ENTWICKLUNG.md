@@ -34,6 +34,7 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 | 1.3.0–1.3.2 | Phase 2: True Stretched | ENTFERNT in 1.3.2 auf Wunsch des Nutzers (funktionierte in der Praxis nicht zufriedenstellend). Nur Undo/Absturz-Wiederherstellung bleibt. |
 | 1.4.0 | Phase 3: Fortnite Potato Graphics | ENTFERNT in 1.5.0 (Nutzerwunsch); Undo bleibt |
 | 1.5.0 | Mehrsprachigkeit (11 Sprachen, Standard Englisch) | IMPLEMENTED |
+| 1.6.0 | Phase 1: recherchierte Tweaks (Fenster-Optimierungen, DO-Bandbreite, Edge/Chrome-Hintergrund, NTFS LastAccess, DragFullWindows), Fortnite-ICMP-Ping, Mythen | IMPLEMENTED (CI-geprüft); ICMP-Ping UNVERIFIED bis Nutzer-Test |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
 | 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
 | 1.7.0 | Phase 8: Benchmark-Erweiterung (FPS/Frametimes über PresentMon, falls vorhanden) | NOT STARTED |
@@ -76,3 +77,7 @@ Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMo
 - Im Frontend jeden sichtbaren Text mit `t("English text", { platzhalter })` ausgeben; Texte aus dem Backend beim Anzeigen ebenfalls durch `t()` schicken.
 - Fehlt eine Übersetzung, erscheint automatisch Englisch. Neue Texte deshalb immer zusätzlich in `de.ts` (und möglichst allen Sprachen) eintragen.
 - Gewählte Sprache: `localStorage["wrath.lang"]`; Umschalten lädt das Fenster neu.
+
+## Recherche-Notizen (1.6.0)
+- Bewusst NICHT umgesetzt (kein Beleg oder Standard bereits optimal): SystemResponsiveness=0 (laut Microsoft auf 20 geklemmt), Win32PrioritySeparation (Client-Standard 2 = kurz/variabel/max. Boost), WLAN-Energiesparen im Netzbetrieb (Standard bereits „Maximale Leistung“ → No-Op), Core Parking (kann AMD-X3D-Optimierung stören, Standardwerte nicht sicher belegt), TCP/Nagle-Keys.
+- Quellen: Microsoft Learn (MMCSS, Delivery-Optimization-Referenz, fsutil behavior, Edge-Richtlinien), Microsoft Support (Optimizations for windowed games), Epic Help („Fortnite latency and ping troubleshooting“), Google Chrome Enterprise Policy.

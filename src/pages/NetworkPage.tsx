@@ -1,6 +1,6 @@
 import { t } from "../lib/i18n";
 import { useState } from "react";
-import { Globe, Network, Radar, RefreshCw, Wifi } from "lucide-react";
+import { ExternalLink, Globe, Network, Radar, RefreshCw, Wifi } from "lucide-react";
 import { api, type DnsBench, type LatencyResult } from "../lib/ipc";
 import { useApp } from "../lib/app-context";
 import { useLoad } from "../hooks/useLoad";
@@ -18,6 +18,18 @@ const TARGETS = [
   { host: "1.1.1.1", port: 443, label: "Cloudflare" },
   { host: "8.8.8.8", port: 443, label: "Google" },
   { host: "9.9.9.9", port: 443, label: "Quad9" },
+];
+
+/** Official Fortnite ping endpoints from Epic's help article “Fortnite latency and ping troubleshooting”. */
+const FORTNITE = [
+  { host: "ping-eu.ds.on.epicgames.com", label: "Europe" },
+  { host: "ping-nae.ds.on.epicgames.com", label: "NA-East" },
+  { host: "ping-nac.ds.on.epicgames.com", label: "NA-Central" },
+  { host: "ping-naw.ds.on.epicgames.com", label: "NA-West" },
+  { host: "ping-br.ds.on.epicgames.com", label: "Brazil" },
+  { host: "ping-me.ds.on.epicgames.com", label: "Middle East" },
+  { host: "ping-asia.ds.on.epicgames.com", label: "Asia" },
+  { host: "ping-oce.ds.on.epicgames.com", label: "Oceania" },
 ];
 
 const ms = (v: number | null) => (v == null ? "–" : `${v.toFixed(1)} ms`);
@@ -144,9 +156,51 @@ export function NetworkPage() {
         </Card>
       </div>
 
+      <FortniteServers />
+
       <InfoNote>
         <b>{t("DNS time ≠ gaming ping.")}</b> {t("The DNS server is only asked which IP a server has when connecting. After that, game traffic flows directly – a faster DNS doesn’t lower ping while playing. It can slightly improve loading of websites/launchers and increase reliability or privacy.")}
       </InfoNote>
     </div>
+  );
+}
+
+function FortniteServers() {
+  const fb = useFeedback();
+  const [res, setRes] = useState<Record<string, LatencyResult>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const test = async (hosts: typeof FORTNITE) => {
+    for (const h of hosts) {
+      setBusy(h.host);
+      const r = await fb.run(() => api.measureIcmp(h.host, 20));
+      if (r) setRes((m) => ({ ...m, [h.host]: r }));
+    }
+    setBusy(null);
+  };
+  return (
+    <Card title={t("Fortnite servers (official Epic ping endpoints)")} icon={<Radar size={14} />}
+      action={<Button size="sm" variant="primary" busy={busy !== null} onClick={() => test(FORTNITE)}>{t("Test all regions")}</Button>}>
+      <p className="mb-3 text-sm text-(--color-muted)">{t("20 ICMP pings per region, like Epic’s own test. Epic: packet loss should be 0 % and minimum and maximum should be close together (low jitter).")}</p>
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-xs text-(--color-muted)"><th className="py-1">{t("Region")}</th><th>Ø</th><th>Min/Max</th><th>Jitter</th><th>{t("Loss")}</th><th /></tr></thead>
+        <tbody>
+          {FORTNITE.map((h) => {
+            const r = res[h.host];
+            return (
+              <tr key={h.host} className="border-t border-(--color-line)">
+                <td className="py-2">{t(h.label)}<span className="block font-mono text-xs text-(--color-faint)">{h.host}</span></td>
+                <td className="font-semibold tabular-nums">{r ? ms(r.avgMs) : "–"}</td>
+                <td className="tabular-nums text-(--color-muted)">{r ? `${ms(r.minMs)} / ${ms(r.maxMs)}` : "–"}</td>
+                <td className="tabular-nums">{r ? ms(r.jitterMs) : "–"}</td>
+                <td className={r ? (r.lossPercent > 0 ? "text-red-300" : "text-emerald-300") : ""}>{r ? `${r.lossPercent.toFixed(0)} %` : "–"}</td>
+                <td className="text-right"><Button size="sm" busy={busy === h.host} disabled={busy !== null && busy !== h.host} onClick={() => test([h])}>{t("Test")}</Button></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs text-(--color-faint)">{t("Epic’s tips for lower, steadier ping: use a LAN cable, avoid big downloads or streams on the same network while playing, turn on QoS/gaming mode on the router if available, and choose a Subregion Preference in Fortnite (Settings → Game → Language and Region). Fortnite itself uses UDP; some networks treat ICMP differently, so in-game ping can differ.")}</p>
+      <Button size="sm" className="mt-3" icon={<ExternalLink size={12} />} onClick={() => api.openExternal("help:fortnite-ping")}>{t("Epic: Fortnite latency and ping troubleshooting")}</Button>
+    </Card>
   );
 }

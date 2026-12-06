@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 – Recherchierte Tweaks, Ping & Fortnite
+- Neue Tweaks (alle mit Backup, Prüfung und Undo):
+  - **Optimierungen für Fensterspiele** (Windows 11, offizieller Schalter; ändert nur dieses eine Feld, VRR/Auto-HDR bleiben unberührt).
+  - **Hintergrund-Downloads von Updates begrenzen** (offizielle Delivery-Optimization-Richtlinie, 10 %) – gegen Ping-Spitzen durch Windows Update.
+  - **Microsoft Edge** und **Google Chrome**: kein Hintergrundbetrieb (offizielle Browser-Richtlinien).
+  - **NTFS-Zeitstempel „Letzter Zugriff“ aus**, **Fensterinhalt beim Ziehen aus**.
+- Neue Kategorie **Network** in den Windows Tweaks.
+- **Fortnite-Server-Ping**: Network → Fortnite servers testet per ICMP die offiziellen Epic-Endpunkte (EU, NA, BR, ME, Asien, OCE) mit Ø, Min/Max, Jitter und Verlust.
+- Fortnite-Tipps in Game Profiles um Epics offizielle Ping-Empfehlungen ergänzt.
+- OPTIMIZE MY PC erklärt zwei weitere verbreitete Mythen (SystemResponsiveness = 0, Win32PrioritySeparation) – mit Quelle, warum WRATH sie nicht anbietet.
+- Alle neuen Texte in allen 11 Sprachen.
+
 ## 1.5.0 – Sprachen
 - Neue Spracheinstellung unter **Settings → Language**: English, Deutsch, Español, Français, Italiano, Português (Brasil), Polski, Türkçe, Русский, Українська, Nederlands.
 - Standardsprache ist jetzt **Englisch** (auch nach dem Update – in den Settings jederzeit umstellbar).

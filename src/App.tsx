@@ -1,3 +1,4 @@
+import { t } from "./lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { listen } from "@tauri-apps/api/event";
@@ -22,10 +23,9 @@ import { ProcessManager } from "./pages/ProcessManager";
 import { QuickOptimize } from "./pages/QuickOptimize";
 import { RestoreCenter } from "./pages/RestoreCenter";
 import { SettingsPage } from "./pages/SettingsPage";
-import { FortnitePotato } from "./pages/FortnitePotato";
 import { WindowsTweaks } from "./pages/WindowsTweaks";
 
-/** Seiten, die Live-Messwerte anzeigen – nur dort wird gepollt. */
+/** Pages that show live values – polling only happens there. */
 const LIVE_PAGES: ModuleId[] = ["dashboard", "gaming", "hardware"];
 
 export default function App() {
@@ -48,7 +48,7 @@ function Shell() {
     try {
       setSettings(await api.getSettings());
     } catch {
-      /* außerhalb von Tauri */
+      /* outside Tauri */
     }
   }, []);
 
@@ -60,7 +60,7 @@ function Shell() {
     return () => window.removeEventListener("resize", onResize);
   }, [reloadSettings]);
 
-  // Ereignisse der automatischen Profilaktivierung
+  // Events from automatic profile activation
   useEffect(() => {
     if (!isTauri()) return;
     let un: (() => void) | undefined;
@@ -81,10 +81,10 @@ function Shell() {
   const backendOk = !isTauri() ? false : system.loading && !system.data ? null : !system.error;
   const notices = useMemo<AppNotice[]>(() => {
     const list: AppNotice[] = [];
-    if (!isTauri()) list.push({ id: "no-tauri", level: "error", text: "Die Oberfläche läuft im Browser – Systemfunktionen sind nur in der Desktop-App verfügbar." });
+    if (!isTauri()) list.push({ id: "no-tauri", level: "error", text: t("The interface is running in a browser – system functions are only available in the desktop app.") });
     system.data?.notes.forEach((n, i) => list.push({ id: `note-${i}`, level: "warn", text: n }));
     if (system.error && isTauri()) list.push({ id: "sys-err", level: "error", text: system.error });
-    if (settings?.session) list.push({ id: "session", level: "info", text: `${PROFILE_NAMES[settings.session.profileId] ?? "Profil"} ist aktiv.` });
+    if (settings?.session) list.push({ id: "session", level: "info", text: t("{p} is active.", { p: PROFILE_NAMES[settings.session.profileId] ?? t("Profile") }) });
     return list;
   }, [system.data, system.error, settings?.session]);
 
@@ -98,7 +98,6 @@ function Shell() {
       case "dashboard": return <Dashboard latest={live.latest} history={live.history} liveError={live.error} />;
       case "quick": return <QuickOptimize />;
       case "windows": return <WindowsTweaks />;
-      case "fortnite": return <FortnitePotato />;
       case "gaming": return <Gaming latest={live.latest} history={live.history} />;
       case "profiles": return <GameProfiles />;
       case "hardware": return <Hardware latest={live.latest} />;
@@ -122,7 +121,7 @@ function Shell() {
             notices={notices}
             backendOk={backendOk}
             monitoringPaused={live.paused || !LIVE_PAGES.includes(active)}
-            sessionLabel={settings?.session ? `${PROFILE_NAMES[settings.session.profileId] ?? "Profil"} aktiv` : null}
+            sessionLabel={settings?.session ? t("{p} active", { p: PROFILE_NAMES[settings.session.profileId] ?? t("Profile") }) : null}
           />
           <UpdateBanner />
           <div className="flex min-h-0 flex-1">

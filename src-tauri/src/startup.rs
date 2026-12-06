@@ -19,11 +19,11 @@ struct Source {
 }
 
 const SOURCES: &[Source] = &[
-    Source { id: "hkcu_run", label: "Benutzer (Registry)", hive: Hive::Hkcu, run_path: Some(r"Software\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run" },
-    Source { id: "hklm_run", label: "Alle Benutzer (Registry)", hive: Hive::Hklm, run_path: Some(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run" },
-    Source { id: "hklm_run32", label: "Alle Benutzer (32-Bit)", hive: Hive::Hklm, run_path: Some(r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run32" },
-    Source { id: "user_folder", label: "Autostart-Ordner (Benutzer)", hive: Hive::Hkcu, run_path: None, folder_env: Some(("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Startup")), approved_sub: "StartupFolder" },
-    Source { id: "common_folder", label: "Autostart-Ordner (Alle)", hive: Hive::Hklm, run_path: None, folder_env: Some(("ProgramData", r"Microsoft\Windows\Start Menu\Programs\StartUp")), approved_sub: "StartupFolder" },
+    Source { id: "hkcu_run", label: "User (registry)", hive: Hive::Hkcu, run_path: Some(r"Software\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run" },
+    Source { id: "hklm_run", label: "All users (registry)", hive: Hive::Hklm, run_path: Some(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run" },
+    Source { id: "hklm_run32", label: "All users (32-bit)", hive: Hive::Hklm, run_path: Some(r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"), folder_env: None, approved_sub: "Run32" },
+    Source { id: "user_folder", label: "Startup folder (user)", hive: Hive::Hkcu, run_path: None, folder_env: Some(("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Startup")), approved_sub: "StartupFolder" },
+    Source { id: "common_folder", label: "Startup folder (all)", hive: Hive::Hklm, run_path: None, folder_env: Some(("ProgramData", r"Microsoft\Windows\Start Menu\Programs\StartUp")), approved_sub: "StartupFolder" },
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -102,10 +102,10 @@ pub fn list() -> AppResult<Vec<StartupEntry>> {
 
 /// Ziel und neuer Wert, um einen Eintrag zu (de)aktivieren.
 pub fn toggle_target(id: &str, enable: bool) -> AppResult<(Target, Val, String)> {
-    let (src, name) = id.split_once('|').ok_or_else(|| AppError::InvalidInput("Ungültige ID".into()))?;
-    let s = SOURCES.iter().find(|s| s.id == src).ok_or_else(|| AppError::InvalidInput("Unbekannte Quelle".into()))?;
+    let (src, name) = id.split_once('|').ok_or_else(|| AppError::InvalidInput("Invalid ID".into()))?;
+    let s = SOURCES.iter().find(|s| s.id == src).ok_or_else(|| AppError::InvalidInput("Unknown source".into()))?;
     if !list()?.iter().any(|e| e.id == id) {
-        return Err(AppError::InvalidInput("Autostart-Eintrag existiert nicht mehr".into()));
+        return Err(AppError::InvalidInput("Startup entry no longer exists".into()));
     }
     let mut flag = vec![0u8; 12];
     flag[0] = if enable { 2 } else { 3 };

@@ -16,11 +16,11 @@ pub enum AppError {
 impl fmt::Display for AppError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            AppError::InvalidInput(m) => write!(f, "Ungültige Eingabe: {m}"),
-            AppError::System(m) => write!(f, "Systemfehler: {m}"),
-            AppError::NotSupported(m) => write!(f, "Nicht unterstützt: {m}"),
-            AppError::Cancelled(m) => write!(f, "Abgebrochen: {m}"),
-            AppError::Internal(m) => write!(f, "Interner Fehler: {m}"),
+            AppError::InvalidInput(m) => write!(f, "Invalid input: {m}"),
+            AppError::System(m) => write!(f, "System error: {m}"),
+            AppError::NotSupported(m) => write!(f, "Not supported: {m}"),
+            AppError::Cancelled(m) => write!(f, "Cancelled: {m}"),
+            AppError::Internal(m) => write!(f, "Internal error: {m}"),
         }
     }
 }

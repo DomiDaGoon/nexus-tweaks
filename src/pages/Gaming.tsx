@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ExternalLink, Gamepad2, Layers, RefreshCw } from "lucide-react";
 import { api, type LiveMetrics } from "../lib/ipc";
@@ -14,7 +15,7 @@ function avg(v: Array<number | null>): number | null {
   return f.length ? f.reduce((a, b) => a + b, 0) / f.length : null;
 }
 
-/** Leitet aus echten Messwerten das wahrscheinliche Limit ab – nur so weit die Daten das tragen. */
+/** Derives the likely bottleneck from real measurements – only as far as the data supports it. */
 function analyze(history: HistoryPoint[], coreMax: number[]): Verdict[] {
   const last = history.slice(-15);
   if (last.length < 5) return [];
@@ -24,16 +25,16 @@ function analyze(history: HistoryPoint[], coreMax: number[]): Verdict[] {
   const cpu = avg(last.map((h) => h.cpu));
   const core = avg(coreMax.slice(-15));
   const out: Verdict[] = [];
-  if (vram != null && vram >= 95) out.push({ title: "VRAM-Limit", color: "red", text: "Der Grafikspeicher ist voll. Texturqualität/Auflösung senken – sonst Nachladeruckler." });
-  if (ram != null && ram >= 90) out.push({ title: "Arbeitsspeicher-Limit", color: "red", text: "Der RAM ist fast voll; Windows lagert aus. Hintergrundprogramme schließen (Process Manager)." });
+  if (vram != null && vram >= 95) out.push({ title: t("VRAM limit"), color: "red", text: t("Video memory is full. Lower texture quality/resolution – otherwise you get streaming stutter.") });
+  if (ram != null && ram >= 90) out.push({ title: t("RAM limit"), color: "red", text: t("RAM is almost full; Windows is paging. Close background programs (Process Manager).") });
   if (gpu != null && gpu >= 95) {
-    out.push({ title: "GPU-Limit", color: "violet", text: "Die Grafikkarte ist voll ausgelastet – das ist im Spiel normal und erwünscht. Mehr FPS nur über Grafikeinstellungen, Upscaling (DLSS/FSR/XeSS) oder Auflösung. Reflex/Anti-Lag senkt hier die Latenz am stärksten." });
+    out.push({ title: t("GPU limit"), color: "violet", text: t("The graphics card is fully loaded – that is normal and desirable in games. More FPS only via graphics settings, upscaling (DLSS/FSR/XeSS) or resolution. Reflex/Anti-Lag lowers latency the most here.") });
   } else if (core != null && core >= 90) {
-    out.push({ title: "CPU-Limit (wahrscheinlich)", color: "amber", text: `Mindestens ein CPU-Kern läuft bei ~${core.toFixed(0)} %, während die GPU ${gpu != null ? `nur ~${gpu.toFixed(0)} %` : "nicht messbar"} ausgelastet ist. Hintergrundlast reduzieren, Energieschema „Höchstleistung“, CPU-lastige Optionen (Sichtweite, NPC-Dichte, Physik) senken.` });
+    out.push({ title: t("CPU limit (likely)"), color: "amber", text: t("At least one CPU core runs at ~{c} % while the GPU load is {g}. Reduce background load, use the “High performance” power plan, lower CPU-heavy options (view distance, NPC density, physics).", { c: core.toFixed(0), g: gpu != null ? t("only ~{v} %", { v: gpu.toFixed(0) }) : t("not measurable") }) });
   } else if (gpu != null && gpu < 80 && (core ?? cpu ?? 0) < 80) {
-    out.push({ title: "Kein Hardware-Limit erkennbar", color: "cyan", text: "Weder CPU noch GPU sind ausgelastet. Typische Ursachen: FPS-Limit, V-Sync, Engine-Grenze oder das Spiel läuft gerade nicht im Vordergrund." });
+    out.push({ title: t("No hardware limit detected"), color: "cyan", text: t("Neither CPU nor GPU is fully loaded. Typical causes: FPS limit, V-Sync, engine limit, or the game isn’t in the foreground right now.") });
   }
-  if (gpu == null) out.push({ title: "GPU nicht messbar", color: "gray", text: "Ohne GPU-Werte (derzeit nur NVIDIA) kann ein GPU-Limit nicht sicher von anderen Ursachen unterschieden werden." });
+  if (gpu == null) out.push({ title: t("GPU not measurable"), color: "gray", text: t("Without GPU values (currently NVIDIA only) a GPU limit can’t be reliably told apart from other causes.") });
   return out;
 }
 
@@ -56,16 +57,16 @@ export function Gaming({ latest, history }: { latest: LiveMetrics | null; histor
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <PageHeader title="Gaming Optimization" subtitle="Starte dein Spiel, lass WRATH im Hintergrund offen und komm nach 15–30 Sekunden zurück." icon={<Gamepad2 size={20} />} />
+      <PageHeader title="Gaming Optimization" subtitle={t("Start your game, keep WRATH open in the background and come back after 15–30 seconds.")} icon={<Gamepad2 size={20} />} />
 
-      <Card title="Live-Limit-Analyse" icon={<Activity size={14} />}>
+      <Card title={t("Live bottleneck analysis")} icon={<Activity size={14} />}>
         <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MiniMeter label="CPU gesamt" v={latest?.cpuUsage ?? null} />
-          <MiniMeter label="Stärkster CPU-Kern" v={curCore} />
+          <MiniMeter label={t("CPU total")} v={latest?.cpuUsage ?? null} />
+          <MiniMeter label={t("Busiest CPU core")} v={curCore} />
           <MiniMeter label="GPU" v={latest?.gpu?.usage ?? null} />
           <MiniMeter label="VRAM" v={latest?.gpu?.vramUsage ?? null} />
         </div>
-        {verdicts.length === 0 ? <Spinner label="Sammle Messwerte… (mind. 5 Messungen)" /> : (
+        {verdicts.length === 0 ? <Spinner label={t("Collecting measurements… (at least 5)")} /> : (
           <div className="space-y-2">
             {verdicts.map((v) => (
               <div key={v.title} className="rounded-xl border border-(--color-line) bg-white/[0.02] p-3.5">
@@ -75,61 +76,57 @@ export function Gaming({ latest, history }: { latest: LiveMetrics | null; histor
             ))}
           </div>
         )}
-        <p className="mt-3 text-xs text-(--color-faint)">Grundlage: Durchschnitt der letzten ~15 Messungen. FPS selbst werden nicht gemessen – vergleiche Einstellungen über das Benchmark-Modul oder das FPS-Overlay deines Spiels.</p>
+        <p className="mt-3 text-xs text-(--color-faint)">{t("Based on the average of the last ~15 measurements. FPS themselves are not measured – compare settings with the Benchmark module or your game’s FPS overlay.")}</p>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Overlays & Aufnahme-Tools" icon={<Layers size={14} />} action={<Button size="sm" icon={<RefreshCw size={12} />} onClick={procs.reload}>Neu scannen</Button>}>
-          {procs.loading && !procs.data ? <Spinner /> : uniqueOverlays.length === 0 ? <Empty>Keine bekannten Overlays aktiv.</Empty> : (
+        <Card title={t("Overlays & recording tools")} icon={<Layers size={14} />} action={<Button size="sm" icon={<RefreshCw size={12} />} onClick={procs.reload}>{t("Scan again")}</Button>}>
+          {procs.loading && !procs.data ? <Spinner /> : uniqueOverlays.length === 0 ? <Empty>{t("No known overlays active.")}</Empty> : (
             <ul className="space-y-2">
               {uniqueOverlays.map((o) => (
                 <li key={o.pid} className="flex items-center justify-between gap-3 text-sm">
-                  <span>{o.overlay}</span>
+                  <span>{t(o.overlay ?? "")}</span>
                   <span className="text-xs text-(--color-faint)">{o.name} · {o.cpu.toFixed(1)} % CPU</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-(--color-faint)">Overlays haken sich in die Bildausgabe ein. Meist geringer Effekt, aber Ursache für Ruckler oder Anti-Cheat-Konflikte – deaktiviere sie in der jeweiligen App, wenn du sie nicht brauchst.</p>
-          <Button size="sm" className="mt-3" onClick={() => navigate("process")}>Zum Process Manager</Button>
+          <p className="mt-3 text-xs text-(--color-faint)">{t("Overlays hook into the image output. Usually a small effect, but a cause of stutter or anti-cheat conflicts – turn them off in the app if you don’t need them.")}</p>
+          <Button size="sm" className="mt-3" onClick={() => navigate("process")}>{t("Go to Process Manager")}</Button>
         </Card>
 
-        <Card title="Windows-Gaming-Einstellungen">
+        <Card title={t("Windows gaming settings")}>
           {!win.data ? <Spinner /> : (
             <>
-              <Row label="Spielmodus" value={win.data.gameMode == null ? null : win.data.gameMode ? "An" : "Aus"} action={<Link target="settings:gamemode" />} />
-              <Row label="Hardwarebeschl. GPU-Planung" value={win.data.hagsMode == null ? "Windows-Standard" : win.data.hagsMode === 2 ? "An" : "Aus"} action={<Link target="settings:graphics" />} />
-              <Row label="Optimierungen für Fensterspiele" value={win.data.windowedOptimizations == null ? "Windows-Standard" : win.data.windowedOptimizations ? "An" : "Aus"} action={<Link target="settings:graphics" />} />
-              <Row label="Variable Aktualisierungsrate (VRR)" value={win.data.vrrOptimize == null ? "Windows-Standard" : win.data.vrrOptimize ? "An" : "Aus"} action={<Link target="settings:graphics" />} />
-              <Row label="Xbox Game Bar" value="Einstellungen" action={<Link target="settings:gamebar" />} />
-              <Button size="sm" className="mt-3" onClick={() => navigate("windows")}>Gaming-Tweaks anwenden</Button>
+              <Row label={t("Game Mode")} value={win.data.gameMode == null ? null : win.data.gameMode ? t("On") : t("Off")} action={<Link target="settings:gamemode" />} />
+              <Row label={t("Hardware-accel. GPU scheduling")} value={win.data.hagsMode == null ? t("Windows default") : win.data.hagsMode === 2 ? t("On") : t("Off")} action={<Link target="settings:graphics" />} />
+              <Row label={t("Optimizations for windowed games")} value={win.data.windowedOptimizations == null ? t("Windows default") : win.data.windowedOptimizations ? t("On") : t("Off")} action={<Link target="settings:graphics" />} />
+              <Row label={t("Variable refresh rate (VRR)")} value={win.data.vrrOptimize == null ? t("Windows default") : win.data.vrrOptimize ? t("On") : t("Off")} action={<Link target="settings:graphics" />} />
+              <Row label="Xbox Game Bar" value={t("Settings")} action={<Link target="settings:gamebar" />} />
+              <Button size="sm" className="mt-3" onClick={() => navigate("windows")}>{t("Apply gaming tweaks")}</Button>
             </>
           )}
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Frame-Limit">
+        <Card title={t("Frame limit")}>
           <p className="text-sm leading-relaxed text-(--color-muted)">
-            Ein FPS-Limit knapp unter der stabil erreichbaren Bildrate sorgt für gleichmäßige Frametimes und senkt bei GPU-Limit die Latenz, weil sich keine Bilder in der Warteschlange stauen.
-            Bei G-SYNC/FreeSync: Limit 3–4 FPS unter der Monitorfrequenz, damit VRR aktiv bleibt.
-            Das Limit im Spiel ist meist besser als im Treiber.
+            {t("An FPS limit just below your stable frame rate gives even frame times and lowers latency in a GPU limit, because frames don’t pile up in the queue. With G-SYNC/FreeSync: limit 3–4 FPS below the monitor refresh rate so VRR stays active. The in-game limit is usually better than the driver one.")}
           </p>
         </Card>
         <Card title="V-Sync">
           <p className="text-sm leading-relaxed text-(--color-muted)">
-            V-Sync verhindert Tearing, fügt aber Latenz hinzu – besonders, wenn die FPS über der Monitorfrequenz liegen.
-            Kompetitiv: V-Sync aus. Mit VRR-Monitor: V-Sync im Treiber an + FPS-Limit knapp darunter ist eine bewährte Kombination für tearing-freies Bild mit geringer Latenz.
+            {t("V-Sync prevents tearing but adds latency – especially when FPS are above the monitor refresh rate. Competitive: V-Sync off. With a VRR monitor: V-Sync on in the driver + an FPS limit just below is a proven combination for a tear-free image with low latency.")}
           </p>
         </Card>
         <Card title="Reflex & Anti-Lag">
           <p className="text-sm leading-relaxed text-(--color-muted)">
-            NVIDIA Reflex und AMD Anti-Lag 2 müssen vom Spiel unterstützt werden und wirken am stärksten im GPU-Limit.
-            Welche deiner Spiele das können, steht unter <button className="text-violet-300 underline" onClick={() => navigate("profiles")}>Game Profiles</button>.
+            {t("NVIDIA Reflex and AMD Anti-Lag 2 must be supported by the game and help most in a GPU limit. Which of your games support them is shown under")} <button className="text-violet-300 underline" onClick={() => navigate("profiles")}>Game Profiles</button>.
           </p>
         </Card>
       </div>
-      <InfoNote tone="warn">Keine Einstellung garantiert mehr FPS. Prüfe jede Änderung mit derselben Spielszene vorher und nachher.</InfoNote>
+      <InfoNote tone="warn">{t("No setting guarantees more FPS. Check every change with the same game scene before and after.")}</InfoNote>
     </div>
   );
 }
@@ -145,7 +142,7 @@ function MiniMeter({ label, v }: { label: string; v: number | null }) {
 
 export function Link({ target }: { target: string }) {
   return (
-    <button onClick={() => api.openExternal(target)} className="text-(--color-faint) hover:text-violet-300" title="Öffnen">
+    <button onClick={() => api.openExternal(target)} className="text-(--color-faint) hover:text-violet-300" title={t("Open")}>
       <ExternalLink size={13} />
     </button>
   );

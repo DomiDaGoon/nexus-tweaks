@@ -1,3 +1,4 @@
+import { t } from "../../lib/i18n";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -131,7 +132,7 @@ export function Pill({ children, color = "gray", title }: { children: ReactNode;
 export function Value({ value, reason, className = "" }: { value: string | null; reason?: string; className?: string }) {
   if (value == null || value === NA) {
     return (
-      <span className={`text-(--color-faint) italic ${className}`} title={reason ?? "Wert konnte nicht ermittelt werden"}>
+      <span className={`text-(--color-faint) italic ${className}`} title={reason ?? t("Value could not be determined")}>
         {NA}
       </span>
     );
@@ -169,13 +170,13 @@ export function Spinner({ label }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-6 text-sm text-(--color-muted)">
       <Loader2 size={18} className="animate-spin text-violet-300" />
-      {label ?? "Lädt…"}
+      {label ?? t("Loading…")}
     </div>
   );
 }
 
 export function ErrorNote({ message }: { message: string }) {
-  return <div className="rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-2 text-sm text-red-300">{message}</div>;
+  return <div className="rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-2 text-sm text-red-300">{t(message)}</div>;
 }
 
 export function InfoNote({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {

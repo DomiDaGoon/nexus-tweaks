@@ -7,7 +7,7 @@ use crate::logic::tweaks::{Hive, Val};
 
 fn check_parts(path: &str, name: &str) -> AppResult<()> {
     if !is_safe_reg_part(path) || (!name.is_empty() && !is_safe_reg_part(name)) {
-        return Err(AppError::InvalidInput("Unzulässiger Registry-Pfad".into()));
+        return Err(AppError::InvalidInput("Registry path not allowed".into()));
     }
     Ok(())
 }
@@ -46,12 +46,12 @@ mod imp {
         let key = match root(hive).open_subkey_with_flags(path, KEY_READ) {
             Ok(k) => k,
             Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Val::Absent),
-            Err(e) => return Err(AppError::System(format!("Registry lesen: {e}"))),
+            Err(e) => return Err(AppError::System(format!("Registry read: {e}"))),
         };
         match key.get_raw_value(name) {
             Ok(v) => Ok(to_val(&v)),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(Val::Absent),
-            Err(e) => Err(AppError::System(format!("Registry lesen: {e}"))),
+            Err(e) => Err(AppError::System(format!("Registry read: {e}"))),
         }
     }
 
@@ -62,20 +62,20 @@ mod imp {
                 Ok(k) => match k.delete_value(name) {
                     Ok(()) => Ok(()),
                     Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
-                    Err(e) => Err(AppError::System(format!("Registry löschen: {e}"))),
+                    Err(e) => Err(AppError::System(format!("Registry delete: {e}"))),
                 },
                 Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
-                Err(e) => Err(AppError::System(format!("Registry öffnen: {e}"))),
+                Err(e) => Err(AppError::System(format!("Registry open: {e}"))),
             },
             _ => {
-                let (key, _) = hk.create_subkey(path).map_err(|e| AppError::System(format!("Registry öffnen: {e}")))?;
+                let (key, _) = hk.create_subkey(path).map_err(|e| AppError::System(format!("Registry open: {e}")))?;
                 let r = match val {
                     Val::Dword(d) => key.set_value(name, d),
                     Val::Sz(s) => key.set_value(name, s),
                     Val::Bin(b) => key.set_raw_value(name, &RegValue { bytes: b.clone(), vtype: REG_BINARY }),
                     Val::Absent => unreachable!(),
                 };
-                r.map_err(|e| AppError::System(format!("Registry schreiben: {e}")))
+                r.map_err(|e| AppError::System(format!("Registry write: {e}")))
             }
         }
     }
@@ -103,7 +103,7 @@ mod imp {
 mod imp {
     use super::*;
     fn ns<T>() -> AppResult<T> {
-        Err(AppError::NotSupported("Registry gibt es nur unter Windows".into()))
+        Err(AppError::NotSupported("The registry only exists on Windows".into()))
     }
     pub fn read(_: Hive, _: &str, _: &str) -> AppResult<Val> {
         ns()
@@ -162,7 +162,7 @@ fn write_elevated(path: &str, name: &str, val: &Val) -> AppResult<()> {
         Val::Dword(d) => format!("add {key} /v \"{name}\" /t REG_DWORD /d {d} /f"),
         Val::Sz(s) => {
             if !is_safe_reg_part(s) && !s.is_empty() {
-                return Err(AppError::InvalidInput("Unzulässiger Registry-Wert".into()));
+                return Err(AppError::InvalidInput("Registry value not allowed".into()));
             }
             format!("add {key} /v \"{name}\" /t REG_SZ /d \"{s}\" /f")
         }

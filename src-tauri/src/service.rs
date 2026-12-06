@@ -107,23 +107,23 @@ fn apply_assigns(state: &AppState, t: &Tweak, session: &str) -> AppResult<bool> 
 }
 
 pub fn apply_tweak(state: &AppState, id: &str, session: &str) -> AppResult<TweakDto> {
-    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unbekannter Tweak".into()))?;
+    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unknown tweak".into()))?;
     apply_assigns(state, &t, session)?;
     Ok(tweak_dto(state, &t))
 }
 
 pub fn undo_tweak(state: &AppState, id: &str) -> AppResult<(TweakDto, BatchReport)> {
-    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unbekannter Tweak".into()))?;
+    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unknown tweak".into()))?;
     let rep = state.safety.undo_source(t.id);
     Ok((tweak_dto(state, &t), rep))
 }
 
 /// Setzt einen Tweak auf den Windows-Standard (auch wenn WRATH ihn nicht geändert hat).
 pub fn reset_tweak(state: &AppState, id: &str) -> AppResult<TweakDto> {
-    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unbekannter Tweak".into()))?;
+    let t = tweaks::find(id).ok_or_else(|| AppError::InvalidInput("Unknown tweak".into()))?;
     let session = new_id("reset");
     for a in &t.assigns {
-        state.safety.apply(&session, t.id, &format!("{} (Standard)", t.name), a.target.clone(), a.default.clone())?;
+        state.safety.apply(&session, t.id, &format!("{} (default)", t.name), a.target.clone(), a.default.clone())?;
     }
     Ok(tweak_dto(state, &t))
 }
@@ -132,9 +132,9 @@ pub fn reset_tweak(state: &AppState, id: &str) -> AppResult<TweakDto> {
 
 pub fn set_power_plan(state: &AppState, guid: &str, session: &str) -> AppResult<()> {
     if !powercfg::list()?.iter().any(|p| p.guid == guid) {
-        return Err(AppError::InvalidInput("Energieschema existiert nicht".into()));
+        return Err(AppError::InvalidInput("Power plan doesn’t exist".into()));
     }
-    state.safety.apply(session, "power-plan", "Energieschema wechseln", Target::ActiveScheme, Val::Sz(guid.into()))?;
+    state.safety.apply(session, "power-plan", "Switch power plan", Target::ActiveScheme, Val::Sz(guid.into()))?;
     Ok(())
 }
 
@@ -196,7 +196,7 @@ pub fn profiles(state: &AppState) -> Vec<ProfileDto> {
         .map(|p| {
             let mut changes: Vec<String> = p.tweaks.iter().map(|t| label(t)).collect();
             if let Some(s) = p.power_scheme {
-                changes.insert(0, format!("Energieschema: {}", if s == SCHEME_BALANCED { "Ausbalanciert" } else { "Höchstleistung" }));
+                changes.insert(0, format!("Power plan: {}", if s == SCHEME_BALANCED { "Balanced" } else { "High performance" }));
             }
             ProfileDto {
                 id: p.id.into(),
@@ -212,7 +212,7 @@ pub fn profiles(state: &AppState) -> Vec<ProfileDto> {
     v.push(ProfileDto {
         id: "custom".into(),
         name: "Custom Profile".into(),
-        description: "Deine eigene Auswahl aus dem Tweak-Katalog.".into(),
+        description: "Your own selection from the tweak catalogue.".into(),
         changes: custom.iter().map(|t| label(t)).collect(),
         tweaks: custom,
         power_scheme: None,
@@ -233,16 +233,16 @@ pub struct ProfileReport {
 pub fn apply_profile(state: &AppState, profile_id: &str, auto_game: Option<String>) -> AppResult<ProfileReport> {
     let _g = lock(&state.op_lock);
     if state.settings().session.is_some() {
-        return Err(AppError::InvalidInput("Es ist bereits ein Gaming-Modus aktiv – bitte zuerst beenden".into()));
+        return Err(AppError::InvalidInput("A gaming mode is already active – please stop it first".into()));
     }
     let (tweak_ids, scheme): (Vec<String>, Option<&str>) = if profile_id == "custom" {
         (state.settings().custom_profile, None)
     } else {
-        let p = profile(profile_id).ok_or_else(|| AppError::InvalidInput("Unbekanntes Profil".into()))?;
+        let p = profile(profile_id).ok_or_else(|| AppError::InvalidInput("Unknown profile".into()))?;
         (p.tweaks.iter().map(|s| s.to_string()).collect(), p.power_scheme)
     };
     if tweak_ids.is_empty() && scheme.is_none() {
-        return Err(AppError::InvalidInput("Profil enthält keine Änderungen".into()));
+        return Err(AppError::InvalidInput("Profile contains no changes".into()));
     }
     let session = new_id("session");
     let mut rep = ProfileReport { session_id: session.clone(), applied: vec![], unchanged: vec![], failed: vec![], notes: vec![] };
@@ -252,9 +252,9 @@ pub fn apply_profile(state: &AppState, profile_id: &str, auto_game: Option<Strin
         match ensure_plan(s) {
             Ok((guid, created)) => {
                 if created {
-                    rep.notes.push("Das Schema „Höchstleistung“ war ausgeblendet und wurde als Kopie angelegt.".into());
+                    rep.notes.push("The “High performance” plan was hidden and has been created as a copy.".into());
                 }
-                match state.safety.apply(&session, "power-plan", "Energieschema wechseln", Target::ActiveScheme, Val::Sz(guid)) {
+                match state.safety.apply(&session, "power-plan", "Switch power plan", Target::ActiveScheme, Val::Sz(guid)) {
                     Ok(r) if r.unchanged => rep.unchanged.push("Energieschema".into()),
                     Ok(_) => rep.applied.push("Energieschema".into()),
                     Err(e) => rep.failed.push(("Energieschema".into(), e.to_string())),
@@ -268,7 +268,7 @@ pub fn apply_profile(state: &AppState, profile_id: &str, auto_game: Option<Strin
     for id in &tweak_ids {
         let Some(t) = tweaks::find(id) else { continue };
         if auto && t.needs_admin() {
-            rep.notes.push(format!("„{}“ übersprungen: benötigt Adminrechte (im Auto-Modus nicht möglich).", t.name));
+            rep.notes.push(format!("“{}” skipped: needs admin rights (not possible in auto mode).", t.name));
             continue;
         }
         match apply_assigns(state, &t, &session) {
@@ -287,7 +287,7 @@ pub fn apply_profile(state: &AppState, profile_id: &str, auto_game: Option<Strin
 pub fn stop_session(state: &AppState) -> AppResult<BatchReport> {
     let _g = lock(&state.op_lock);
     let Some(s) = state.settings().session else {
-        return Err(AppError::InvalidInput("Kein Gaming-Modus aktiv".into()));
+        return Err(AppError::InvalidInput("No gaming mode active".into()));
     };
     let rep = state.safety.undo_session(&s.session_id);
     state.update_settings(|st| st.session = None)?;
@@ -328,7 +328,7 @@ pub fn analyze(state: &AppState) -> Analysis {
 
     // 1–2: System & Hardware
     let info = crate::hardware::collect();
-    steps.push(("Hardware erkannt".into(), format!("{} · {} GPU(s) · {:.0} GB RAM", info.cpu.model.clone().unwrap_or_default(), info.gpus.len(), info.memory.total_bytes as f64 / 1073741824.0)));
+    steps.push(("Hardware detected".into(), format!("{} · {} GPU(s) · {:.0} GB RAM", info.cpu.model.clone().unwrap_or_default(), info.gpus.len(), info.memory.total_bytes as f64 / 1073741824.0)));
 
     // 3: Windows-/Gaming-Konfiguration
     let tweaks = list_tweaks(state);
@@ -347,7 +347,7 @@ pub fn analyze(state: &AppState) -> Analysis {
             kind: t.benefit,
             title: t.name.into(),
             description: t.description.into(),
-            reason: format!("Aktueller Zustand: {}", if t.status == "default" { "Windows-Standard" } else { "abweichend" }),
+            reason: format!("Current state: {}", if t.status == "default" { "Windows default" } else { "abweichend" }),
             expected: t.effect.into(),
             downside: t.downsides.into(),
             difficulty: "einfach",
@@ -355,36 +355,36 @@ pub fn analyze(state: &AppState) -> Analysis {
             action: Some(format!("tweak:{}", t.id)),
         });
     }
-    steps.push(("Windows- & Gaming-Einstellungen geprüft".into(), format!("{} von {} empfohlenen Einstellungen offen", open, gaming.len())));
+    steps.push(("Windows & gaming settings checked".into(), format!("{} of {} recommended settings open", open, gaming.len())));
 
     // Energie
     match (powercfg::active(), powercfg::list()) {
         (Ok(active), Ok(plans)) => {
             let name = plans.iter().find(|p| p.guid == active).map(|p| p.name.clone()).unwrap_or_default();
-            steps.push(("Energieschema geprüft".into(), name.clone()));
+            steps.push(("Power plan checked".into(), name.clone()));
             if active == "a1841308-3541-4fab-bc81-f71556f20b4a" {
                 recs.push(Recommendation {
                     id: "plan:high".into(), priority: "high", kind: "performance",
-                    title: "Energiesparmodus ist aktiv".into(),
-                    description: "Wechsel auf „Höchstleistung“.".into(),
-                    reason: "Der Energiesparmodus begrenzt CPU-Takt und Leistung deutlich.".into(),
-                    expected: "Spürbar höhere CPU-Leistung in Spielen.".into(),
-                    downside: "Höherer Stromverbrauch; auf Laptops kürzere Akkulaufzeit.".into(),
+                    title: "Power saver is active".into(),
+                    description: "Switch to “High performance”.".into(),
+                    reason: "Power saver clearly limits CPU clock and performance.".into(),
+                    expected: "Noticeably higher CPU performance in games.".into(),
+                    downside: "Higher power draw; shorter battery life on laptops.".into(),
                     difficulty: "einfach", reversible: true, action: Some("plan:high".into()),
                 });
             } else if active != SCHEME_HIGH && !name.to_lowercase().contains("ultimat") && !name.to_lowercase().contains("leistung") {
                 recs.push(Recommendation {
                     id: "plan:high".into(), priority: "medium", kind: "performance",
-                    title: "Energieschema „Höchstleistung“ verwenden".into(),
-                    description: format!("Aktuell: {name}."),
-                    reason: "„Höchstleistung“ hält CPU und Geräte in schnelleren Zuständen und reagiert schneller auf Lastspitzen.".into(),
-                    expected: "Gleichmäßigere Frametimes, v. a. bei CPU-lastigen Spielen. Auf modernen Desktop-CPUs oft nur kleiner Effekt.".into(),
-                    downside: "Höherer Leerlaufverbrauch; auf Laptops kürzere Akkulaufzeit.".into(),
+                    title: "Use the “High performance” power plan".into(),
+                    description: format!("Current: {name}."),
+                    reason: "“High performance” keeps the CPU and devices in faster states and reacts faster to load spikes.".into(),
+                    expected: "More even frame times, especially in CPU-heavy games. Often only a small effect on modern desktop CPUs.".into(),
+                    downside: "Higher idle power draw; shorter battery life on laptops.".into(),
                     difficulty: "einfach", reversible: true, action: Some("plan:high".into()),
                 });
             }
         }
-        _ => steps.push(("Energieschema".into(), "nicht lesbar".into())),
+        _ => steps.push(("Energieschema".into(), "can’t be read".into())),
     }
 
     // 5: Hintergrundlast
@@ -393,26 +393,26 @@ pub fn analyze(state: &AppState) -> Analysis {
     let procs = crate::monitoring::processes(&state.monitor);
     let heavy: Vec<_> = procs.iter().filter(|p| p.cpu >= 8.0 && p.class == "normal").take(5).collect();
     let overlays: Vec<_> = procs.iter().filter_map(|p| p.overlay).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
-    steps.push(("Hintergrundlast analysiert".into(), format!("{} Prozesse, {} mit hoher CPU-Last", procs.len(), heavy.len())));
+    steps.push(("Background load analysed".into(), format!("{} processes, {} with high CPU load", procs.len(), heavy.len())));
     if !heavy.is_empty() {
         recs.push(Recommendation {
             id: "procs".into(), priority: "medium", kind: "performance",
-            title: "Prozesse mit hoher Hintergrundlast".into(),
+            title: "Processes with high background load".into(),
             description: heavy.iter().map(|p| format!("{} ({:.0} %)", p.name, p.cpu)).collect::<Vec<_>>().join(", "),
-            reason: "Diese Prozesse belegen gerade spürbar CPU-Zeit.".into(),
-            expected: "Mehr CPU-Reserve für Spiele, wenn sie vor dem Spielen geschlossen werden.".into(),
-            downside: "Nur schließen, was du gerade nicht brauchst.".into(),
+            reason: "These processes are using noticeable CPU time right now.".into(),
+            expected: "More CPU headroom for games if they are closed before playing.".into(),
+            downside: "Only close what you don’t need right now.".into(),
             difficulty: "einfach", reversible: true, action: Some("navigate:process".into()),
         });
     }
     if !overlays.is_empty() {
         recs.push(Recommendation {
             id: "overlays".into(), priority: "low", kind: "performance",
-            title: "Aktive Overlays/Aufnahme-Tools".into(),
+            title: "Active overlays/recording tools".into(),
             description: overlays.join(", "),
-            reason: "Overlays haken sich in die Grafikausgabe ein und können Frametimes verschlechtern oder mit Anti-Cheat kollidieren.".into(),
-            expected: "Je nach Tool kein bis spürbarer Effekt – am besten per Benchmark prüfen.".into(),
-            downside: "Overlay-Funktionen (Chat, Aufnahme) entfallen.".into(),
+            reason: "Overlays hook into the graphics output and can worsen frame times or clash with anti-cheat.".into(),
+            expected: "From no effect to noticeable depending on the tool – best checked with a benchmark.".into(),
+            downside: "Overlay features (chat, recording) are lost.".into(),
             difficulty: "mittel", reversible: true, action: Some("navigate:gaming".into()),
         });
     }
@@ -420,15 +420,15 @@ pub fn analyze(state: &AppState) -> Analysis {
     // Autostart
     if let Ok(st) = crate::startup::list() {
         let enabled = st.iter().filter(|e| e.enabled).count();
-        steps.push(("Autostart geprüft".into(), format!("{enabled} aktive Einträge")));
+        steps.push(("Autostart checked".into(), format!("{enabled} active entries")));
         if enabled > 8 {
             recs.push(Recommendation {
                 id: "startup".into(), priority: "low", kind: "comfort",
-                title: format!("{enabled} Autostart-Programme"),
-                description: "Viele Programme starten mit Windows und laufen dauerhaft im Hintergrund.".into(),
-                reason: "Jedes Autostart-Programm verlängert den Start und belegt RAM.".into(),
-                expected: "Schnellerer Systemstart, weniger Hintergrundlast.".into(),
-                downside: "Deaktivierte Programme müssen bei Bedarf manuell gestartet werden.".into(),
+                title: format!("{enabled} startup programs"),
+                description: "Many programs start with Windows and keep running in the background.".into(),
+                reason: "Every startup program lengthens boot time and uses RAM.".into(),
+                expected: "Faster boot, less background load.".into(),
+                downside: "Disabled programs must be started manually when needed.".into(),
                 difficulty: "einfach", reversible: true, action: Some("navigate:windows".into()),
             });
         }
@@ -437,14 +437,14 @@ pub fn analyze(state: &AppState) -> Analysis {
     // Speicher
     if let Some(sysd) = info.disks.iter().find(|d| d.mount_point.to_uppercase().starts_with("C:")) {
         let free = sysd.available_bytes as f64 / sysd.total_bytes.max(1) as f64 * 100.0;
-        steps.push(("Speicherplatz geprüft".into(), format!("C: {free:.0} % frei")));
+        steps.push(("Storage checked".into(), format!("C: {free:.0} % frei")));
         if free < 15.0 {
             recs.push(Recommendation {
                 id: "disk".into(), priority: if free < 8.0 { "high" } else { "medium" }, kind: "stability",
-                title: format!("Systemlaufwerk fast voll ({free:.0} % frei)"),
-                description: "Wenig freier Platz verlangsamt Updates, Auslagerungsdatei und Shader-Caches.".into(),
-                reason: "Windows und Spiele brauchen freien Platz für Caches und Updates.".into(),
-                expected: "Stabilere Updates, weniger Nachladeruckler.".into(),
+                title: format!("System drive almost full ({free:.0} % free)"),
+                description: "Little free space slows down updates, the page file and shader caches.".into(),
+                reason: "Windows and games need free space for caches and updates.".into(),
+                expected: "More reliable updates, less streaming stutter.".into(),
                 downside: "Keine.".into(),
                 difficulty: "einfach", reversible: false, action: Some("navigate:cleaner".into()),
             });
@@ -453,10 +453,10 @@ pub fn analyze(state: &AppState) -> Analysis {
     if info.memory.total_bytes < 15 * 1024 * 1024 * 1024 {
         recs.push(Recommendation {
             id: "ram".into(), priority: "info", kind: "config",
-            title: "Weniger als 16 GB RAM".into(),
-            description: "Viele aktuelle Spiele empfehlen 16 GB.".into(),
-            reason: "Bei vollem RAM lagert Windows auf den Datenträger aus – das verursacht Ruckler.".into(),
-            expected: "Ein RAM-Upgrade ist hier die wirksamste Maßnahme; Software-Tweaks können das nicht ersetzen.".into(),
+            title: "Less than 16 GB RAM".into(),
+            description: "Many current games recommend 16 GB.".into(),
+            reason: "When RAM is full, Windows pages to disk – that causes stutter.".into(),
+            expected: "A RAM upgrade is the most effective measure here; software tweaks can’t replace it.".into(),
             downside: "Kosten.".into(),
             difficulty: "mittel", reversible: false, action: None,
         });
@@ -470,35 +470,35 @@ pub fn analyze(state: &AppState) -> Analysis {
             if year > 0 && now_year - year >= 1 && g.vendor != "other" {
                 recs.push(Recommendation {
                     id: format!("driver:{}", g.vendor), priority: "medium", kind: "stability",
-                    title: format!("Grafiktreiber vom {date}"),
-                    description: format!("{} – Treiber {}", g.name.clone().unwrap_or_default(), g.driver_version.clone().unwrap_or_default()),
-                    reason: "Neue Treiber enthalten Spieleoptimierungen und Fehlerbehebungen.".into(),
-                    expected: "Bessere Kompatibilität und teils mehr Leistung in neuen Spielen.".into(),
-                    downside: "Neue Treiber können selten neue Probleme bringen. Nur von der offiziellen Herstellerseite installieren.".into(),
+                    title: format!("Graphics driver from {date}"),
+                    description: format!("{} – driver {}", g.name.clone().unwrap_or_default(), g.driver_version.clone().unwrap_or_default()),
+                    reason: "New drivers contain game optimisations and bug fixes.".into(),
+                    expected: "Better compatibility and sometimes more performance in new games.".into(),
+                    downside: "New drivers can rarely bring new problems. Only install from the manufacturer’s official site.".into(),
                     difficulty: "mittel", reversible: true, action: Some("navigate:hardware".into()),
                 });
             }
         }
     }
-    steps.push(("Treiber geprüft".into(), format!("{} Grafikadapter", info.gpus.len())));
+    steps.push(("Driver checked".into(), format!("{} graphics adapter", info.gpus.len())));
 
     // Ausdrücklich nicht empfohlen
     recs.push(Recommendation {
         id: "no-defender".into(), priority: "info", kind: "not_recommended",
-        title: "Windows Defender / Firewall deaktivieren".into(),
-        description: "Wird oft in „FPS-Boost“-Anleitungen empfohlen.".into(),
-        reason: "Im Spielbetrieb kein messbarer FPS-Gewinn, aber großes Sicherheitsrisiko. WRATH bietet das bewusst nicht an.".into(),
-        expected: "Kein Nutzen.".into(),
-        downside: "Schutz vor Schadsoftware entfällt.".into(),
+        title: "Disable Windows Defender / firewall".into(),
+        description: "Often recommended in “FPS boost” guides.".into(),
+        reason: "No measurable FPS gain while gaming, but a big security risk. WRATH deliberately doesn’t offer it.".into(),
+        expected: "No benefit.".into(),
+        downside: "Protection against malware is lost.".into(),
         difficulty: "einfach", reversible: true, action: None,
     });
     recs.push(Recommendation {
         id: "no-tcp".into(), priority: "info", kind: "not_recommended",
-        title: "TCP-/Nagle-„Ping-Tweaks“ in der Registry".into(),
-        description: "TcpAckFrequency, TCPNoDelay, NetworkThrottlingIndex usw.".into(),
-        reason: "Moderne Spiele nutzen UDP oder setzen Socket-Optionen selbst; diese Schlüssel haben auf aktuellem Windows keinen belegbaren Effekt auf den Spiel-Ping.".into(),
-        expected: "Kein messbarer Nutzen.".into(),
-        downside: "Kann andere Netzwerkanwendungen verschlechtern.".into(),
+        title: "TCP/Nagle “ping tweaks” in the registry".into(),
+        description: "TcpAckFrequency, TCPNoDelay, NetworkThrottlingIndex etc.".into(),
+        reason: "Modern games use UDP or set socket options themselves; these keys have no proven effect on game ping on current Windows.".into(),
+        expected: "No measurable benefit.".into(),
+        downside: "Can make other network applications worse.".into(),
         difficulty: "mittel", reversible: true, action: None,
     });
 
@@ -523,7 +523,7 @@ pub fn apply_recommendations(state: &AppState, actions: &[String]) -> AppResult<
     for a in sorted {
         if a == "plan:high" {
             match ensure_plan(SCHEME_HIGH).and_then(|(g, _)| set_power_plan(state, &g, &session)) {
-                Ok(()) => rep.applied.push("Energieschema Höchstleistung".into()),
+                Ok(()) => rep.applied.push("High performance power plan".into()),
                 Err(e) => rep.failed.push(("Energieschema".into(), e.to_string())),
             }
         } else if let Some(id) = a.strip_prefix("tweak:") {
@@ -532,7 +532,7 @@ pub fn apply_recommendations(state: &AppState, actions: &[String]) -> AppResult<
                 Err(e) => rep.failed.push((id.into(), e.to_string())),
             }
         } else {
-            return Err(AppError::InvalidInput(format!("Unbekannte Aktion {a}")));
+            return Err(AppError::InvalidInput(format!("Unknown action {a}")));
         }
     }
     Ok(rep)

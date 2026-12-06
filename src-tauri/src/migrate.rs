@@ -66,7 +66,7 @@ pub fn ensure_start_menu_shortcut() -> Option<String> {
         .status()
         .map(|s| s.success())
         .unwrap_or(false);
-    ok.then(|| "Startmenü-Verknüpfung für WRATH TWEAKS wurde angelegt.".to_string())
+    ok.then(|| "Start menu shortcut for WRATH TWEAKS was created.".to_string())
 }
 
 /// Führt die Migration aus, falls nötig. Gibt `None` zurück, wenn nichts zu tun war.
@@ -89,7 +89,7 @@ pub fn run(state: &AppState) -> Option<MigrationReport> {
         let new_cmd = Val::Sz(format!("\"{}\" --minimized", exe.display()));
         match registry::write(Hive::Hkcu, RUN, SELF_NAME, &new_cmd).and_then(|_| registry::write(Hive::Hkcu, RUN, LEGACY_SELF_NAME, &Val::Absent)) {
             Ok(()) => rep.autostart_moved = true,
-            Err(e) => rep.notes.push(format!("Autostart konnte nicht übernommen werden: {e}")),
+            Err(e) => rep.notes.push(format!("Autostart could not be carried over: {e}")),
         }
     }
 
@@ -98,7 +98,7 @@ pub fn run(state: &AppState) -> Option<MigrationReport> {
     if uninstaller.is_file() {
         match command(&uninstaller.display().to_string()).arg("/S").spawn() {
             Ok(_) => rep.old_install_removed = true,
-            Err(e) => rep.notes.push(format!("Alte NEXUS-Installation konnte nicht entfernt werden: {e}. Du kannst sie über „Apps & Features“ deinstallieren.")),
+            Err(e) => rep.notes.push(format!("The old NEXUS installation could not be removed: {e}. You can uninstall it under “Apps & features”.")),
         }
     }
 

@@ -10,7 +10,7 @@ fn check_guid(g: &str) -> AppResult<()> {
     if is_guid(g) {
         Ok(())
     } else {
-        Err(AppError::InvalidInput(format!("Ungültige GUID: {g}")))
+        Err(AppError::InvalidInput(format!("Invalid GUID: {g}")))
     }
 }
 
@@ -20,7 +20,7 @@ pub fn list() -> AppResult<Vec<PowerPlan>> {
 
 pub fn active() -> AppResult<String> {
     first_guid(&run("powercfg.exe", &["/getactivescheme"])?)
-        .ok_or_else(|| AppError::System("Aktives Energieschema nicht lesbar".into()))
+        .ok_or_else(|| AppError::System("Active power plan can’t be read".into()))
 }
 
 pub fn set_active(guid: &str) -> AppResult<()> {
@@ -32,7 +32,7 @@ pub fn set_active(guid: &str) -> AppResult<()> {
 pub fn duplicate(template: &str) -> AppResult<String> {
     check_guid(template)?;
     let out = run("powercfg.exe", &["-duplicatescheme", template])?;
-    first_guid(&out).ok_or_else(|| AppError::System("Neues Schema wurde nicht angelegt".into()))
+    first_guid(&out).ok_or_else(|| AppError::System("The new plan was not created".into()))
 }
 
 pub fn read_ac(scheme: &str, sub: &str, setting: &str) -> AppResult<u32> {
@@ -40,7 +40,7 @@ pub fn read_ac(scheme: &str, sub: &str, setting: &str) -> AppResult<u32> {
     check_guid(sub)?;
     check_guid(setting)?;
     let out = run("powercfg.exe", &["/q", scheme, sub, setting])?;
-    parse_query_ac(&out).ok_or_else(|| AppError::System("Energieoption nicht lesbar (auf diesem System evtl. nicht vorhanden)".into()))
+    parse_query_ac(&out).ok_or_else(|| AppError::System("Power option can’t be read (may not exist on this system)".into()))
 }
 
 pub fn write_ac(scheme: &str, sub: &str, setting: &str, value: u32) -> AppResult<()> {

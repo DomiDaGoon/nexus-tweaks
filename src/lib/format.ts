@@ -1,4 +1,5 @@
-export const NA = "nicht verfügbar";
+import { t } from "../lib/i18n";
+export const NA = t("not available");
 
 export function bytes(n: number | null | undefined, digits = 1): string {
   if (n == null || !Number.isFinite(n)) return NA;
@@ -14,7 +15,7 @@ export function bytes(n: number | null | undefined, digits = 1): string {
 
 export function rate(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return NA;
-  // Netzwerk üblicherweise in Bit/s.
+  // Network usually in bit/s.
   const bits = n * 8;
   if (bits >= 1e9) return `${(bits / 1e9).toFixed(2)} Gbit/s`;
   if (bits >= 1e6) return `${(bits / 1e6).toFixed(1)} Mbit/s`;
@@ -36,7 +37,7 @@ export function duration(secs: number): string {
   const d = Math.floor(secs / 86400);
   const h = Math.floor((secs % 86400) / 3600);
   const m = Math.floor((secs % 3600) / 60);
-  return [d && `${d} T`, h && `${h} Std`, `${m} Min`].filter(Boolean).join(" ");
+  return [d && `${d} ${t("d")}`, h && `${h} ${t("h")}`, `${m} ${t("min")}`].filter(Boolean).join(" ");
 }
 
 export const orNA = (s: string | null | undefined): string => (s && s.trim() ? s : NA);

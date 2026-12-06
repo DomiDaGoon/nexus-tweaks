@@ -60,7 +60,7 @@ impl Scaling {
             "default" => Scaling::Default,
             "stretch" => Scaling::Stretch,
             "center" => Scaling::Center,
-            _ => return Err(AppError::InvalidInput("Unbekannter Skalierungsmodus".into())),
+            _ => return Err(AppError::InvalidInput("Unknown scaling mode".into())),
         })
     }
 }
@@ -178,14 +178,14 @@ mod imp {
             return Ok(());
         }
         let reason = match code {
-            1 => "Neustart erforderlich",
-            -1 => "Treiber hat den Modus abgelehnt",
-            -2 => "Modus wird nicht unterstützt",
-            -3 => "Einstellung konnte nicht in der Registry gespeichert werden",
-            -4 => "Ungültige Parameter",
-            -5 => "Ungültige Flags",
-            -6 => "Bildschirm ist an einen anderen Modus gebunden",
-            _ => "Unbekannter Fehler",
+            1 => "Restart required",
+            -1 => "The driver rejected the mode",
+            -2 => "Mode not supported",
+            -3 => "Setting could not be saved in the registry",
+            -4 => "Invalid parameters",
+            -5 => "Invalid flags",
+            -6 => "The display is bound to a different mode",
+            _ => "Unknown error",
         };
         Err(AppError::System(format!("{what}: {reason} (Code {code})")))
     }
@@ -209,7 +209,7 @@ mod imp {
         }
         // Erst testen – der Treiber prüft, ob der Modus wirklich möglich ist.
         let test = unsafe { ChangeDisplaySettingsExW(dev_w.as_ptr(), &dm, null_mut(), CDS_TEST, null()) };
-        check(test, "Prüfung")?;
+        check(test, "Test")?;
         let flags = if persist { CDS_UPDATEREGISTRY } else { 0 };
         let code = unsafe { ChangeDisplaySettingsExW(dev_w.as_ptr(), &dm, null_mut(), flags, null()) };
         check(code, "Anwenden")
@@ -219,13 +219,13 @@ mod imp {
     pub fn restore_saved(device: &str) -> AppResult<()> {
         let dev_w = wide(device);
         let code = unsafe { ChangeDisplaySettingsExW(dev_w.as_ptr(), null(), null_mut(), 0, null()) };
-        check(code, "Zurücksetzen")
+        check(code, "Reset")
     }
 
     pub fn saved_mode(device: &str) -> AppResult<Mode> {
         query(&wide(device), ENUM_REGISTRY_SETTINGS)
             .map(|d| mode_of(&d))
-            .ok_or_else(|| AppError::System(format!("Gespeicherter Modus von {device} nicht lesbar")))
+            .ok_or_else(|| AppError::System(format!("Saved mode of {device} can’t be read")))
     }
 }
 
@@ -233,7 +233,7 @@ mod imp {
 mod imp {
     use super::*;
     fn ns<T>() -> AppResult<T> {
-        Err(AppError::NotSupported("Display-Verwaltung gibt es nur unter Windows".into()))
+        Err(AppError::NotSupported("Display management only exists on Windows".into()))
     }
     pub fn list() -> AppResult<Vec<DisplayInfo>> {
         ns()
@@ -261,6 +261,6 @@ pub fn check_device(device: &str) -> AppResult<()> {
     if ok {
         Ok(())
     } else {
-        Err(AppError::InvalidInput("Unbekannter Bildschirm".into()))
+        Err(AppError::InvalidInput("Unknown display".into()))
     }
 }

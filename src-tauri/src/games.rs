@@ -228,7 +228,7 @@ pub fn detect(custom: &[CustomGame]) -> Vec<DetectedGame> {
             configs: Vec::new(),
             reflex: "unknown",
             anti_lag2: "unknown",
-            tips: vec!["Eigenes Spiel: Latenzfunktionen bitte im Grafikmenü des Spiels prüfen."],
+            tips: vec!["Custom game: please check the latency options in the game’s graphics menu."],
             last_played_ms: None,
         });
     }
@@ -239,11 +239,11 @@ pub fn detect(custom: &[CustomGame]) -> Vec<DetectedGame> {
 pub fn make_custom(name: &str, exe: &str) -> AppResult<CustomGame> {
     let name = name.trim();
     if name.is_empty() || name.len() > 80 {
-        return Err(AppError::InvalidInput("Name 1–80 Zeichen".into()));
+        return Err(AppError::InvalidInput("Name: 1–80 characters".into()));
     }
     let p = PathBuf::from(exe.trim());
     if !p.is_file() || !p.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) {
-        return Err(AppError::InvalidInput("Bitte eine existierende .exe-Datei angeben".into()));
+        return Err(AppError::InvalidInput("Please choose an existing .exe file".into()));
     }
     Ok(CustomGame { id: custom_id(name), name: name.into(), exe: p.display().to_string() })
 }
@@ -291,11 +291,11 @@ fn game_configs(game: &DetectedGame) -> Vec<PathBuf> {
 pub fn backup(root: &Path, game: &DetectedGame, note: &str) -> AppResult<BackupManifest> {
     let configs = game_configs(game);
     if configs.is_empty() {
-        return Err(AppError::InvalidInput("Keine Konfigurationsdateien gefunden".into()));
+        return Err(AppError::InvalidInput("No configuration files found".into()));
     }
     let total: u64 = game.configs.iter().filter(|c| c.exists).map(|c| c.bytes).sum();
     if total > MAX_BACKUP_BYTES {
-        return Err(AppError::InvalidInput("Konfiguration ist größer als 300 MB – Backup abgebrochen".into()));
+        return Err(AppError::InvalidInput("Configuration is larger than 300 MB – backup cancelled".into()));
     }
     let id = format!("{}", now_ms());
     let dir = root.join(&game.id).join(&id);
@@ -325,7 +325,7 @@ pub fn list_backups(root: &Path, game_id: &str) -> Vec<BackupManifest> {
 
 pub fn restore(root: &Path, game: &DetectedGame, backup_id: &str) -> AppResult<BackupManifest> {
     if !backup_id.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(AppError::InvalidInput("Ungültige Backup-ID".into()));
+        return Err(AppError::InvalidInput("Invalid backup ID".into()));
     }
     let dir = root.join(&game.id).join(backup_id);
     let m: BackupManifest = serde_json::from_str(&std::fs::read_to_string(dir.join("manifest.json"))?)?;
@@ -333,12 +333,12 @@ pub fn restore(root: &Path, game: &DetectedGame, backup_id: &str) -> AppResult<B
     let allowed: Vec<String> = game.configs.iter().map(|c| c.path.clone()).collect();
     for (orig, _) in &m.entries {
         if !allowed.contains(orig) {
-            return Err(AppError::InvalidInput(format!("Backup enthält unbekannten Pfad: {orig}")));
+            return Err(AppError::InvalidInput(format!("Backup contains an unknown path: {orig}")));
         }
     }
     // Aktuellen Stand vorher sichern.
     if !game_configs(game).is_empty() {
-        backup(root, game, "Automatisch vor Wiederherstellung")?;
+        backup(root, game, "Automatic before restore")?;
     }
     for (orig, stored) in &m.entries {
         copy_recursive(&dir.join(stored), Path::new(orig))?;

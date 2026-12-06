@@ -72,14 +72,14 @@ pub fn stretch_info(w: u32, h: u32, native_w: u32, native_h: u32) -> StretchInfo
 pub fn validate_custom(name: &str, w: u32, h: u32, hz: Option<u32>) -> Result<(), String> {
     let n = name.trim();
     if n.is_empty() || n.chars().count() > 40 {
-        return Err("Name: 1–40 Zeichen".into());
+        return Err("Name: 1–40 characters".into());
     }
     if !(640..=7680).contains(&w) || !(480..=4320).contains(&h) {
-        return Err("Auflösung muss zwischen 640×480 und 7680×4320 liegen".into());
+        return Err("Resolution must be between 640×480 and 7680×4320".into());
     }
     if let Some(f) = hz {
         if !(24..=540).contains(&f) {
-            return Err("Bildwiederholrate muss zwischen 24 und 540 Hz liegen".into());
+            return Err("Refresh rate must be between 24 and 540 Hz".into());
         }
     }
     Ok(())

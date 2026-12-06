@@ -35,20 +35,20 @@ pub fn spawn(app: AppHandle, state: Arc<AppState>) {
                 (None, Some(g)) => {
                     let profile = s.game_profiles.get(&g.id).cloned().unwrap_or_else(|| s.auto_gaming_profile.clone());
                     let msg = match service::apply_profile(&state, &profile, Some(g.id.clone())) {
-                        Ok(r) => format!("{} erkannt – Profil aktiviert ({} Änderungen).", g.name, r.applied.len()),
-                        Err(e) => format!("{} erkannt – Profil konnte nicht aktiviert werden: {e}", g.name),
+                        Ok(r) => format!("{} detected – profile activated ({} changes).", g.name, r.applied.len()),
+                        Err(e) => format!("{} detected – profile could not be activated: {e}", g.name),
                     };
                     let _ = app.emit("wrath://session", SessionEvent { active: true, game: Some(g.name), message: msg });
                 }
                 (Some(sess), None) if sess.auto => {
                     let msg = match service::stop_session(&state) {
-                        Ok(r) => format!("Spiel beendet – {} Änderungen zurückgesetzt.", r.ok.len()),
-                        Err(e) => format!("Spiel beendet – Zurücksetzen fehlgeschlagen: {e}"),
+                        Ok(r) => format!("Game closed – {} changes reverted.", r.ok.len()),
+                        Err(e) => format!("Game closed – revert failed: {e}"),
                     };
                     let _ = app.emit("wrath://session", SessionEvent { active: false, game: None, message: msg });
                 }
                 _ => {}
             }
         })
-        .expect("Watcher-Thread konnte nicht gestartet werden");
+        .expect("Watcher thread could not be started");
 }

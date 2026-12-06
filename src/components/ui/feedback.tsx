@@ -1,3 +1,4 @@
+import { t } from "../../lib/i18n";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
@@ -16,7 +17,7 @@ interface ConfirmOptions {
 interface Feedback {
   toast: (kind: ToastKind, text: string) => void;
   confirm: (o: ConfirmOptions) => Promise<boolean>;
-  /** Führt eine Aktion aus und zeigt Erfolg/Fehler als Toast. */
+  /** Runs an action and shows success/error as a toast. */
   run: <T>(fn: () => Promise<T>, success?: string | ((r: T) => string)) => Promise<T | undefined>;
 }
 
@@ -24,7 +25,7 @@ const Ctx = createContext<Feedback | null>(null);
 
 export function useFeedback(): Feedback {
   const c = useContext(Ctx);
-  if (!c) throw new Error("FeedbackProvider fehlt");
+  if (!c) throw new Error("FeedbackProvider missing");
   return c;
 }
 
@@ -38,8 +39,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((kind: ToastKind, text: string) => {
     const id = nextId.current++;
-    setToasts((t) => [...t.slice(-4), { id, kind, text }]);
-    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === "error" ? 9000 : 5000);
+    setToasts((list) => [...list.slice(-4), { id, kind, text }]);
+    window.setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), kind === "error" ? 9000 : 5000);
   }, []);
 
   const confirm = useCallback((o: ConfirmOptions) => new Promise<boolean>((resolve) => setDialog({ ...o, resolve })), []);
@@ -69,20 +70,20 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
       <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2">
         <AnimatePresence>
-          {toasts.map((t) => {
-            const I = ICON[t.kind];
+          {toasts.map((toastItem) => {
+            const I = ICON[toastItem.kind];
             return (
               <motion.div
-                key={t.id}
+                key={toastItem.id}
                 layout
                 initial={{ opacity: 0, x: 40 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 40 }}
                 className="pointer-events-auto flex items-start gap-3 rounded-xl border border-(--color-line-strong) bg-(--color-surface-2)/95 p-3.5 text-sm shadow-2xl backdrop-blur"
               >
-                <I size={18} className={`mt-0.5 shrink-0 ${COLOR[t.kind]}`} />
-                <span className="flex-1 leading-relaxed">{t.text}</span>
-                <button onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))} className="text-(--color-faint) hover:text-white">
+                <I size={18} className={`mt-0.5 shrink-0 ${COLOR[toastItem.kind]}`} />
+                <span className="flex-1 leading-relaxed">{t(toastItem.text)}</span>
+                <button onClick={() => setToasts((x) => x.filter((y) => y.id !== toastItem.id))} className="text-(--color-faint) hover:text-white">
                   <X size={14} />
                 </button>
               </motion.div>
@@ -110,9 +111,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
               <h3 className="mb-3 text-lg font-bold">{dialog.title}</h3>
               <div className="mb-6 text-sm leading-relaxed text-(--color-muted)">{dialog.body}</div>
               <div className="flex justify-end gap-2">
-                <Button onClick={() => close(false)}>Abbrechen</Button>
+                <Button onClick={() => close(false)}>{t("Cancel")}</Button>
                 <Button variant={dialog.danger ? "danger" : "primary"} onClick={() => close(true)}>
-                  {dialog.confirmLabel ?? "Bestätigen"}
+                  {dialog.confirmLabel ?? t("Confirm")}
                 </Button>
               </div>
             </motion.div>
@@ -123,7 +124,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Großes Modal für umfangreiche Inhalte (z. B. Analyse-Ergebnisse). */
+/** Large modal for extensive content (e.g. analysis results). */
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   return (
     <AnimatePresence>
@@ -137,7 +138,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
           >
             <header className="flex items-center justify-between border-b border-(--color-line) px-6 py-4">
               <h3 className="text-lg font-bold">{title}</h3>
-              <button onClick={onClose} className="rounded-md p-1 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label="Schließen">
+              <button onClick={onClose} className="rounded-md p-1 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label={t("Close")}>
                 <X size={18} />
               </button>
             </header>

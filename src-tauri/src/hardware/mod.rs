@@ -165,17 +165,17 @@ pub fn collect() -> SystemInfo {
                 .collect();
             if gpus.iter().any(|g| g.vram_capped) {
                 notes.push(
-                    "VRAM-Angabe über WMI ist auf 4 GiB begrenzt; exakter Wert folgt über DXGI/Registry in Phase 2b."
+                    "VRAM reported via WMI is capped at 4 GiB; the exact value comes later via DXGI/registry."
                         .into(),
                 );
             }
             mainboard = w.board.map(|b| MainboardInfo { manufacturer: b.manufacturer, product: b.product });
         }
-        Err(e) => notes.push(format!("WMI-Abfrage fehlgeschlagen: {e}")),
+        Err(e) => notes.push(format!("WMI query failed: {e}")),
     }
 
     #[cfg(not(windows))]
-    notes.push("Nicht-Windows-System: GPU- und Mainboard-Erkennung sind nur unter Windows implementiert.".into());
+    notes.push("Non-Windows system: GPU and motherboard detection are only implemented on Windows.".into());
 
     SystemInfo {
         os: OsInfo {

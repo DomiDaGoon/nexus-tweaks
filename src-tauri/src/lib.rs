@@ -59,12 +59,12 @@ pub fn run() {
                         let _ = handle.emit("wrath://notice", msg);
                     }
                     if let Some(rep) = migrate::run(&st) {
-                        let mut msg = String::from("Willkommen bei WRATH TWEAKS!");
+                        let mut msg = String::from("Welcome to WRATH TWEAKS!");
                         if rep.old_install_removed {
-                            msg.push_str(" Die alte NEXUS-Version wurde entfernt – deine Einstellungen und das Änderungsprotokoll sind erhalten.");
+                            msg.push_str(" The old NEXUS version was removed – your settings and change log were kept.");
                         }
                         if rep.autostart_moved {
-                            msg.push_str(" Der Autostart wurde übernommen.");
+                            msg.push_str(" Autostart was carried over.");
                         }
                         for n in &rep.notes {
                             msg.push(' ');
@@ -140,12 +140,8 @@ pub fn run() {
             commands::list_benchmarks,
             commands::delete_benchmark,
             commands::check_update,
-            commands::fortnite_status,
-            commands::fortnite_apply,
-            commands::fortnite_restore_backup,
-            commands::fortnite_clear_read_only,
             commands::install_update,
         ])
         .run(tauri::generate_context!())
-        .expect("WRATH TWEAKS konnte nicht gestartet werden");
+        .expect("WRATH TWEAKS could not be started");
 }

@@ -1,3 +1,4 @@
+import { t } from "../../lib/i18n";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, PanelLeft, Search, Settings } from "lucide-react";
@@ -23,27 +24,27 @@ export function Topbar({
   const [openNotices, setOpenNotices] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Echte Suche über Module und deren Funktionen.
+  // Real search across modules and their functions.
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [];
     return MODULES.filter((m) =>
-      [m.label, m.summary, ...m.keywords].some((t) => t.toLowerCase().includes(s)),
+      [m.label, m.summary, t(m.label), t(m.summary), ...m.keywords].some((t) => t.toLowerCase().includes(s)),
     ).slice(0, 6);
   }, [q]);
 
   const status =
     backendOk === null
-      ? { color: "bg-white/30", label: "Verbinde…" }
+      ? { color: "bg-white/30", label: t("Connecting…") }
       : !backendOk
-        ? { color: "bg-red-400", label: "Backend nicht verbunden" }
+        ? { color: "bg-red-400", label: t("Backend not connected") }
         : monitoringPaused
-          ? { color: "bg-emerald-400", label: "Verbunden" }
-          : { color: "bg-emerald-400", label: "Verbunden · Monitoring aktiv" };
+          ? { color: "bg-emerald-400", label: t("Connected") }
+          : { color: "bg-emerald-400", label: t("Connected · monitoring active") };
 
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center gap-4 border-b border-(--color-line) bg-(--color-surface)/70 px-4 backdrop-blur-xl">
-      <button onClick={onToggleSidebar} className="rounded-md p-1.5 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label="Sidebar umschalten">
+      <button onClick={onToggleSidebar} className="rounded-md p-1.5 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label={t("Toggle sidebar")}>
         <PanelLeft size={18} />
       </button>
 
@@ -60,7 +61,7 @@ export function Topbar({
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Module & Funktionen durchsuchen…"
+          placeholder={t("Search modules & functions…")}
           className="h-9 w-full rounded-lg border border-(--color-line) bg-black/30 pr-3 pl-9 text-sm outline-none placeholder:text-(--color-faint) focus:border-violet-400/40"
         />
         <AnimatePresence>
@@ -81,8 +82,8 @@ export function Topbar({
                     className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/5"
                   >
                     <m.icon size={15} className="text-violet-300" />
-                    <span className="flex-1">{m.label}</span>
-                    <span className="truncate text-xs text-(--color-faint)">{m.summary}</span>
+                    <span className="flex-1">{t(m.label)}</span>
+                    <span className="truncate text-xs text-(--color-faint)">{t(m.summary)}</span>
                   </button>
                 </li>
               ))}
@@ -106,7 +107,7 @@ export function Topbar({
         <button
           onClick={() => setOpenNotices((o) => !o)}
           className="relative rounded-md p-1.5 text-(--color-muted) hover:bg-white/5 hover:text-white"
-          aria-label="Benachrichtigungen"
+          aria-label={t("Notifications")}
         >
           <Bell size={18} />
           {notices.length > 0 && (
@@ -124,14 +125,14 @@ export function Topbar({
               className="absolute top-10 right-0 w-80 rounded-lg border border-(--color-line-strong) bg-(--color-surface-2) p-2 shadow-2xl"
             >
               {notices.length === 0 ? (
-                <p className="p-3 text-sm text-(--color-muted)">Keine Benachrichtigungen.</p>
+                <p className="p-3 text-sm text-(--color-muted)">{t("No notifications.")}</p>
               ) : (
                 notices.map((n) => (
                   <p
                     key={n.id}
                     className={`rounded-md p-2.5 text-sm ${n.level === "error" ? "text-red-300" : n.level === "warn" ? "text-amber-200" : "text-(--color-text)"}`}
                   >
-                    {n.text}
+                    {t(n.text)}
                   </p>
                 ))
               )}
@@ -140,7 +141,7 @@ export function Topbar({
         </AnimatePresence>
       </div>
 
-      <button onClick={() => onNavigate("settings")} className="rounded-md p-1.5 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label="Einstellungen">
+      <button onClick={() => onNavigate("settings")} className="rounded-md p-1.5 text-(--color-muted) hover:bg-white/5 hover:text-white" aria-label={t("Settings")}>
         <Settings size={18} />
       </button>
     </header>

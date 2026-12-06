@@ -27,45 +27,45 @@ struct CatDef {
 
 const CATEGORIES: &[CatDef] = &[
     CatDef {
-        id: "user_temp", name: "Temporäre Dateien (Benutzer)",
-        description: "Reste von Installationen und Programmen im Benutzer-Temp-Ordner.",
-        downside: "Keine – nur Dateien älter als 24 Stunden.",
+        id: "user_temp", name: "Temporary files (user)",
+        description: "Leftovers from installers and programs in the user temp folder.",
+        downside: "None – only files older than 24 hours.",
         roots: &[("TEMP", "")], min_age_hours: 24,
     },
     CatDef {
-        id: "windows_temp", name: "Temporäre Dateien (Windows)",
-        description: "Windows-Temp-Ordner. Ohne Adminrechte sind viele Dateien nicht lesbar und werden übersprungen.",
-        downside: "Keine – nur Dateien älter als 24 Stunden.",
+        id: "windows_temp", name: "Temporary files (Windows)",
+        description: "Windows temp folder. Without admin rights many files can’t be read and are skipped.",
+        downside: "None – only files older than 24 hours.",
         roots: &[("SystemRoot", "Temp")], min_age_hours: 24,
     },
     CatDef {
         id: "dx_shader", name: "DirectX-Shader-Cache",
-        description: "Von Windows zwischengespeicherte, kompilierte Shader.",
-        downside: "Spiele kompilieren Shader neu – die ersten Starts können kurz ruckeln. Sinnvoll nach Treiberupdates oder bei Grafikfehlern.",
+        description: "Compiled shaders cached by Windows.",
+        downside: "Games recompile shaders – the first launches may stutter briefly. Useful after driver updates or graphics glitches.",
         roots: &[("LOCALAPPDATA", "D3DSCache")], min_age_hours: 0,
     },
     CatDef {
         id: "nvidia_shader", name: "NVIDIA-Shader-Cache",
-        description: "DirectX- und OpenGL-Shader-Cache des NVIDIA-Treibers.",
-        downside: "Shader werden neu kompiliert – erste Spielstarts können kurz ruckeln.",
+        description: "DirectX and OpenGL shader cache of the NVIDIA driver.",
+        downside: "Shaders are recompiled – the first game launches may stutter briefly.",
         roots: &[("LOCALAPPDATA", r"NVIDIA\DXCache"), ("LOCALAPPDATA", r"NVIDIA\GLCache")], min_age_hours: 0,
     },
     CatDef {
         id: "amd_shader", name: "AMD-Shader-Cache",
-        description: "DirectX- und Vulkan-Shader-Cache des AMD-Treibers.",
-        downside: "Shader werden neu kompiliert – erste Spielstarts können kurz ruckeln.",
+        description: "DirectX and Vulkan shader cache of the AMD driver.",
+        downside: "Shaders are recompiled – the first game launches may stutter briefly.",
         roots: &[("LOCALAPPDATA", r"AMD\DxCache"), ("LOCALAPPDATA", r"AMD\DxcCache"), ("LOCALAPPDATA", r"AMD\VkCache")], min_age_hours: 0,
     },
     CatDef {
         id: "crash_dumps", name: "Absturzabbilder",
-        description: "Speicherabbilder abgestürzter Programme.",
-        downside: "Für Fehleranalysen durch Entwickler nicht mehr verfügbar.",
+        description: "Memory dumps of crashed programs.",
+        downside: "No longer available to developers for error analysis.",
         roots: &[("LOCALAPPDATA", "CrashDumps")], min_age_hours: 0,
     },
     CatDef {
         id: "wer", name: "Windows-Fehlerberichte",
-        description: "Archivierte und wartende Fehlerberichte.",
-        downside: "Ältere Fehlerberichte sind danach nicht mehr einsehbar.",
+        description: "Archived and queued error reports.",
+        downside: "Older error reports can no longer be viewed afterwards.",
         roots: &[("LOCALAPPDATA", r"Microsoft\Windows\WER"), ("ProgramData", r"Microsoft\Windows\WER\ReportArchive")], min_age_hours: 0,
     },
 ];
@@ -195,11 +195,11 @@ pub struct CleanResult {
 pub fn clean(state: &CleanerState, scan_id: &str, categories: &[String]) -> AppResult<CleanResult> {
     let scan = lock(&state.scans)
         .remove(scan_id)
-        .ok_or_else(|| AppError::InvalidInput("Scan ist abgelaufen – bitte erneut scannen".into()))?;
+        .ok_or_else(|| AppError::InvalidInput("Scan expired – please scan again".into()))?;
     let mut res = CleanResult { deleted_files: 0, freed_bytes: 0, failed: 0 };
     for cat in categories {
         let Some((files, roots)) = scan.files.iter().find(|(k, _)| **k == cat.as_str()).map(|(_, v)| v) else {
-            return Err(AppError::InvalidInput(format!("Unbekannte Kategorie {cat}")));
+            return Err(AppError::InvalidInput(format!("Unknown category {cat}")));
         };
         for f in files {
             // Erneut kanonisieren: Datei muss noch existieren und im Wurzelordner liegen.
@@ -250,9 +250,9 @@ pub struct LargeFiles {
 
 pub fn large_files(min_mb: u64) -> AppResult<LargeFiles> {
     if !(50..=100_000).contains(&min_mb) {
-        return Err(AppError::InvalidInput("Mindestgröße 50 MB – 100 GB".into()));
+        return Err(AppError::InvalidInput("Minimum size 50 MB – 100 GB".into()));
     }
-    let root = env_path("USERPROFILE").ok_or_else(|| AppError::System("Benutzerordner unbekannt".into()))?;
+    let root = env_path("USERPROFILE").ok_or_else(|| AppError::System("User folder unknown".into()))?;
     let deadline = Instant::now() + Duration::from_secs(25);
     let min = min_mb * 1024 * 1024;
     let mut found = Vec::new();

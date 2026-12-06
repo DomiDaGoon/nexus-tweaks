@@ -1,13 +1,14 @@
+import { t } from "../lib/i18n";
 import {
-  Activity, Cpu, Flame, Gamepad2, Gauge, Layers, LayoutDashboard, MousePointerClick,
+  Activity, Cpu, Gamepad2, Gauge, Layers, LayoutDashboard, MousePointerClick,
   Network, RotateCcw, Settings, SlidersHorizontal, Sparkles, Trash2, type LucideIcon,
 } from "lucide-react";
 
-/** Ehrlicher Implementierungsstatus jedes Moduls (Spec §22). */
+/** Honest implementation status of each module. */
 export type ModuleStatus = "ready" | "partial";
 
 export type ModuleId =
-  | "dashboard" | "quick" | "fortnite" | "windows" | "gaming" | "profiles" | "hardware" | "input"
+  | "dashboard" | "quick" | "windows" | "gaming" | "profiles" | "hardware" | "input"
   | "network" | "process" | "benchmark" | "cleaner" | "restore" | "settings";
 
 export interface ModuleDef {
@@ -16,26 +17,25 @@ export interface ModuleDef {
   icon: LucideIcon;
   status: ModuleStatus;
   summary: string;
-  /** Was (noch) nicht geht – wird im Modul angezeigt. */
+  /** What doesn't work (yet) – shown in the module. */
   limits?: string;
   keywords: string[];
 }
 
 export const MODULES: ModuleDef[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, status: "ready", summary: "Echtzeit-Überblick und OPTIMIZE MY PC.", keywords: ["optimize", "übersicht", "live", "temperatur", "auslastung"] },
-  { id: "quick", label: "Quick Optimize", icon: Sparkles, status: "ready", summary: "Profile & Gaming Mode mit vollständiger Änderungsliste.", keywords: ["profil", "gaming mode", "low latency", "balanced", "maximum"] },
-  { id: "windows", label: "Windows Tweaks", icon: SlidersHorizontal, status: "ready", summary: "Geprüfte Tweaks, Energieschemata und Autostart.", keywords: ["tweak", "energie", "autostart", "animation", "transparenz", "game bar", "dvr", "benachrichtigung"] },
-  { id: "gaming", label: "Gaming Optimization", icon: Gamepad2, status: "ready", summary: "Limit-Analyse, Overlays, Frame-Limit & V-Sync.", limits: "FPS werden nicht gemessen – die Analyse nutzt CPU-, GPU-, RAM- und VRAM-Last.", keywords: ["limit", "bottleneck", "overlay", "vsync", "fps"] },
-  { id: "fortnite", label: "Fortnite Potato", icon: Flame, status: "ready", summary: "Grafikprofile für Fortnite – von Standard Performance bis Ultra Low, mit Vorschau und Backup.", limits: "Ändert nur GameUserSettings.ini (von Epic vorgesehen). Render-Modus und HD-Texturen werden im Spiel bzw. Launcher eingestellt (Anleitung im Modul).", keywords: ["fortnite", "potato", "grafik", "fps", "performance mode", "gameusersettings"] },
-  { id: "profiles", label: "Game Profiles", icon: Layers, status: "ready", summary: "Spielerkennung, Config-Backups, GPU-Präferenz, Auto-Profil.", keywords: ["spiel", "fortnite", "valorant", "cs2", "backup", "config"] },
-  { id: "hardware", label: "CPU & GPU", icon: Cpu, status: "partial", summary: "Hardware, Treiber, Live-Werte, Herstellerlinks.", limits: "GPU-Livewerte (Last, Takt, Temperatur, VRAM) nur für NVIDIA. CPU-Temperatur nicht verfügbar.", keywords: ["nvidia", "amd", "intel", "treiber", "vram", "reflex"] },
-  { id: "input", label: "Input Delay", icon: MousePointerClick, status: "ready", summary: "Maus, Tastatur, USB-Energie, Reflex/Anti-Lag, VRR.", limits: "Polling-Rate und DPC-Latenz sind ohne Treiber nicht zuverlässig messbar.", keywords: ["maus", "tastatur", "latenz", "usb", "reflex", "anti-lag", "gsync", "freesync"] },
-  { id: "network", label: "Network", icon: Network, status: "ready", summary: "Latenz, Jitter, Verlust, DNS-Benchmark und -Profile.", keywords: ["ping", "dns", "jitter", "cloudflare", "quad9", "adapter"] },
-  { id: "process", label: "Process Manager", icon: Activity, status: "ready", summary: "Prozesse mit Schutz systemkritischer Dienste.", keywords: ["prozess", "task", "beenden", "ram", "cpu"] },
-  { id: "benchmark", label: "Benchmark", icon: Gauge, status: "partial", summary: "System-, CPU- und Speichertests mit Vorher/Nachher.", limits: "Keine FPS-/Frametime-Messung – dafür PresentMon nutzen.", keywords: ["benchmark", "test", "vergleich", "vorher", "nachher"] },
-  { id: "cleaner", label: "Cleaner", icon: Trash2, status: "ready", summary: "Temp-Dateien, Shader-Caches, große Dateien.", keywords: ["cleaner", "temp", "speicher", "shader", "cache", "große dateien"] },
-  { id: "restore", label: "Restore Center", icon: RotateCcw, status: "ready", summary: "Änderungsprotokoll, Undo, Export, Wiederherstellungspunkt.", keywords: ["undo", "rückgängig", "backup", "wiederherstellen", "export", "import"] },
-  { id: "settings", label: "Settings", icon: Settings, status: "ready", summary: "App-Einstellungen, Autostart, Auto-Gaming.", keywords: ["einstellungen", "intervall", "autostart"] },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, status: "ready", summary: t("Real-time overview and OPTIMIZE MY PC."), keywords: ["optimize", "übersicht", "live", "temperatur", "auslastung"] },
+  { id: "quick", label: "Quick Optimize", icon: Sparkles, status: "ready", summary: t("Profiles & Gaming Mode with a complete list of changes."), keywords: ["profil", "gaming mode", "low latency", "balanced", "maximum"] },
+  { id: "windows", label: "Windows Tweaks", icon: SlidersHorizontal, status: "ready", summary: t("Verified tweaks, power plans and startup apps."), keywords: ["tweak", "energie", "autostart", "animation", "transparenz", "game bar", "dvr", "benachrichtigung"] },
+  { id: "gaming", label: "Gaming Optimization", icon: Gamepad2, status: "ready", summary: t("Bottleneck analysis, overlays, frame limit & V-Sync."), limits: t("FPS are not measured – the analysis uses CPU, GPU, RAM and VRAM load."), keywords: ["limit", "bottleneck", "overlay", "vsync", "fps"] },
+  { id: "profiles", label: "Game Profiles", icon: Layers, status: "ready", summary: t("Game detection, config backups, GPU preference, auto profile."), keywords: ["spiel", "fortnite", "valorant", "cs2", "backup", "config"] },
+  { id: "hardware", label: "CPU & GPU", icon: Cpu, status: "partial", summary: t("Hardware, drivers, live values, vendor links."), limits: t("Live GPU values (load, clock, temperature, VRAM) only for NVIDIA. CPU temperature not available."), keywords: ["nvidia", "amd", "intel", "treiber", "vram", "reflex"] },
+  { id: "input", label: "Input Delay", icon: MousePointerClick, status: "ready", summary: t("Mouse, keyboard, USB power, Reflex/Anti-Lag, VRR."), limits: t("Polling rate and DPC latency can’t be measured reliably without a driver."), keywords: ["maus", "tastatur", "latenz", "usb", "reflex", "anti-lag", "gsync", "freesync"] },
+  { id: "network", label: "Network", icon: Network, status: "ready", summary: t("Latency, jitter, loss, DNS benchmark and profiles."), keywords: ["ping", "dns", "jitter", "cloudflare", "quad9", "adapter"] },
+  { id: "process", label: "Process Manager", icon: Activity, status: "ready", summary: t("Processes, with protection for system-critical services."), keywords: ["prozess", "task", "beenden", "ram", "cpu"] },
+  { id: "benchmark", label: "Benchmark", icon: Gauge, status: "partial", summary: t("System, CPU and memory tests with before/after."), limits: t("No FPS/frame-time measurement – use PresentMon for that."), keywords: ["benchmark", "test", "vergleich", "vorher", "nachher"] },
+  { id: "cleaner", label: "Cleaner", icon: Trash2, status: "ready", summary: t("Temp files, shader caches, large files."), keywords: ["cleaner", "temp", "speicher", "shader", "cache", "große dateien"] },
+  { id: "restore", label: "Restore Center", icon: RotateCcw, status: "ready", summary: t("Change log, undo, export, restore point."), keywords: ["undo", "rückgängig", "backup", "wiederherstellen", "export", "import"] },
+  { id: "settings", label: "Settings", icon: Settings, status: "ready", summary: t("App settings, autostart, auto gaming, language."), keywords: ["einstellungen", "intervall", "autostart", "language", "sprache"] },
 ];
 
 export const moduleById = (id: ModuleId): ModuleDef => MODULES.find((m) => m.id === id)!;

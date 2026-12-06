@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useMemo, useState } from "react";
 import { ChevronDown, Plus, Search, ShieldAlert, SlidersHorizontal, Star, Undo2, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -8,18 +9,18 @@ import { Button, Card, Empty, ErrorNote, InfoNote, PageHeader, Pill, Spinner, Ta
 import { useFeedback } from "../components/ui/feedback";
 
 const STATUS: Record<string, { label: string; color: string }> = {
-  optimized: { label: "Optimiert", color: "green" },
-  default: { label: "Windows-Standard", color: "gray" },
-  custom: { label: "Abweichend", color: "amber" },
-  unknown: { label: "Nicht lesbar", color: "red" },
+  optimized: { label: t("Optimized"), color: "green" },
+  default: { label: t("Windows default"), color: "gray" },
+  custom: { label: t("Custom"), color: "amber" },
+  unknown: { label: t("Not readable"), color: "red" },
 };
 
 export function WindowsTweaks() {
   const [tab, setTab] = useState<"tweaks" | "power" | "startup">("tweaks");
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Windows Tweaks" subtitle="Jeder Tweak zeigt Ist-Zustand, Empfehlung, Wirkung und Nachteile – mit Apply und Undo." icon={<SlidersHorizontal size={20} />} />
-      <Tabs tabs={[{ id: "tweaks", label: "Tweaks" }, { id: "power", label: "Energieschemata" }, { id: "startup", label: "Autostart" }]} active={tab} onChange={setTab} />
+      <PageHeader title="Windows Tweaks" subtitle={t("Every tweak shows current state, recommendation, effect and downsides – with Apply and Undo.")} icon={<SlidersHorizontal size={20} />} />
+      <Tabs tabs={[{ id: "tweaks", label: "Tweaks" }, { id: "power", label: t("Power plans") }, { id: "startup", label: "Autostart" }]} active={tab} onChange={setTab} />
       {tab === "tweaks" && <TweakList />}
       {tab === "power" && <PowerPlans />}
       {tab === "startup" && <Startup />}
@@ -40,35 +41,35 @@ function TweakList() {
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return (data ?? []).filter(
-      (t) => (cat === "all" || t.category === cat) && (!onlyFav || favs.includes(t.id)) && (!s || `${t.name} ${t.description} ${t.technical}`.toLowerCase().includes(s)),
+      (tw) => (cat === "all" || tw.category === cat) && (!onlyFav || favs.includes(tw.id)) && (!s || `${tw.name} ${tw.description} ${tw.technical} ${t(tw.name)} ${t(tw.description)}`.toLowerCase().includes(s)),
     );
   }, [data, q, cat, onlyFav, favs]);
 
-  const replace = (t: Tweak) => set((data ?? []).map((x) => (x.id === t.id ? t : x)));
+  const replace = (tw: Tweak) => set((data ?? []).map((x) => (x.id === tw.id ? tw : x)));
 
-  const apply = async (t: Tweak) => {
-    if (t.needsAdmin) {
+  const apply = async (tw: Tweak) => {
+    if (tw.needsAdmin) {
       const ok = await fb.confirm({
-        title: "Adminrechte erforderlich",
-        body: <>„{t.name}“ ändert einen systemweiten Schlüssel (HKLM). Windows fragt gleich per UAC nach deiner Bestätigung. Der alte Wert wird vorher gesichert.</>,
-        confirmLabel: "Fortfahren",
+        title: t("Admin rights required"),
+        body: t("“{n}” changes a system-wide key (HKLM). Windows will ask for your confirmation via UAC. The old value is backed up first.", { n: t(tw.name) }),
+        confirmLabel: t("Continue"),
       });
       if (!ok) return;
     }
-    setBusy(t.id);
-    const r = await fb.run(() => api.applyTweak(t.id), `„${t.name}“ angewendet. ${ACTIVATION[t.activation]}.`);
+    setBusy(tw.id);
+    const r = await fb.run(() => api.applyTweak(tw.id), t("“{n}” applied. {a}.", { n: t(tw.name), a: ACTIVATION[tw.activation] ?? "" }));
     if (r) replace(r);
     setBusy(null);
   };
-  const undo = async (t: Tweak) => {
-    setBusy(t.id);
-    const r = await fb.run(() => api.undoTweak(t.id), `„${t.name}“ rückgängig gemacht.`);
+  const undo = async (tw: Tweak) => {
+    setBusy(tw.id);
+    const r = await fb.run(() => api.undoTweak(tw.id), t("“{n}” undone.", { n: t(tw.name) }));
     if (r) replace(r);
     setBusy(null);
   };
-  const reset = async (t: Tweak) => {
-    setBusy(t.id);
-    const r = await fb.run(() => api.resetTweak(t.id), `„${t.name}“ auf Windows-Standard gesetzt.`);
+  const reset = async (tw: Tweak) => {
+    setBusy(tw.id);
+    const r = await fb.run(() => api.resetTweak(tw.id), t("“{n}” set to Windows default.", { n: t(tw.name) }));
     if (r) replace(r);
     setBusy(null);
   };
@@ -79,7 +80,7 @@ function TweakList() {
 
   const counts = useMemo(() => {
     const d = data ?? [];
-    return { total: d.length, optimized: d.filter((t) => t.status === "optimized").length };
+    return { total: d.length, optimized: d.filter((tw) => tw.status === "optimized").length };
   }, [data]);
 
   return (
@@ -87,50 +88,50 @@ function TweakList() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-60 flex-1">
           <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-(--color-faint)" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tweaks durchsuchen…"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search tweaks…")}
             className="h-9 w-full rounded-lg border border-(--color-line) bg-black/30 pr-3 pl-9 text-sm outline-none focus:border-violet-400/40" />
         </div>
         <select value={cat} onChange={(e) => setCat(e.target.value)} className="h-9 rounded-lg border border-(--color-line) bg-(--color-surface-2) px-3 text-sm">
-          <option value="all">Alle Kategorien</option>
+          <option value="all">{t("All categories")}</option>
           {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm text-(--color-muted)"><Toggle checked={onlyFav} onChange={setOnlyFav} label="Nur Favoriten" /> Favoriten</label>
-        {data && <span className="text-sm text-(--color-faint)">{counts.optimized}/{counts.total} optimiert</span>}
+        <label className="flex items-center gap-2 text-sm text-(--color-muted)"><Toggle checked={onlyFav} onChange={setOnlyFav} label={t("Favourites only")} /> {t("Favourites")}</label>
+        {data && <span className="text-sm text-(--color-faint)">{counts.optimized}/{counts.total} {t("optimized")}</span>}
       </div>
       {error && <ErrorNote message={error} />}
-      {loading && !data && <Spinner label="Lese aktuelle Werte aus Registry und Energieoptionen…" />}
+      {loading && !data && <Spinner label={t("Reading current values from the registry and power options…")} />}
       <div className="space-y-2.5">
-        {list.map((t) => <TweakRow key={t.id} t={t} fav={favs.includes(t.id)} busy={busy === t.id} onApply={apply} onUndo={undo} onReset={reset} onFav={fav} />)}
-        {data && list.length === 0 && <Empty>Keine Tweaks gefunden.</Empty>}
+        {list.map((tw) => <TweakRow key={tw.id} tw={tw} fav={favs.includes(tw.id)} busy={busy === tw.id} onApply={apply} onUndo={undo} onReset={reset} onFav={fav} />)}
+        {data && list.length === 0 && <Empty>{t("No tweaks found.")}</Empty>}
       </div>
     </>
   );
 }
 
-function TweakRow({ t, fav, busy, onApply, onUndo, onReset, onFav }: {
-  t: Tweak; fav: boolean; busy: boolean; onApply: (t: Tweak) => void; onUndo: (t: Tweak) => void; onReset: (t: Tweak) => void; onFav: (id: string) => void;
+function TweakRow({ tw, fav, busy, onApply, onUndo, onReset, onFav }: {
+  tw: Tweak; fav: boolean; busy: boolean; onApply: (tw: Tweak) => void; onUndo: (tw: Tweak) => void; onReset: (tw: Tweak) => void; onFav: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const st = STATUS[t.status]!;
+  const st = STATUS[tw.status]!;
   return (
     <div className="glass overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 p-4">
-        <button onClick={() => onFav(t.id)} className={fav ? "text-amber-300" : "text-(--color-faint) hover:text-amber-200"} aria-label="Favorit">
+        <button onClick={() => onFav(tw.id)} className={fav ? "text-amber-300" : "text-(--color-faint) hover:text-amber-200"} aria-label={t("Favourite")}>
           <Star size={16} fill={fav ? "currentColor" : "none"} />
         </button>
         <button onClick={() => setOpen((o) => !o)} className="min-w-0 flex-1 text-left">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">{t.name}</span>
+            <span className="font-semibold">{t(tw.name)}</span>
             <Pill color={st.color}>{st.label}</Pill>
-            <Pill color={BENEFIT[t.benefit]?.color}>{BENEFIT[t.benefit]?.label}</Pill>
-            <Pill>{CATEGORY_LABEL[t.category]}</Pill>
-            {t.needsAdmin && <Pill color="amber" title="Benötigt UAC-Bestätigung"><ShieldAlert size={10} /> Admin</Pill>}
+            <Pill color={BENEFIT[tw.benefit]?.color}>{BENEFIT[tw.benefit]?.label}</Pill>
+            <Pill>{CATEGORY_LABEL[tw.category]}</Pill>
+            {tw.needsAdmin && <Pill color="amber" title={t("Needs UAC confirmation")}><ShieldAlert size={10} /> Admin</Pill>}
           </div>
-          <p className="mt-0.5 truncate text-sm text-(--color-muted)">{t.description}</p>
+          <p className="mt-0.5 truncate text-sm text-(--color-muted)">{t(tw.description)}</p>
         </button>
         <div className="flex items-center gap-2">
-          {t.status !== "optimized" && <Button size="sm" variant="primary" icon={<Zap size={12} />} busy={busy} onClick={() => onApply(t)}>Apply</Button>}
-          {t.undoable && <Button size="sm" icon={<Undo2 size={12} />} busy={busy} onClick={() => onUndo(t)}>Undo</Button>}
+          {tw.status !== "optimized" && <Button size="sm" variant="primary" icon={<Zap size={12} />} busy={busy} onClick={() => onApply(tw)}>Apply</Button>}
+          {tw.undoable && <Button size="sm" icon={<Undo2 size={12} />} busy={busy} onClick={() => onUndo(tw)}>Undo</Button>}
           <button onClick={() => setOpen((o) => !o)} className="rounded p-1 text-(--color-muted) hover:bg-white/5" aria-label="Details">
             <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
@@ -141,24 +142,24 @@ function TweakRow({ t, fav, busy, onApply, onUndo, onReset, onFav }: {
           <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
             <div className="grid gap-4 border-t border-(--color-line) p-4 text-sm md:grid-cols-2">
               <div className="space-y-3">
-                <Detail label="Technische Erklärung" text={t.technical} />
-                <Detail label="Erwartete Auswirkung" text={t.effect} />
-                <Detail label="Mögliche Nachteile" text={t.downsides} />
-                <p className="text-xs text-(--color-faint)">{ACTIVATION[t.activation]}</p>
+                <Detail label={t("Technical explanation")} text={t(tw.technical)} />
+                <Detail label={t("Expected effect")} text={t(tw.effect)} />
+                <Detail label={t("Possible downsides")} text={t(tw.downsides)} />
+                <p className="text-xs text-(--color-faint)">{ACTIVATION[tw.activation]}</p>
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-wider text-(--color-muted) uppercase">Werte</p>
+                <p className="mb-2 text-xs font-semibold tracking-wider text-(--color-muted) uppercase">{t("Values")}</p>
                 <div className="space-y-2">
-                  {t.assigns.map((a) => (
+                  {tw.assigns.map((a) => (
                     <div key={a.target} className="rounded-lg bg-black/25 p-2.5 font-mono text-xs">
-                      <p className="mb-1 break-all text-(--color-muted)">{a.target}</p>
-                      <p>Aktuell: <span className="text-white">{a.current}</span> · Empfohlen: <span className="text-emerald-300">{a.optimized}</span> · Standard: <span className="text-(--color-faint)">{a.default}</span></p>
+                      <p className="mb-1 break-all text-(--color-muted)">{t(a.target)}</p>
+                      <p>{t("Current:")} <span className="text-white">{t(a.current)}</span> · {t("Recommended:")} <span className="text-emerald-300">{t(a.optimized)}</span> · {t("Default:")} <span className="text-(--color-faint)">{t(a.default)}</span></p>
                     </div>
                   ))}
                 </div>
-                {t.error && <p className="mt-2 text-xs text-red-300">{t.error}</p>}
-                {t.status !== "default" && t.status !== "unknown" && (
-                  <Button size="sm" className="mt-3" busy={busy} onClick={() => onReset(t)}>Auf Windows-Standard setzen</Button>
+                {tw.error && <p className="mt-2 text-xs text-red-300">{t(tw.error)}</p>}
+                {tw.status !== "default" && tw.status !== "unknown" && (
+                  <Button size="sm" className="mt-3" busy={busy} onClick={() => onReset(tw)}>{t("Set to Windows default")}</Button>
                 )}
               </div>
             </div>
@@ -184,21 +185,20 @@ function PowerPlans() {
   const [busy, setBusy] = useState<string | null>(null);
   const activate = async (guid: string, name: string) => {
     setBusy(guid);
-    const r = await fb.run(() => api.setPowerPlan(guid), `Energieschema „${name}“ aktiv.`);
+    const r = await fb.run(() => api.setPowerPlan(guid), t("Power plan “{n}” active.", { n: name }));
     if (r) set(r);
     setBusy(null);
   };
   const add = async (kind: "ultimate" | "high") => {
     setBusy(kind);
-    const r = await fb.run(() => api.addPowerPlan(kind), "Energieschema hinzugefügt.");
+    const r = await fb.run(() => api.addPowerPlan(kind), t("Power plan added."));
     if (r) set(r);
     setBusy(null);
   };
   return (
     <div className="space-y-4">
       <InfoNote>
-        „Höchstleistung“ und „Ultimative Leistung“ halten CPU und Geräte in schnellen Zuständen – mehr Verbrauch und Wärme, auf Laptops weniger Akkulaufzeit.
-        Der Wechsel wird im Restore Center protokolliert.
+        {t("“High performance” and “Ultimate Performance” keep the CPU and devices in fast states – more power draw and heat, less battery life on laptops. The switch is logged in the Restore Center.")}
       </InfoNote>
       {error && <ErrorNote message={error} />}
       {loading && !data && <Spinner />}
@@ -210,14 +210,14 @@ function PowerPlans() {
                 <p className="font-semibold">{p.name}</p>
                 <p className="truncate font-mono text-xs text-(--color-faint)">{p.guid}</p>
               </div>
-              {p.active ? <Pill color="green">Aktiv</Pill> : <Button size="sm" busy={busy === p.guid} onClick={() => activate(p.guid, p.name)}>Aktivieren</Button>}
+              {p.active ? <Pill color="green">{t("Active")}</Pill> : <Button size="sm" busy={busy === p.guid} onClick={() => activate(p.guid, p.name)}>{t("Activate")}</Button>}
             </div>
           </Card>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button icon={<Plus size={14} />} busy={busy === "high"} onClick={() => add("high")}>„Höchstleistung“ hinzufügen (falls ausgeblendet)</Button>
-        <Button icon={<Plus size={14} />} busy={busy === "ultimate"} onClick={() => add("ultimate")}>„Ultimative Leistung“ hinzufügen</Button>
+        <Button icon={<Plus size={14} />} busy={busy === "high"} onClick={() => add("high")}>{t("Add “High performance” (if hidden)")}</Button>
+        <Button icon={<Plus size={14} />} busy={busy === "ultimate"} onClick={() => add("ultimate")}>{t("Add “Ultimate Performance”")}</Button>
       </div>
     </div>
   );
@@ -229,18 +229,18 @@ function Startup() {
   const [busy, setBusy] = useState<string | null>(null);
   const toggle = async (id: string, name: string, enabled: boolean, admin: boolean) => {
     if (admin) {
-      const ok = await fb.confirm({ title: "Adminrechte erforderlich", body: `„${name}“ ist für alle Benutzer eingetragen. Windows fragt per UAC nach Bestätigung.`, confirmLabel: "Fortfahren" });
+      const ok = await fb.confirm({ title: t("Admin rights required"), body: t("“{n}” is registered for all users. Windows will ask for confirmation via UAC.", { n: name }), confirmLabel: t("Continue") });
       if (!ok) return;
     }
     setBusy(id);
-    const r = await fb.run(() => api.setStartup(id, enabled), `„${name}“ ${enabled ? "aktiviert" : "deaktiviert"}.`);
+    const r = await fb.run(() => api.setStartup(id, enabled), t(enabled ? "“{n}” enabled." : "“{n}” disabled.", { n: name }));
     if (r) set(r);
     setBusy(null);
   };
   const enabled = data?.filter((e) => e.enabled).length ?? 0;
   return (
     <div className="space-y-3">
-      <InfoNote>Einträge werden wie im Task-Manager nur deaktiviert, nie gelöscht. Wirksam ab der nächsten Anmeldung. {data && `${enabled} von ${data.length} aktiv.`}</InfoNote>
+      <InfoNote>{t("Entries are only disabled like in Task Manager, never deleted. Takes effect at the next sign-in.")} {data && t("{a} of {b} active.", { a: enabled, b: data.length })}</InfoNote>
       {error && <ErrorNote message={error} />}
       {loading && !data && <Spinner />}
       <div className="glass divide-y divide-(--color-line)">
@@ -248,12 +248,12 @@ function Startup() {
           <div key={e.id} className="flex items-center gap-4 px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="font-medium">{e.name} {e.needsAdmin && <Pill color="amber">Admin</Pill>}</p>
-              <p className="truncate text-xs text-(--color-faint)" title={e.command}>{e.sourceLabel} · {e.command}</p>
+              <p className="truncate text-xs text-(--color-faint)" title={e.command}>{t(e.sourceLabel)} · {e.command}</p>
             </div>
             <Toggle checked={e.enabled} disabled={busy === e.id} onChange={(v) => toggle(e.id, e.name, v, e.needsAdmin)} label={e.name} />
           </div>
         ))}
-        {data?.length === 0 && <Empty>Keine Autostart-Einträge gefunden.</Empty>}
+        {data?.length === 0 && <Empty>{t("No startup entries found.")}</Empty>}
       </div>
     </div>
   );

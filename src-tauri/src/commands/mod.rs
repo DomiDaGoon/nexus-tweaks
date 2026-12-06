@@ -81,15 +81,15 @@ pub fn update_settings(state: St<'_>, patch: SettingsPatch) -> AppResult<Setting
     }
     if let Some(h) = &patch.latency_host {
         if !is_valid_host(h) {
-            return Err(AppError::InvalidInput("Ungültiger Host für die Latenzmessung".into()));
+            return Err(AppError::InvalidInput("Invalid host for the latency test".into()));
         }
     }
     if patch.latency_port == Some(0) {
-        return Err(AppError::InvalidInput("Port muss > 0 sein".into()));
+        return Err(AppError::InvalidInput("Port must be > 0".into()));
     }
     if let Some(p) = &patch.auto_gaming_profile {
         if !valid_profile(p) {
-            return Err(AppError::InvalidInput("Unbekanntes Profil".into()));
+            return Err(AppError::InvalidInput("Unknown profile".into()));
         }
     }
     state.update_settings(|s| {
@@ -136,8 +136,6 @@ pub fn open_external(target: String) -> AppResult<()> {
         "app:amd" => "https://www.amd.com/de/products/software/adrenalin.html",
         "tool:latencymon" => "https://www.resplendence.com/latencymon",
         "tool:presentmon" => "https://github.com/GameTechDev/PresentMon/releases",
-        "help:fortnite-fps" => "https://www.epicgames.com/help/en-US/c-202300000001636/a202300000013603",
-        "help:fortnite-rendering" => "https://www.epicgames.com/help/en-US/c-Category_Fortnite/c-Fortnite_TechnicalSupport/my-rendering-mode-option-in-fortnite-was-not-saved-a000086836",
         "settings:gamemode" => "ms-settings:gaming-gamemode",
         "settings:gamebar" => "ms-settings:gaming-gamebar",
         "settings:graphics" => "ms-settings:display-advancedgraphics",
@@ -149,7 +147,7 @@ pub fn open_external(target: String) -> AppResult<()> {
         "settings:recovery" => "ms-settings:recovery",
         "settings:windowsupdate" => "ms-settings:windowsupdate",
         "control:sysprotect" => "SystemPropertiesProtection.exe",
-        _ => return Err(AppError::InvalidInput("Unbekanntes Ziel".into())),
+        _ => return Err(AppError::InvalidInput("Unknown target".into())),
     };
     if url.ends_with(".exe") {
         platform::command(url).spawn().map(|_| ()).map_err(|e| AppError::System(e.to_string()))
@@ -199,7 +197,7 @@ pub async fn reset_tweak(state: St<'_>, id: String) -> AppResult<TweakDto> {
 #[tauri::command]
 pub fn toggle_favorite(state: St<'_>, id: String) -> AppResult<Vec<String>> {
     if crate::logic::tweaks::find(&id).is_none() {
-        return Err(AppError::InvalidInput("Unbekannter Tweak".into()));
+        return Err(AppError::InvalidInput("Unknown tweak".into()));
     }
     Ok(state
         .update_settings(|s| {
@@ -221,7 +219,7 @@ pub fn list_profiles(state: St<'_>) -> Vec<ProfileDto> {
 pub fn set_custom_profile(state: St<'_>, tweaks: Vec<String>) -> AppResult<Vec<ProfileDto>> {
     let cat = crate::logic::tweaks::catalog();
     if tweaks.iter().any(|t| !cat.iter().any(|c| c.id == t)) || tweaks.len() > 100 {
-        return Err(AppError::InvalidInput("Unbekannte Tweak-ID".into()));
+        return Err(AppError::InvalidInput("Unknown tweak ID".into()));
     }
     state.update_settings(|s| s.custom_profile = tweaks)?;
     Ok(service::profiles(&state))
@@ -230,7 +228,7 @@ pub fn set_custom_profile(state: St<'_>, tweaks: Vec<String>) -> AppResult<Vec<P
 #[tauri::command]
 pub async fn apply_profile(state: St<'_>, id: String) -> AppResult<ProfileReport> {
     if !valid_profile(&id) {
-        return Err(AppError::InvalidInput("Unbekanntes Profil".into()));
+        return Err(AppError::InvalidInput("Unknown profile".into()));
     }
     let s = state.inner().clone();
     blocking(move || service::apply_profile(&s, &id, None)).await
@@ -293,7 +291,7 @@ pub async fn add_power_plan(kind: String) -> AppResult<Vec<PlanDto>> {
             "high" => {
                 service::ensure_plan(crate::logic::tweaks::SCHEME_HIGH)?;
             }
-            _ => return Err(AppError::InvalidInput("Unbekannter Typ".into())),
+            _ => return Err(AppError::InvalidInput("Unknown type".into())),
         }
         service::plans()
     })
@@ -310,7 +308,7 @@ pub async fn set_startup(state: St<'_>, id: String, enabled: bool) -> AppResult<
     let s = state.inner().clone();
     blocking(move || {
         let (target, val, name) = startup::toggle_target(&id, enabled)?;
-        let title = format!("Autostart „{name}“ {}", if enabled { "aktivieren" } else { "deaktivieren" });
+        let title = format!("Autostart “{name}” {}", if enabled { "aktivieren" } else { "deaktivieren" });
         s.safety.apply(&new_id("startup"), &format!("startup:{id}"), &title, target, val)?;
         startup::list()
     })
@@ -356,7 +354,7 @@ fn downloads_dir() -> AppResult<PathBuf> {
     let p = registry::read_string(Hive::Hkcu, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}")
         .map(PathBuf::from)
         .or_else(|| platform::env_path("USERPROFILE").map(|p| p.join("Downloads")))
-        .ok_or_else(|| AppError::System("Download-Ordner nicht gefunden".into()))?;
+        .ok_or_else(|| AppError::System("Downloads folder not found".into()))?;
     std::fs::create_dir_all(&p)?;
     Ok(p)
 }
@@ -396,7 +394,7 @@ pub fn export_data(state: St<'_>, what: String) -> AppResult<String> {
             std::fs::write(&p, serde_json::to_vec_pretty(&e)?)?;
             p
         }
-        _ => return Err(AppError::InvalidInput("Unbekannter Export".into())),
+        _ => return Err(AppError::InvalidInput("Unknown export".into())),
     };
     let _ = platform::reveal_in_explorer(&path);
     Ok(path.display().to_string())
@@ -413,13 +411,13 @@ pub async fn import_profile(app: AppHandle, state: St<'_>) -> AppResult<Option<S
         let path = file.into_path().map_err(|e| AppError::System(e.to_string()))?;
         let meta = std::fs::metadata(&path)?;
         if meta.len() > 1024 * 1024 {
-            return Err(AppError::InvalidInput("Datei zu groß".into()));
+            return Err(AppError::InvalidInput("File too large".into()));
         }
         let e: ProfileExport = serde_json::from_str(&std::fs::read_to_string(&path)?)
-            .map_err(|_| AppError::InvalidInput("Keine gültige WRATH-Profildatei".into()))?;
+            .map_err(|_| AppError::InvalidInput("Not a valid WRATH profile file".into()))?;
         // Exporte der Vorgängerversion NEXUS TWEAKS bleiben importierbar.
         if e.format != "wrath-tweaks-profile" && e.format != "nexus-tweaks-profile" {
-            return Err(AppError::InvalidInput("Keine gültige WRATH-Profildatei".into()));
+            return Err(AppError::InvalidInput("Not a valid WRATH profile file".into()));
         }
         let cat = crate::logic::tweaks::catalog();
         let known = |id: &String| cat.iter().any(|t| t.id == id);
@@ -495,7 +493,7 @@ pub async fn dns_benchmark(custom: Option<String>) -> AppResult<Vec<DnsBench>> {
         let mut servers: Vec<(String, String)> = Vec::new();
         if let Some(a) = network::adapters()?.first() {
             if let Some(ip) = a.dns_static.first().or(a.dns_dhcp.first()) {
-                servers.push((ip.clone(), format!("Aktuell ({})", a.name)));
+                servers.push((ip.clone(), format!("Current ({})", a.name)));
             }
         }
         for (ip, l) in [("1.1.1.1", "Cloudflare"), ("8.8.8.8", "Google"), ("9.9.9.9", "Quad9")] {
@@ -505,9 +503,9 @@ pub async fn dns_benchmark(custom: Option<String>) -> AppResult<Vec<DnsBench>> {
         }
         if let Some(c) = custom.filter(|c| !c.trim().is_empty()) {
             if parse_ipv4(&c).is_none() {
-                return Err(AppError::InvalidInput("Eigener DNS muss eine IPv4-Adresse sein".into()));
+                return Err(AppError::InvalidInput("Custom DNS must be an IPv4 address".into()));
             }
-            servers.push((c.trim().into(), "Eigener DNS".into()));
+            servers.push((c.trim().into(), "Custom DNS".into()));
         }
         network::dns_benchmark(&servers)
     })
@@ -526,20 +524,20 @@ pub async fn set_dns(state: St<'_>, adapter: String, profile: String, primary: O
             "custom" => {
                 let p = primary.unwrap_or_default();
                 if parse_ipv4(&p).is_none() {
-                    return Err(AppError::InvalidInput("Primärer DNS ungültig".into()));
+                    return Err(AppError::InvalidInput("Primary DNS invalid".into()));
                 }
                 match secondary.filter(|x| !x.trim().is_empty()) {
                     Some(sec) if parse_ipv4(&sec).is_some() => format!("{},{}", p.trim(), sec.trim()),
-                    Some(_) => return Err(AppError::InvalidInput("Sekundärer DNS ungültig".into())),
+                    Some(_) => return Err(AppError::InvalidInput("Secondary DNS invalid".into())),
                     None => p.trim().into(),
                 }
             }
-            _ => return Err(AppError::InvalidInput("Unbekanntes DNS-Profil".into())),
+            _ => return Err(AppError::InvalidInput("Unknown DNS profile".into())),
         };
         s.safety.apply(
             &new_id("dns"),
             "dns",
-            &format!("DNS für „{adapter}“: {profile}"),
+            &format!("DNS for “{adapter}”: {profile}"),
             crate::logic::tweaks::Target::Dns { adapter: adapter.clone() },
             Val::Sz(value),
         )?;
@@ -604,7 +602,7 @@ pub async fn remove_custom_game(state: St<'_>, id: String) -> AppResult<Vec<Dete
 }
 
 fn game_or_err(s: &AppState, id: &str) -> AppResult<DetectedGame> {
-    s.game(id).ok_or_else(|| AppError::InvalidInput("Spiel nicht gefunden".into()))
+    s.game(id).ok_or_else(|| AppError::InvalidInput("Game not found".into()))
 }
 
 #[tauri::command]
@@ -612,7 +610,7 @@ pub async fn backup_game_config(state: St<'_>, id: String) -> AppResult<BackupMa
     let s = state.inner().clone();
     blocking(move || {
         let g = game_or_err(&s, &id)?;
-        games::backup(&s.backup_dir(), &g, "Manuelles Backup")
+        games::backup(&s.backup_dir(), &g, "Manual backup")
     })
     .await
 }
@@ -635,15 +633,15 @@ pub async fn restore_game_config(state: St<'_>, id: String, backup_id: String) -
 #[tauri::command]
 pub async fn set_gpu_preference(state: St<'_>, id: String, preference: u32) -> AppResult<Vec<DetectedGame>> {
     if preference > 2 {
-        return Err(AppError::InvalidInput("Präferenz 0–2".into()));
+        return Err(AppError::InvalidInput("Preference 0–2".into()));
     }
     let s = state.inner().clone();
     blocking(move || {
         let g = game_or_err(&s, &id)?;
-        let exe = g.exe.clone().ok_or_else(|| AppError::InvalidInput("Ausführbare Datei des Spiels nicht gefunden".into()))?;
+        let exe = g.exe.clone().ok_or_else(|| AppError::InvalidInput("Game executable not found".into()))?;
         let val = if preference == 0 { Val::Absent } else { Val::Sz(format!("GpuPreference={preference};")) };
-        let label = ["Windows entscheidet", "Energiesparen", "Hohe Leistung"][preference as usize];
-        s.safety.apply(&new_id("gpupref"), &format!("gpu-pref:{id}"), &format!("{}: GPU-Präferenz „{label}“", g.name), games::gpu_pref_target(&exe), val)?;
+        let label = ["Let Windows decide", "Power saving", "High performance"][preference as usize];
+        s.safety.apply(&new_id("gpupref"), &format!("gpu-pref:{id}"), &format!("{}: GPU preference “{label}”", g.name), games::gpu_pref_target(&exe), val)?;
         Ok(s.games(true))
     })
     .await
@@ -653,7 +651,7 @@ pub async fn set_gpu_preference(state: St<'_>, id: String, preference: u32) -> A
 pub fn set_game_profile(state: St<'_>, id: String, profile: Option<String>) -> AppResult<Settings> {
     if let Some(p) = &profile {
         if !valid_profile(p) {
-            return Err(AppError::InvalidInput("Unbekanntes Profil".into()));
+            return Err(AppError::InvalidInput("Unknown profile".into()));
         }
     }
     state.update_settings(|s| match profile {
@@ -754,8 +752,8 @@ pub async fn check_update(app: AppHandle) -> AppResult<UpdateInfo> {
     use tauri::Manager;
     use tauri_plugin_updater::UpdaterExt;
     let current = app.package_info().version.to_string();
-    let updater = app.updater().map_err(|e| AppError::System(format!("Updater nicht verfügbar: {e}")))?;
-    let update = updater.check().await.map_err(|e| AppError::System(format!("Update-Prüfung fehlgeschlagen: {e}")))?;
+    let updater = app.updater().map_err(|e| AppError::System(format!("Updater not available: {e}")))?;
+    let update = updater.check().await.map_err(|e| AppError::System(format!("Update check failed: {e}")))?;
     Ok(match update {
         Some(u) => UpdateInfo { available: true, current, version: Some(u.version.clone()), notes: u.body.clone() },
         None => UpdateInfo { available: false, current, version: None, notes: None },
@@ -766,52 +764,15 @@ pub async fn check_update(app: AppHandle) -> AppResult<UpdateInfo> {
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> AppResult<()> {
     use tauri_plugin_updater::UpdaterExt;
-    let updater = app.updater().map_err(|e| AppError::System(format!("Updater nicht verfügbar: {e}")))?;
+    let updater = app.updater().map_err(|e| AppError::System(format!("Updater not available: {e}")))?;
     let update = updater
         .check()
         .await
-        .map_err(|e| AppError::System(format!("Update-Prüfung fehlgeschlagen: {e}")))?
-        .ok_or_else(|| AppError::InvalidInput("Kein Update verfügbar".into()))?;
+        .map_err(|e| AppError::System(format!("Update check failed: {e}")))?
+        .ok_or_else(|| AppError::InvalidInput("No update available".into()))?;
     update
         .download_and_install(|_, _| {}, || {})
         .await
-        .map_err(|e| AppError::System(format!("Update-Installation fehlgeschlagen: {e}")))?;
+        .map_err(|e| AppError::System(format!("Update installation failed: {e}")))?;
     app.restart();
-}
-
-/* ── Fortnite Potato Graphics ───────────────────────────────────── */
-
-#[tauri::command]
-pub async fn fortnite_status(state: St<'_>) -> AppResult<crate::potato::Status> {
-    let s = state.inner().clone();
-    blocking(move || Ok(crate::potato::status(&s))).await
-}
-
-#[tauri::command]
-pub async fn fortnite_apply(state: St<'_>, values: Vec<(String, f64)>) -> AppResult<crate::potato::ApplyReport> {
-    if values.is_empty() || values.len() > 50 {
-        return Err(AppError::InvalidInput("Keine Einstellungen ausgewählt".into()));
-    }
-    let s = state.inner().clone();
-    blocking(move || crate::potato::apply(&s, &values)).await
-}
-
-#[tauri::command]
-pub async fn fortnite_restore_backup(state: St<'_>, id: String) -> AppResult<crate::potato::Status> {
-    let s = state.inner().clone();
-    blocking(move || {
-        crate::potato::restore_backup(&s, &id)?;
-        Ok(crate::potato::status(&s))
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn fortnite_clear_read_only(state: St<'_>) -> AppResult<crate::potato::Status> {
-    let s = state.inner().clone();
-    blocking(move || {
-        crate::potato::clear_read_only()?;
-        Ok(crate::potato::status(&s))
-    })
-    .await
 }

@@ -141,12 +141,12 @@ pub fn sample(state: &MonitorState) -> AppResult<LiveMetrics> {
 
     let mut unavailable = vec![Unavailable {
         metric: "cpuTemp",
-        reason: "Windows stellt die CPU-Temperatur ohne Kernel-Treiber nicht zuverlässig bereit – WRATH installiert bewusst keinen.",
+        reason: "Windows doesn’t reliably expose the CPU temperature without a kernel driver – WRATH deliberately doesn’t install one.",
     }];
     if gpu.is_none() {
         unavailable.push(Unavailable {
             metric: "gpu",
-            reason: "GPU-Livewerte sind derzeit nur für NVIDIA (über nvidia-smi aus dem Treiber) verfügbar.",
+            reason: "Live GPU values are currently only available for NVIDIA (via nvidia-smi from the driver).",
         });
     }
 
@@ -224,21 +224,21 @@ pub fn kill(state: &MonitorState, pid: u32, expected_name: &str) -> AppResult<()
     let p = g
         .sys
         .process(sysinfo::Pid::from_u32(pid))
-        .ok_or_else(|| AppError::InvalidInput("Prozess läuft nicht mehr".into()))?;
+        .ok_or_else(|| AppError::InvalidInput("Process is no longer running".into()))?;
     let name = p.name().to_string_lossy().into_owned();
     // Schutz gegen PID-Wiederverwendung zwischen Anzeige und Bestätigung.
     if !name.eq_ignore_ascii_case(expected_name) {
-        return Err(AppError::InvalidInput("PID gehört inzwischen zu einem anderen Prozess".into()));
+        return Err(AppError::InvalidInput("The PID now belongs to a different process".into()));
     }
     if pid == std::process::id() {
-        return Err(AppError::InvalidInput("WRATH kann sich nicht selbst beenden".into()));
+        return Err(AppError::InvalidInput("WRATH can’t end itself".into()));
     }
     if classify(&name, pid) == crate::logic::process::ProcClass::Critical {
-        return Err(AppError::InvalidInput(format!("{name} ist systemkritisch und wird geschützt")));
+        return Err(AppError::InvalidInput(format!("{name} is critical to the system and is protected")));
     }
     if p.kill() {
         Ok(())
     } else {
-        Err(AppError::System("Beenden fehlgeschlagen (fehlende Rechte?)".into()))
+        Err(AppError::System("Ending failed (missing rights?)".into()))
     }
 }

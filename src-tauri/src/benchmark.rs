@@ -119,7 +119,7 @@ fn system_bench(mon: &MonitorState, secs: u64, host: &str, port: u16) -> Vec<Met
         metric("cpu", "CPU-Auslastung", "%", false, &cpu),
         metric("ram", "RAM-Auslastung", "%", false, &ram),
         metric("gpu", "GPU-Auslastung", "%", false, &gpu),
-        metric("latency", &format!("Latenz zu {host}"), "ms", false, &lat),
+        metric("latency", &format!("Latency to {host}"), "ms", false, &lat),
     ];
     if total > 0 {
         v.push(metric("loss", "Verbindungsverlust", "%", false, &[lost as f64 / total as f64 * 100.0]));
@@ -162,8 +162,8 @@ fn cpu_bench() -> Vec<Metric> {
         })
         .collect();
     vec![
-        metric("cpu_st", "CPU Single-Thread", "Mio. Ops/s", true, &st),
-        metric("cpu_mt", &format!("CPU Multi-Thread ({threads} Threads)"), "Mio. Ops/s", true, &mt),
+        metric("cpu_st", "CPU Single-Thread", "M ops/s", true, &st),
+        metric("cpu_mt", &format!("CPU Multi-Thread ({threads} Threads)"), "M ops/s", true, &mt),
     ]
 }
 
@@ -185,7 +185,7 @@ fn memory_bench() -> Vec<Metric> {
 pub fn run(dir: &Path, mon: &MonitorState, kind: &str, secs: u64, label: &str, host: &str, port: u16) -> AppResult<BenchRun> {
     let label = label.trim();
     if label.is_empty() || label.len() > 60 {
-        return Err(AppError::InvalidInput("Bezeichnung 1–60 Zeichen".into()));
+        return Err(AppError::InvalidInput("Label: 1–60 characters".into()));
     }
     let background: Vec<(String, f32)> = {
         let _ = monitoring::processes(mon);
@@ -196,13 +196,13 @@ pub fn run(dir: &Path, mon: &MonitorState, kind: &str, secs: u64, label: &str, h
     let metrics = match kind {
         "system" => {
             if !(10..=300).contains(&secs) {
-                return Err(AppError::InvalidInput("Dauer 10–300 s".into()));
+                return Err(AppError::InvalidInput("Duration: 10–300 s".into()));
             }
             system_bench(mon, secs, host, port)
         }
         "cpu" => cpu_bench(),
         "memory" => memory_bench(),
-        _ => return Err(AppError::InvalidInput("Unbekannter Benchmark".into())),
+        _ => return Err(AppError::InvalidInput("Unknown benchmark".into())),
     };
     let run = BenchRun {
         id: new_id("bench"),

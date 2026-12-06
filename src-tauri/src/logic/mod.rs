@@ -4,7 +4,6 @@
 
 pub mod display;
 pub mod dns;
-pub mod fortnite;
 pub mod games;
 pub mod gpu;
 pub mod ini;

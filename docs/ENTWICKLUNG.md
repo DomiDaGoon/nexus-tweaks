@@ -32,7 +32,8 @@ Status: `NOT STARTED` · `IN PROGRESS` · `IMPLEMENTED` · `TESTING` · `TESTED`
 |---|---|---|
 | 1.2.0–1.2.2 | Phase 5: Rebranding WRATH TWEAKS, Logo, Startbildschirm, Migration der NEXUS-Installation | TESTED (1.2.2-Logo: Test ausstehend) |
 | 1.3.0–1.3.2 | Phase 2: True Stretched | ENTFERNT in 1.3.2 auf Wunsch des Nutzers (funktionierte in der Praxis nicht zufriedenstellend). Nur Undo/Absturz-Wiederherstellung bleibt. |
-| 1.4.0 | Phase 3: Fortnite Potato Graphics + Config-Manager (GameUserSettings.ini) | IMPLEMENTED (CI-geprüft), Nutzer-Test ausstehend |
+| 1.4.0 | Phase 3: Fortnite Potato Graphics | ENTFERNT in 1.5.0 (Nutzerwunsch); Undo bleibt |
+| 1.5.0 | Mehrsprachigkeit (11 Sprachen, Standard Englisch) | IMPLEMENTED |
 | 1.5.0 | Phase 1: Research-Datenbank + Tweak-Erweiterung, Unterkategorie FORTNITE ADVANCED OPTIMIZATION | NOT STARTED |
 | 1.6.0 | Phase 4: Project Retrac (Recherche, Info-Seite, Erkennung, eigene Profile) | NOT STARTED |
 | 1.7.0 | Phase 8: Benchmark-Erweiterung (FPS/Frametimes über PresentMon, falls vorhanden) | NOT STARTED |
@@ -69,3 +70,9 @@ Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMo
 
 ## Nächster konkreter Schritt
 1. Phase 1 (Research + neue Tweaks, Unterkategorie FORTNITE ADVANCED OPTIMIZATION), danach Phase 4 (Project Retrac: nur Erkennung/Info/Profile).
+
+## Mehrsprachigkeit (ab 1.5.0)
+- Quelltext-Sprache ist **Englisch** (Frontend und Rust). Übersetzungen: `src/locales/<code>.ts` – Wörterbuch „englischer Text → Übersetzung“.
+- Im Frontend jeden sichtbaren Text mit `t("English text", { platzhalter })` ausgeben; Texte aus dem Backend beim Anzeigen ebenfalls durch `t()` schicken.
+- Fehlt eine Übersetzung, erscheint automatisch Englisch. Neue Texte deshalb immer zusätzlich in `de.ts` (und möglichst allen Sprachen) eintragen.
+- Gewählte Sprache: `localStorage["wrath.lang"]`; Umschalten lädt das Fenster neu.

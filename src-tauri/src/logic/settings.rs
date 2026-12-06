@@ -17,7 +17,7 @@ pub fn validate_interval(ms: u64) -> Result<u64, String> {
         Ok(ms)
     } else {
         Err(format!(
-            "Monitoring-Intervall muss zwischen {MIN_INTERVAL_MS} und {MAX_INTERVAL_MS} ms liegen (erhalten: {ms} ms)"
+            "Monitoring interval must be between {MIN_INTERVAL_MS} and {MAX_INTERVAL_MS} ms (got: {ms} ms)"
         ))
     }
 }

@@ -41,10 +41,10 @@ pub fn get(text: &str, section: Option<&str>, key: &str) -> Option<String> {
 /// Setzt einen vorhandenen Wert. Fehler, wenn der Schlüssel nicht existiert.
 pub fn set(text: &str, section: Option<&str>, key: &str, value: &str) -> Result<String, String> {
     if value.contains(['\n', '\r']) {
-        return Err("Ungültiger Wert".into());
+        return Err("Invalid value".into());
     }
     let (lines, nl) = split_lines(text);
-    let (idx, _) = find(&lines, section, key).ok_or_else(|| format!("Schlüssel {key} nicht vorhanden"))?;
+    let (idx, _) = find(&lines, section, key).ok_or_else(|| format!("Key {key} not present"))?;
     let old = lines[idx];
     let k = old.split_once('=').map(|(k, _)| k).unwrap_or(key);
     let new_line = format!("{k}={value}");

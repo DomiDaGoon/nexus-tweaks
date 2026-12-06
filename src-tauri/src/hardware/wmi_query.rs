@@ -76,5 +76,5 @@ pub fn query() -> Result<WmiResult, String> {
         Ok(WmiResult { processor, video, board })
     })
     .join()
-    .map_err(|_| "WMI-Thread ist abgestürzt".to_string())?
+    .map_err(|_| "WMI thread crashed".to_string())?
 }

@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { createContext, useContext } from "react";
 import type { ModuleId } from "./modules";
 import type { Settings, SystemInfo } from "./ipc";
@@ -15,7 +16,7 @@ export const AppContext = createContext<AppCtx | null>(null);
 
 export function useApp(): AppCtx {
   const c = useContext(AppContext);
-  if (!c) throw new Error("AppContext fehlt");
+  if (!c) throw new Error("AppContext missing");
   return c;
 }
 
@@ -28,24 +29,24 @@ export const PROFILE_NAMES: Record<string, string> = {
 };
 
 export const CATEGORY_LABEL: Record<string, string> = {
-  gaming: "Gaming",
-  input: "Eingabe",
-  power: "Energie",
-  visual: "Darstellung",
-  background: "Hintergrund",
-  privacy: "Datenschutz",
+  gaming: t("Gaming"),
+  input: t("Input"),
+  power: t("Power"),
+  visual: t("Visuals"),
+  background: t("Background"),
+  privacy: t("Privacy"),
 };
 
 export const BENEFIT: Record<string, { label: string; color: string }> = {
-  performance: { label: "Performance", color: "violet" },
-  stability: { label: "Stabilität", color: "cyan" },
-  comfort: { label: "Komfort", color: "green" },
-  config: { label: "Konfiguration", color: "gray" },
-  not_recommended: { label: "Nicht empfohlen", color: "red" },
+  performance: { label: t("Performance"), color: "violet" },
+  stability: { label: t("Stability"), color: "cyan" },
+  comfort: { label: t("Comfort"), color: "green" },
+  config: { label: t("Configuration"), color: "gray" },
+  not_recommended: { label: t("Not recommended"), color: "red" },
 };
 
 export const ACTIVATION: Record<string, string> = {
-  immediate: "Sofort wirksam",
-  signout: "Nach Abmelden wirksam",
-  restart: "Nach Neustart wirksam",
+  immediate: t("Takes effect immediately"),
+  signout: t("Takes effect after signing out"),
+  restart: t("Takes effect after a restart"),
 };

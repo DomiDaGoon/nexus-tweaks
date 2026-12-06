@@ -49,7 +49,7 @@ pub fn classify(name: &str, pid: u32) -> ProcClass {
 
 /// Bekannte Overlays/Hooks, die in Spielen Leistung kosten oder Konflikte verursachen können.
 pub const OVERLAYS: &[(&str, &str)] = &[
-    ("discord.exe", "Discord (In-Game-Overlay in den Discord-Einstellungen abschaltbar)"),
+    ("discord.exe", "Discord (in-game overlay can be turned off in Discord settings)"),
     ("gameoverlayui.exe", "Steam-Overlay"),
     ("gameoverlayui64.exe", "Steam-Overlay"),
     ("nvidia overlay.exe", "NVIDIA-App-Overlay"),
@@ -60,8 +60,8 @@ pub const OVERLAYS: &[(&str, &str)] = &[
     ("msiafterburner.exe", "MSI Afterburner"),
     ("amdrsserv.exe", "AMD Software Overlay"),
     ("overwolf.exe", "Overwolf"),
-    ("medal.exe", "Medal.tv (Clip-Aufnahme)"),
-    ("obs64.exe", "OBS Studio (Aufnahme/Stream)"),
+    ("medal.exe", "Medal.tv (clip recording)"),
+    ("obs64.exe", "OBS Studio (recording/stream)"),
 ];
 
 pub fn overlay_label(name: &str) -> Option<&'static str> {
@@ -80,7 +80,7 @@ mod tests {
         assert_eq!(classify("anything", 4), ProcClass::Critical);
         assert_eq!(classify("explorer.exe", 5000), ProcClass::Caution);
         assert_eq!(classify("chrome.exe", 5000), ProcClass::Normal);
-        assert_eq!(overlay_label("Discord.exe"), Some("Discord (In-Game-Overlay in den Discord-Einstellungen abschaltbar)"));
+        assert_eq!(overlay_label("Discord.exe"), Some("Discord (in-game overlay can be turned off in Discord settings)"));
         assert_eq!(overlay_label("notepad.exe"), None);
     }
 }

@@ -40,10 +40,10 @@ pub fn write(t: &Target, v: &Val) -> AppResult<()> {
         (Target::Dns { adapter }, Val::Sz(s)) => network::dns_write(adapter, s),
         (Target::DisplayMode { device }, Val::Sz(s)) => {
             display::check_device(device)?;
-            let m = parse_mode(s).ok_or_else(|| AppError::InvalidInput(format!("Ungültiger Modus {s}")))?;
+            let m = parse_mode(s).ok_or_else(|| AppError::InvalidInput(format!("Invalid mode {s}")))?;
             display::set(device, m, display::Scaling::Keep, true)
         }
         (Target::IniValue { file, section, key }, Val::Sz(s)) => crate::potato::write_value(file, section.as_deref(), key, s),
-        _ => Err(AppError::Internal(format!("Unpassender Wert {} für {}", v.display(), t.describe()))),
+        _ => Err(AppError::Internal(format!("Unexpected value {} for {}", v.display(), t.describe()))),
     }
 }

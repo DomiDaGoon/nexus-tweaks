@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 – Sprachen
+- Neue Spracheinstellung unter **Settings → Language**: English, Deutsch, Español, Français, Italiano, Português (Brasil), Polski, Türkçe, Русский, Українська, Nederlands.
+- Standardsprache ist jetzt **Englisch** (auch nach dem Update – in den Settings jederzeit umstellbar).
+- Die gesamte Oberfläche, Tweak-Namen, Beschreibungen, Hinweise und Fehlermeldungen werden übersetzt; einige ausführliche technische Erklärungen (Registry-Pfade) gibt es nur auf Englisch und Deutsch.
+- Fortnite Potato Graphics wurde auf Wunsch wieder entfernt. Bereits gemachte Änderungen lassen sich weiterhin im Restore Center rückgängig machen.
+
 ## 1.4.0 – Fortnite Potato Graphics
 - Neues Modul **Fortnite Potato**: Profile Standard Performance, Low Graphics, Potato, Ultra Low und Custom.
 - Vorschau aller Änderungen (aktueller Wert → neuer Wert) mit Auswahl pro Einstellung.

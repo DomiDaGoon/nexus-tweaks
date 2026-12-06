@@ -28,13 +28,13 @@ pub enum DnsOutcome {
 
 pub fn parse_response(buf: &[u8], expected_id: u16) -> Result<DnsOutcome, &'static str> {
     if buf.len() < 12 {
-        return Err("Antwort zu kurz");
+        return Err("Response too short");
     }
     if u16::from_be_bytes([buf[0], buf[1]]) != expected_id {
-        return Err("Falsche Transaktions-ID");
+        return Err("Wrong transaction ID");
     }
     if buf[2] & 0x80 == 0 {
-        return Err("Keine Antwort (QR=0)");
+        return Err("No answer (QR=0)");
     }
     let rcode = buf[3] & 0x0F;
     if rcode != 0 {

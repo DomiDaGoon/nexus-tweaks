@@ -7,7 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 export class BackendUnavailableError extends Error {
   constructor() {
-    super("Backend nicht verbunden – die App läuft außerhalb von Tauri.");
+    super("Backend not connected – the app is running outside Tauri.");
   }
 }
 
@@ -127,11 +127,6 @@ export interface InputInfo {
 export interface BenchMetric { key: string; label: string; unit: string; higherIsBetter: boolean; min: number | null; max: number | null; avg: number | null; stddev: number | null; samples: number }
 export interface BenchRun { id: string; label: string; kind: string; createdMs: number; durationSecs: number; powerPlan: string | null; metrics: BenchMetric[]; background: Array<[string, number]> }
 
-export interface FnSetting { id: string; label: string; key: string; kind: "level" | "percent" | "bool" | "fps"; help: string; present: boolean; raw: string | null; value: number | null }
-export interface FnProfile { id: string; name: string; description: string; hardware: string; values: Array<[string, number]> }
-export interface FnStatus { path: string | null; found: boolean; readOnly: boolean; running: boolean; settings: FnSetting[]; profiles: FnProfile[]; backups: Array<{ id: string; createdMs: number; bytes: number }> }
-export interface FnReport { backupId: string; applied: string[]; unchanged: string[]; skipped: string[]; failed: Array<[string, string]> }
-
 export interface UpdateInfo { available: boolean; current: string; version: string | null; notes: string | null }
 
 /* ── Commands ────────────────────────────────────────────────────── */
@@ -204,11 +199,6 @@ export const api = {
   runBenchmark: (kind: "system" | "cpu" | "memory", seconds: number, label: string) => call<BenchRun>("run_benchmark", { kind, seconds, label }),
   listBenchmarks: () => call<BenchRun[]>("list_benchmarks"),
   deleteBenchmark: (id: string) => call<BenchRun[]>("delete_benchmark", { id }),
-
-  fortniteStatus: () => call<FnStatus>("fortnite_status"),
-  fortniteApply: (values: Array<[string, number]>) => call<FnReport>("fortnite_apply", { values }),
-  fortniteRestoreBackup: (id: string) => call<FnStatus>("fortnite_restore_backup", { id }),
-  fortniteClearReadOnly: () => call<FnStatus>("fortnite_clear_read_only"),
 
   checkUpdate: () => call<UpdateInfo>("check_update"),
   installUpdate: () => call<void>("install_update"),

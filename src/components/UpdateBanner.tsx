@@ -1,10 +1,11 @@
+import { t } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { api, isTauri, type UpdateInfo } from "../lib/ipc";
 import { Button } from "./ui/primitives";
 import { useFeedback } from "./ui/feedback";
 
-/** Prüft kurz nach dem Start einmal auf Updates und zeigt bei Bedarf einen Hinweis. */
+/** Checks for updates once shortly after start and shows a notice if needed. */
 export function UpdateBanner() {
   const fb = useFeedback();
   const [info, setInfo] = useState<UpdateInfo | null>(null);
@@ -15,7 +16,7 @@ export function UpdateBanner() {
     if (!isTauri()) return;
     const t = window.setTimeout(() => {
       api.checkUpdate().then(setInfo).catch(() => {
-        /* offline oder noch kein Release – still ignorieren */
+        /* offline or no release yet – ignore */
       });
     }, 4000);
     return () => window.clearTimeout(t);
@@ -25,15 +26,14 @@ export function UpdateBanner() {
 
   const install = async () => {
     const ok = await fb.confirm({
-      title: `Update auf v${info.version} installieren?`,
+      title: t("Install update to v{v}?", { v: info.version ?? "" }),
       body: (
         <>
           {info.notes && <p className="mb-3 whitespace-pre-line">{info.notes}</p>}
-          WRATH lädt das signierte Update von GitHub, prüft die Signatur, installiert es und startet neu.
-          Deine Einstellungen und das Änderungsprotokoll bleiben erhalten.
+          {t("WRATH downloads the signed update from GitHub, checks the signature, installs it and restarts. Your settings and change log are kept.")}
         </>
       ),
-      confirmLabel: "Jetzt aktualisieren",
+      confirmLabel: t("Update now"),
     });
     if (!ok) return;
     setBusy(true);
@@ -45,10 +45,10 @@ export function UpdateBanner() {
     <div className="flex items-center gap-3 border-b border-violet-400/30 bg-violet-500/15 px-4 py-2 text-sm">
       <Download size={16} className="text-violet-200" />
       <span className="flex-1">
-        <b>Update verfügbar:</b> v{info.version} <span className="text-(--color-muted)">(installiert: v{info.current})</span>
+        <b>{t("Update available:")}</b> v{info.version} <span className="text-(--color-muted)">({t("installed: v{v}", { v: info.current })})</span>
       </span>
-      <Button size="sm" variant="primary" busy={busy} onClick={install}>Jetzt aktualisieren</Button>
-      <button onClick={() => setHidden(true)} className="text-(--color-muted) hover:text-white" aria-label="Ausblenden"><X size={16} /></button>
+      <Button size="sm" variant="primary" busy={busy} onClick={install}>{t("Update now")}</Button>
+      <button onClick={() => setHidden(true)} className="text-(--color-muted) hover:text-white" aria-label={t("Hide")}><X size={16} /></button>
     </div>
   );
 }

@@ -31,7 +31,7 @@ pub fn run(program: &str, args: &[&str]) -> AppResult<String> {
     let out: Output = command(program)
         .args(args)
         .output()
-        .map_err(|e| AppError::System(format!("{program} konnte nicht gestartet werden: {e}")))?;
+        .map_err(|e| AppError::System(format!("{program} could not be started: {e}")))?;
     let stdout = decode_console(&out.stdout);
     if out.status.success() {
         Ok(stdout)
@@ -53,16 +53,16 @@ pub fn run_elevated(program: &str, args: &str) -> AppResult<()> {
     let out = command("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &powershell_encoded(&script)])
         .output()
-        .map_err(|e| AppError::System(format!("PowerShell konnte nicht gestartet werden: {e}")))?;
+        .map_err(|e| AppError::System(format!("PowerShell could not be started: {e}")))?;
     if out.status.success() {
         Ok(())
     } else {
         let err = decode_console(&out.stderr);
         if err.contains("cancel") || err.contains("abgebrochen") || err.contains("1223") {
-            Err(AppError::Cancelled("Administratorfreigabe wurde abgelehnt".into()))
+            Err(AppError::Cancelled("Administrator permission was denied".into()))
         } else {
             Err(AppError::System(format!(
-                "Ausführung mit Adminrechten fehlgeschlagen (Code {:?}). {}",
+                "Running with admin rights failed (code {:?}). {}",
                 out.status.code(),
                 err.lines().next().unwrap_or("")
             )))
@@ -73,7 +73,7 @@ pub fn run_elevated(program: &str, args: &str) -> AppResult<()> {
 /// Öffnet den Explorer und markiert die Datei bzw. öffnet den Ordner.
 pub fn reveal_in_explorer(path: &std::path::Path) -> AppResult<()> {
     if !path.exists() {
-        return Err(AppError::InvalidInput("Pfad existiert nicht".into()));
+        return Err(AppError::InvalidInput("Path doesn’t exist".into()));
     }
     let arg = if path.is_dir() { path.display().to_string() } else { format!("/select,{}", path.display()) };
     // explorer.exe liefert auch bei Erfolg oft Exit-Code 1 – daher nur Startfehler prüfen.

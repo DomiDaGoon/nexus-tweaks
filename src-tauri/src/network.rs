@@ -100,7 +100,7 @@ fn find_adapter(name: &str) -> AppResult<Adapter> {
     adapters()?
         .into_iter()
         .find(|a| a.name == name)
-        .ok_or_else(|| AppError::InvalidInput(format!("Adapter „{name}“ nicht gefunden")))
+        .ok_or_else(|| AppError::InvalidInput(format!("Adapter “{name}” not found")))
 }
 
 /// Aktuelle DNS-Konfiguration: "dhcp" oder "a.b.c.d,e.f.g.h".
@@ -112,7 +112,7 @@ pub fn dns_read(adapter: &str) -> AppResult<String> {
 /// Setzt DNS per `netsh` mit UAC-Bestätigung.
 pub fn dns_write(adapter: &str, value: &str) -> AppResult<()> {
     if !is_safe_adapter_name(adapter) {
-        return Err(AppError::InvalidInput("Adaptername enthält unzulässige Zeichen".into()));
+        return Err(AppError::InvalidInput("Adapter name contains invalid characters".into()));
     }
     find_adapter(adapter)?;
     let cmd = if value == "dhcp" {
@@ -120,7 +120,7 @@ pub fn dns_write(adapter: &str, value: &str) -> AppResult<()> {
     } else {
         let ips = split_ips(value);
         if ips.is_empty() || ips.len() > 2 || ips.len() != value.split(',').count() {
-            return Err(AppError::InvalidInput("Ungültige DNS-Adresse(n)".into()));
+            return Err(AppError::InvalidInput("Invalid DNS address(es)".into()));
         }
         let mut c = format!("/c netsh interface ipv4 set dnsservers name=\"{adapter}\" static {} primary validate=no", ips[0]);
         if let Some(second) = ips.get(1) {
@@ -157,17 +157,17 @@ pub struct LatencyResult {
 
 pub fn latency(host: &str, port: u16, count: usize) -> AppResult<LatencyResult> {
     if !is_valid_host(host) {
-        return Err(AppError::InvalidInput("Ungültiger Host".into()));
+        return Err(AppError::InvalidInput("Invalid host".into()));
     }
     if !(1..=50).contains(&count) || port == 0 {
-        return Err(AppError::InvalidInput("Anzahl 1–50, Port > 0".into()));
+        return Err(AppError::InvalidInput("Count 1–50, port > 0".into()));
     }
     // Namensauflösung vorab – sie soll nicht in die Latenz einfließen.
     let addr: SocketAddr = (host, port)
         .to_socket_addrs()
-        .map_err(|e| AppError::System(format!("Host nicht auflösbar: {e}")))?
+        .map_err(|e| AppError::System(format!("Host can’t be resolved: {e}")))?
         .find(|a| a.is_ipv4())
-        .ok_or_else(|| AppError::System("Keine IPv4-Adresse gefunden".into()))?;
+        .ok_or_else(|| AppError::System("No IPv4 address found".into()))?;
     let mut samples = Vec::with_capacity(count);
     for i in 0..count {
         let t = Instant::now();
@@ -232,7 +232,7 @@ fn dns_query_ms(server: Ipv4Addr, name: &str, id: u16) -> Option<f64> {
 pub fn dns_benchmark(servers: &[(String, String)]) -> AppResult<Vec<DnsBench>> {
     let mut out = Vec::new();
     for (idx, (ip, label)) in servers.iter().enumerate() {
-        let v4 = parse_ipv4(ip).ok_or_else(|| AppError::InvalidInput(format!("Ungültige IP: {ip}")))?;
+        let v4 = parse_ipv4(ip).ok_or_else(|| AppError::InvalidInput(format!("Invalid IP: {ip}")))?;
         let addr = Ipv4Addr::from(v4);
         let times: Vec<f64> = DOMAINS
             .iter()

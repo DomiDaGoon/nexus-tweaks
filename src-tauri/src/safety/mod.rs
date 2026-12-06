@@ -55,7 +55,7 @@ impl TargetDto {
                 hive: match hive.as_str() {
                     "HKCU" => Hive::Hkcu,
                     "HKLM" => Hive::Hklm,
-                    _ => return Err(AppError::InvalidInput("Unbekannter Registry-Hive".into())),
+                    _ => return Err(AppError::InvalidInput("Unknown registry hive".into())),
                 },
                 path: path.clone(),
                 name: name.clone(),
@@ -170,7 +170,7 @@ impl Safety {
         let mut dirty = false;
         for c in data.changes.iter_mut().filter(|c| c.state == ChangeState::Pending) {
             c.state = ChangeState::Interrupted;
-            c.error = Some("Änderung wurde unterbrochen (App-Absturz oder Neustart). Rückgängig machen stellt den alten Wert her.".into());
+            c.error = Some("Change was interrupted (app crash or restart). Undo restores the old value.".into());
             dirty = true;
         }
         let s = Self { path, data: Mutex::new(data) };
@@ -239,7 +239,7 @@ impl Safety {
             // Sicherung MUSS vor der Änderung auf der Platte liegen.
             if let Err(e) = self.save(&d) {
                 d.changes.pop();
-                return Err(AppError::System(format!("Backup konnte nicht gespeichert werden – keine Änderung vorgenommen: {e}")));
+                return Err(AppError::System(format!("Backup could not be saved – nothing was changed: {e}")));
             }
         }
 
@@ -260,9 +260,9 @@ impl Safety {
             other => {
                 let rollback = ops::write(&target, &before);
                 let msg = format!(
-                    "Verifizierung fehlgeschlagen (gelesen: {}). {}",
+                    "Verification failed (read: {}). {}",
                     other.map(|v| v.display()).unwrap_or_else(|e| e.to_string()),
-                    if rollback.is_ok() { "Alter Wert wurde wiederhergestellt." } else { "Automatisches Zurücksetzen fehlgeschlagen – bitte manuell rückgängig machen." }
+                    if rollback.is_ok() { "The old value was restored." } else { "Automatic rollback failed – please undo manually." }
                 );
                 let state = if rollback.is_ok() { ChangeState::Failed } else { ChangeState::Interrupted };
                 let m2 = msg.clone();
@@ -282,16 +282,16 @@ impl Safety {
             .iter()
             .find(|c| c.id == id)
             .cloned()
-            .ok_or_else(|| AppError::InvalidInput("Änderung nicht gefunden".into()))?;
+            .ok_or_else(|| AppError::InvalidInput("Change not found".into()))?;
         if !matches!(rec.state, ChangeState::Applied | ChangeState::Interrupted) {
-            return Err(AppError::InvalidInput("Diese Änderung ist nicht aktiv".into()));
+            return Err(AppError::InvalidInput("This change is not active".into()));
         }
         let target = rec.target.to_target()?;
         let before: Val = (&rec.before).into();
         ops::write(&target, &before)?;
         let now = ops::read(&target)?;
         if now != before {
-            return Err(AppError::System(format!("Wiederherstellung nicht bestätigt (aktuell: {})", now.display())));
+            return Err(AppError::System(format!("Restore not confirmed (current: {})", now.display())));
         }
         self.update(id, |c| {
             c.state = ChangeState::Reverted;

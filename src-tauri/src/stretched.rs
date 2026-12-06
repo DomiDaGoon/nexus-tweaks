@@ -20,7 +20,7 @@ pub fn recover(dir: &Path) -> Option<String> {
     let _ = std::fs::remove_file(marker(dir));
     check_device(&device).ok()?;
     match display::restore_saved(&device) {
-        Ok(()) => Some(format!("Eine unbestätigte Auflösung auf {device} wurde zurückgesetzt.")),
-        Err(e) => Some(format!("Unbestätigte Auflösung auf {device} konnte nicht zurückgesetzt werden: {e}. Ein Neustart stellt sie wieder her.")),
+        Ok(()) => Some(format!("An unconfirmed resolution on {device} was reset.")),
+        Err(e) => Some(format!("Unconfirmed resolution on {device} could not be reset: {e}. A restart will restore it.")),
     }
 }

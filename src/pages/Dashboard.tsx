@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import { useState, type ReactNode } from "react";
 import { Activity, CheckCircle2, Cpu, Gauge, HardDrive, MemoryStick, MonitorSmartphone, Network, Thermometer, Zap } from "lucide-react";
 import { api, type Analysis, type LiveMetrics, type ProfileReport } from "../lib/ipc";
@@ -30,9 +31,9 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.25em] text-(--color-muted) uppercase">Systemübersicht</p>
+            <p className="text-xs tracking-[0.25em] text-(--color-muted) uppercase">{t("System overview")}</p>
             <h1 className="mt-1 text-2xl font-bold">{info ? orNA(info.os.hostname) : <Skeleton className="h-7 w-48" />}</h1>
-            <p className="mt-1 text-sm text-(--color-muted)">{info ? `${orNA(info.os.longVersion)} · Laufzeit ${duration(info.os.uptimeSecs)}` : " "}</p>
+            <p className="mt-1 text-sm text-(--color-muted)">{info ? `${orNA(info.os.longVersion)} · ${t("Uptime")} ${duration(info.os.uptimeSecs)}` : " "}</p>
           </div>
           <Button variant="primary" size="lg" icon={<Zap size={16} />} onClick={() => setOptimizeOpen(true)}>
             OPTIMIZE MY PC
@@ -42,23 +43,23 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
 
       <Stat className="col-span-12 sm:col-span-6 xl:col-span-3" icon={<Cpu size={16} />} label="CPU"
         value={latest ? pct(latest.cpuUsage) : null} meter={latest?.cpuUsage ?? null}
-        sub={latest ? `Gemeldeter Takt: ${mhz(latest.cpuReportedMhz)}` : undefined} />
+        sub={latest ? t("Reported clock: {v}", { v: mhz(latest.cpuReportedMhz) }) : undefined} />
       <Stat className="col-span-12 sm:col-span-6 xl:col-span-3" icon={<MemoryStick size={16} />} label="RAM" accent="cyan"
         value={latest ? pct(latest.ramUsage) : null} meter={latest?.ramUsage ?? null}
         sub={latest ? `${bytes(latest.ramUsedBytes)} / ${bytes(latest.ramTotalBytes)}` : undefined} />
       <Stat className="col-span-12 sm:col-span-6 xl:col-span-3" icon={<MonitorSmartphone size={16} />} label="GPU"
         value={latest ? (gpu ? pct(gpu.usage) : NA) : null} meter={gpu?.usage ?? null} reason={reason("gpu")}
         sub={gpu ? `VRAM ${bytes(gpu.vramUsedBytes)} / ${bytes(gpu.vramTotalBytes)} · ${gpu.clockMhz ? `${gpu.clockMhz} MHz` : NA}` : `VRAM: ${NA}`} />
-      <Stat className="col-span-12 sm:col-span-6 xl:col-span-3" icon={<Network size={16} />} label={`Latenz · ${settings?.latencyHost ?? ""}`} accent="cyan"
+      <Stat className="col-span-12 sm:col-span-6 xl:col-span-3" icon={<Network size={16} />} label={`${t("Latency")} · ${settings?.latencyHost ?? ""}`} accent="cyan"
         value={lat.data ? (lat.data.avgMs != null ? `${lat.data.avgMs.toFixed(0)} ms` : NA) : null}
         meter={null}
-        sub={lat.data ? `Jitter ${lat.data.jitterMs != null ? lat.data.jitterMs.toFixed(1) + " ms" : NA} · Verlust ${lat.data.lossPercent.toFixed(0)} % · ↓ ${rate(latest?.netRxBytesPerSec)} ↑ ${rate(latest?.netTxBytesPerSec)}` : lat.error ?? undefined} />
+        sub={lat.data ? `Jitter ${lat.data.jitterMs != null ? lat.data.jitterMs.toFixed(1) + " ms" : NA} · ${t("Loss")} ${lat.data.lossPercent.toFixed(0)} % · ↓ ${rate(latest?.netRxBytesPerSec)} ↑ ${rate(latest?.netTxBytesPerSec)}` : (lat.error ? t(lat.error) : undefined)} />
 
       <Card className="col-span-12 xl:col-span-6" title="CPU · GPU · RAM" icon={<Activity size={14} />}>
         <LiveChart data={history} max={100} unit=" %"
           series={[{ key: "cpu", label: "CPU", color: "#a855f7" }, { key: "gpu", label: "GPU", color: "#f472b6" }, { key: "ram", label: "RAM", color: "#22d3ee" }]} />
       </Card>
-      <Card className="col-span-12 xl:col-span-6" title="Netzwerkdurchsatz" icon={<Network size={14} />}>
+      <Card className="col-span-12 xl:col-span-6" title={t("Network throughput")} icon={<Network size={14} />}>
         <LiveChart data={history} format={(v) => rate(v)}
           series={[{ key: "rx", label: "Download", color: "#22d3ee" }, { key: "tx", label: "Upload", color: "#a855f7" }]} />
       </Card>
@@ -67,17 +68,17 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
         {info ? (
           <>
             <Row label="CPU" value={info.cpu.model} />
-            <Row label="Kerne / Threads" value={`${info.cpu.physicalCores ?? "?"} / ${info.cpu.logicalCores}`} />
+            <Row label={t("Cores / threads")} value={`${info.cpu.physicalCores ?? "?"} / ${info.cpu.logicalCores}`} />
             {info.gpus.length === 0 && <Row label="GPU" value={null} />}
             {info.gpus.map((g, i) => <Row key={i} label={info.gpus.length > 1 ? `GPU ${i + 1}` : "GPU"} value={g.name} />)}
             <Row label="RAM" value={bytes(info.memory.totalBytes, 0)} />
-            <Row label="Mainboard" value={info.mainboard ? [info.mainboard.manufacturer, info.mainboard.product].filter(Boolean).join(" ") || null : null} />
+            <Row label={t("Motherboard")} value={info.mainboard ? [info.mainboard.manufacturer, info.mainboard.product].filter(Boolean).join(" ") || null : null} />
             <Row label="Windows" value={info.os.longVersion} />
           </>
         ) : <Spinner />}
       </Card>
 
-      <Card className="col-span-12 lg:col-span-6 xl:col-span-4" title="Laufwerke" icon={<HardDrive size={14} />}>
+      <Card className="col-span-12 lg:col-span-6 xl:col-span-4" title={t("Drives")} icon={<HardDrive size={14} />}>
         {info ? (
           <ul className="space-y-4">
             {info.disks.map((d) => {
@@ -86,7 +87,7 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
                 <li key={d.mountPoint}>
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span className="font-medium">{d.mountPoint} <span className="text-xs text-(--color-faint)">{d.kind} · {d.fileSystem}</span></span>
-                    <span className="text-(--color-muted)">{bytes(d.availableBytes)} frei von {bytes(d.totalBytes, 0)}</span>
+                    <span className="text-(--color-muted)">{t("{a} free of {b}", { a: bytes(d.availableBytes), b: bytes(d.totalBytes, 0) })}</span>
                   </div>
                   <Meter value={p} accent={p != null && p > 90 ? "red" : "cyan"} />
                 </li>
@@ -96,12 +97,12 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
         ) : <Spinner />}
       </Card>
 
-      <Card className="col-span-12 xl:col-span-4" title="Sensoren" icon={<Thermometer size={14} />}>
-        <Row label="GPU-Temperatur" value={gpu?.tempC != null ? `${gpu.tempC.toFixed(0)} °C` : null} reason={reason("gpu")} />
-        <Row label="GPU-Leistungsaufnahme" value={gpu?.powerW != null ? `${gpu.powerW.toFixed(0)} W` : null} reason={reason("gpu")} />
-        <Row label="GPU-Speichertakt" value={gpu?.memClockMhz != null ? `${gpu.memClockMhz} MHz` : null} reason={reason("gpu")} />
-        <Row label="CPU-Temperatur" value={null} reason={reason("cpuTemp")} />
-        <p className="mt-3 text-xs leading-relaxed text-(--color-faint)">Nicht verfügbare Werte werden nie geschätzt – Grund per Mauszeiger.</p>
+      <Card className="col-span-12 xl:col-span-4" title={t("Sensors")} icon={<Thermometer size={14} />}>
+        <Row label={t("GPU temperature")} value={gpu?.tempC != null ? `${gpu.tempC.toFixed(0)} °C` : null} reason={reason("gpu")} />
+        <Row label={t("GPU power draw")} value={gpu?.powerW != null ? `${gpu.powerW.toFixed(0)} W` : null} reason={reason("gpu")} />
+        <Row label={t("GPU memory clock")} value={gpu?.memClockMhz != null ? `${gpu.memClockMhz} MHz` : null} reason={reason("gpu")} />
+        <Row label={t("CPU temperature")} value={null} reason={reason("cpuTemp")} />
+        <p className="mt-3 text-xs leading-relaxed text-(--color-faint)">{t("Unavailable values are never estimated – hover for the reason.")}</p>
       </Card>
 
       <OptimizeModal open={optimizeOpen} onClose={() => setOptimizeOpen(false)} />
@@ -110,7 +111,7 @@ export function Dashboard({ latest, history, liveError }: { latest: LiveMetrics 
 }
 
 function useLatencyPoll(host: string, port: number) {
-  // Leichte Messung (3 Verbindungen) beim Öffnen und auf Wunsch – kein Dauer-Polling.
+  // Light measurement when opened and on request – no constant polling.
   return useLoad(() => api.measureLatency(host, port, 4), [host, port]);
 }
 
@@ -123,7 +124,7 @@ function Stat({ icon, label, value, sub, meter, accent = "violet", reason, class
         <span className={accent === "violet" ? "text-violet-300" : "text-cyan-300"}>{icon}</span>
         <span className="truncate">{label}</span>
       </div>
-      <div className="mb-3 text-3xl font-bold tabular-nums">{value === null ? <Skeleton className="h-9 w-24" /> : <Value value={value} reason={reason} />}</div>
+      <div className="mb-3 text-3xl font-bold tabular-nums">{value === null ? <Skeleton className="h-9 w-24" /> : <Value value={value} reason={reason ? t(reason) : undefined} />}</div>
       <Meter value={meter} accent={accent} />
       {sub && <p className="mt-2 truncate text-xs text-(--color-faint)" title={sub}>{sub}</p>}
     </Card>
@@ -133,9 +134,9 @@ function Stat({ icon, label, value, sub, meter, accent = "violet", reason, class
 /* ── OPTIMIZE MY PC ──────────────────────────────────────────────── */
 
 const PRIO: Record<string, { label: string; color: string }> = {
-  high: { label: "Hoch", color: "red" },
-  medium: { label: "Mittel", color: "amber" },
-  low: { label: "Niedrig", color: "cyan" },
+  high: { label: t("High"), color: "red" },
+  medium: { label: t("Medium"), color: "amber" },
+  low: { label: t("Low"), color: "cyan" },
   info: { label: "Info", color: "gray" },
 };
 
@@ -159,9 +160,9 @@ function OptimizeModal({ open, onClose }: { open: boolean; onClose: () => void }
   const apply = async () => {
     const actions = [...selected];
     const ok = await fb.confirm({
-      title: `${actions.length} Änderungen anwenden?`,
-      body: <>Vor jeder Änderung wird der aktuelle Wert gesichert. Alles lässt sich im <b>Restore Center</b> einzeln oder gesammelt rückgängig machen.</>,
-      confirmLabel: "Anwenden",
+      title: t("Apply {n} changes?", { n: actions.length }),
+      body: t("The current value is backed up before every change. Everything can be undone individually or together in the Restore Center."),
+      confirmLabel: t("Apply"),
     });
     if (!ok) return;
     setPhase("applying");
@@ -186,21 +187,20 @@ function OptimizeModal({ open, onClose }: { open: boolean; onClose: () => void }
       {phase === "idle" && (
         <div className="space-y-4">
           <p className="text-sm text-(--color-muted)">
-            WRATH analysiert Hardware, Windows- und Gaming-Einstellungen, Energieschema, Hintergrundlast, Autostart, Speicherplatz und Treiber.
-            Danach siehst du jede Empfehlung mit Begründung, Nutzen und Nachteilen – und entscheidest selbst.
+            {t("WRATH analyses hardware, Windows and gaming settings, power plan, background load, startup apps, storage and drivers. Then you see every recommendation with its reason, benefit and downsides – and decide yourself.")}
           </p>
-          <InfoNote>Die Analyse verändert nichts. Garantierte FPS-Gewinne gibt es nicht – miss vorher und nachher im Benchmark-Modul.</InfoNote>
-          <Button variant="primary" icon={<Gauge size={16} />} onClick={start}>Analyse starten</Button>
+          <InfoNote>{t("The analysis changes nothing. There are no guaranteed FPS gains – measure before and after in the Benchmark module.")}</InfoNote>
+          <Button variant="primary" icon={<Gauge size={16} />} onClick={start}>{t("Start analysis")}</Button>
         </div>
       )}
-      {phase === "analyzing" && <Spinner label="System wird analysiert… (ca. 3–5 Sekunden)" />}
+      {phase === "analyzing" && <Spinner label={t("Analysing system… (about 3–5 seconds)")} />}
       {(phase === "results" || phase === "applying") && analysis && (
         <div className="space-y-5">
           <div className="grid gap-2 sm:grid-cols-2">
             {analysis.steps.map(([s, d]) => (
               <div key={s} className="flex items-start gap-2 text-sm">
                 <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" />
-                <span><span className="text-white">{s}</span> <span className="text-(--color-faint)">· {d}</span></span>
+                <span><span className="text-white">{t(s)}</span> <span className="text-(--color-faint)">· {t(d)}</span></span>
               </div>
             ))}
           </div>
@@ -217,37 +217,37 @@ function OptimizeModal({ open, onClose }: { open: boolean; onClose: () => void }
                     ) : <span className="w-4" />}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">{r.title}</span>
+                        <span className="font-semibold">{t(r.title)}</span>
                         <Pill color={PRIO[r.priority]?.color}>{PRIO[r.priority]?.label}</Pill>
                         <Pill color={BENEFIT[r.kind]?.color}>{BENEFIT[r.kind]?.label}</Pill>
-                        {r.reversible && r.kind !== "not_recommended" && <Pill color="green">Rückgängig machbar</Pill>}
+                        {r.reversible && r.kind !== "not_recommended" && <Pill color="green">{t("Reversible")}</Pill>}
                       </div>
-                      <p className="mt-1 text-sm text-(--color-muted)">{r.description}</p>
+                      <p className="mt-1 text-sm text-(--color-muted)">{t(r.description)}</p>
                       <div className="mt-2 grid gap-1 text-xs text-(--color-faint) md:grid-cols-3">
-                        <span><b className="text-(--color-muted)">Begründung:</b> {r.reason}</span>
-                        <span><b className="text-(--color-muted)">Erwartet:</b> {r.expected}</span>
-                        <span><b className="text-(--color-muted)">Nachteile:</b> {r.downside}</span>
+                        <span><b className="text-(--color-muted)">{t("Reason:")}</b> {t(r.reason)}</span>
+                        <span><b className="text-(--color-muted)">{t("Expected:")}</b> {t(r.expected)}</span>
+                        <span><b className="text-(--color-muted)">{t("Downsides:")}</b> {t(r.downside)}</span>
                       </div>
                     </div>
-                    {r.action?.startsWith("navigate:") && <Button size="sm" onClick={() => go(r.action!)}>Öffnen</Button>}
+                    {r.action?.startsWith("navigate:") && <Button size="sm" onClick={() => go(r.action!)}>{t("Open")}</Button>}
                   </div>
                 </li>
               );
             })}
           </ul>
           <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-(--color-line) bg-(--color-surface-2) pt-4">
-            <span className="text-sm text-(--color-muted)">{selected.size} ausgewählt</span>
-            <Button variant="primary" busy={phase === "applying"} disabled={selected.size === 0} onClick={apply}>Ausgewählte anwenden</Button>
+            <span className="text-sm text-(--color-muted)">{t("{n} selected", { n: selected.size })}</span>
+            <Button variant="primary" busy={phase === "applying"} disabled={selected.size === 0} onClick={apply}>{t("Apply selected")}</Button>
           </div>
         </div>
       )}
       {phase === "done" && report && (
         <div className="space-y-4">
-          <p className="text-lg font-semibold text-emerald-300">{report.applied.length} Änderungen angewendet</p>
+          <p className="text-lg font-semibold text-emerald-300">{t("{n} changes applied", { n: report.applied.length })}</p>
           <ReportView report={report} />
           <div className="flex gap-2">
-            <Button variant="primary" onClick={() => go("navigate:benchmark")}>Jetzt messen</Button>
-            <Button onClick={() => go("navigate:restore")}>Im Restore Center ansehen</Button>
+            <Button variant="primary" onClick={() => go("navigate:benchmark")}>{t("Measure now")}</Button>
+            <Button onClick={() => go("navigate:restore")}>{t("View in Restore Center")}</Button>
           </div>
         </div>
       )}
@@ -258,10 +258,10 @@ function OptimizeModal({ open, onClose }: { open: boolean; onClose: () => void }
 export function ReportView({ report }: { report: ProfileReport }) {
   return (
     <div className="space-y-2 text-sm">
-      {report.applied.length > 0 && <p><b className="text-emerald-300">Angewendet:</b> {report.applied.join(", ")}</p>}
-      {report.unchanged.length > 0 && <p className="text-(--color-muted)"><b>Bereits so eingestellt:</b> {report.unchanged.join(", ")}</p>}
-      {report.failed.map(([n, e]) => <p key={n} className="text-red-300"><b>{n}:</b> {e}</p>)}
-      {report.notes.map((n) => <p key={n} className="text-amber-200/90">{n}</p>)}
+      {report.applied.length > 0 && <p><b className="text-emerald-300">{t("Applied:")}</b> {report.applied.map((x) => t(x)).join(", ")}</p>}
+      {report.unchanged.length > 0 && <p className="text-(--color-muted)"><b>{t("Already set:")}</b> {report.unchanged.map((x) => t(x)).join(", ")}</p>}
+      {report.failed.map(([n, e]) => <p key={n} className="text-red-300"><b>{t(n)}:</b> {t(e)}</p>)}
+      {report.notes.map((n) => <p key={n} className="text-amber-200/90">{t(n)}</p>)}
     </div>
   );
 }

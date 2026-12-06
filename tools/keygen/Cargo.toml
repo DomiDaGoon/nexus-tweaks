@@ -1,0 +1,12 @@
+[package]
+name = "wrath-keygen"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+# Eigenes Mini-Projekt: wird NICHT in die App gebaut.
+[workspace]
+
+[dependencies]
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"

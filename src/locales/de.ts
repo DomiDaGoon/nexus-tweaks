@@ -928,5 +928,18 @@ const d: Dict = {
   "Official Chrome policy HKLM\\SOFTWARE\\Policies\\Google\\Chrome\\BackgroundModeEnabled = 0.": "Offizielle Chrome-Richtlinie HKLM\\SOFTWARE\\Policies\\Google\\Chrome\\BackgroundModeEnabled = 0.",
   "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate = 0x80000001 (user-managed, disabled). Windows default since 1803: 0x80000002 (system-managed). Same as “fsutil behavior set disablelastaccess 1”.": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate = 0x80000001 (benutzerverwaltet, aus). Windows-Standard seit 1803: 0x80000002 (systemverwaltet). Entspricht „fsutil behavior set disablelastaccess 1“.",
   "Official Delivery Optimization policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DOPercentageMaxBackgroundBandwidth = 10 (default not set = dynamic).": "Offizielle Richtlinie der Übermittlungsoptimierung HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DOPercentageMaxBackgroundBandwidth = 10 (Standard nicht gesetzt = dynamisch).",
+  "Activate WRATH TWEAKS": "WRATH TWEAKS aktivieren",
+  "Enter your license key once – you won’t be asked again on this PC.": "Gib deinen Lizenz-Key einmal ein – auf diesem PC wirst du danach nicht mehr gefragt.",
+  "License check is not configured in this build": "Die Lizenzprüfung ist in diesem Build nicht eingerichtet",
+  "License key": "Lizenz-Key",
+  "You received the key after your purchase. Paste it here exactly as you got it – spaces and line breaks don’t matter.": "Den Key hast du nach dem Kauf bekommen. Füge ihn genau so ein – Leerzeichen und Zeilenumbrüche sind egal.",
+  "License": "Lizenz",
+  "Activated": "Aktiviert",
+  "Key ID": "Key-ID",
+  "Not activated": "Nicht aktiviert",
+  "The key is stored on this PC and stays activated after updates.": "Der Key ist auf diesem PC gespeichert und bleibt auch nach Updates aktiviert.",
+  "This is not a valid WRATH key": "Das ist kein gültiger WRATH-Key",
+  "This key has been deactivated": "Dieser Key wurde deaktiviert",
+  "Please activate WRATH TWEAKS with your license key first": "Bitte aktiviere WRATH TWEAKS zuerst mit deinem Lizenz-Key",
 };
 export default d;

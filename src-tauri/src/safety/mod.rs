@@ -223,6 +223,7 @@ impl Safety {
 
     /// Wendet eine einzelne Änderung gesichert an.
     pub fn apply(&self, session: &str, source: &str, title: &str, target: Target, new: Val) -> AppResult<ApplyResult> {
+        crate::license::require()?;
         let target = ops::resolve(target)?;
         let before = ops::read(&target)?;
         if before == new {

@@ -127,6 +127,8 @@ export interface InputInfo {
 export interface BenchMetric { key: string; label: string; unit: string; higherIsBetter: boolean; min: number | null; max: number | null; avg: number | null; stddev: number | null; samples: number }
 export interface BenchRun { id: string; label: string; kind: string; createdMs: number; durationSecs: number; powerPlan: string | null; metrics: BenchMetric[]; background: Array<[string, number]> }
 
+export interface LicenseStatus { active: boolean; keyId: string | null; configured: boolean }
+
 export interface UpdateInfo { available: boolean; current: string; version: string | null; notes: string | null }
 
 /* ── Commands ────────────────────────────────────────────────────── */
@@ -201,6 +203,8 @@ export const api = {
   listBenchmarks: () => call<BenchRun[]>("list_benchmarks"),
   deleteBenchmark: (id: string) => call<BenchRun[]>("delete_benchmark", { id }),
 
+  licenseStatus: () => call<LicenseStatus>("license_status"),
+  licenseActivate: (key: string) => call<LicenseStatus>("license_activate", { key }),
   checkUpdate: () => call<UpdateInfo>("check_update"),
   installUpdate: () => call<void>("install_update"),
 };

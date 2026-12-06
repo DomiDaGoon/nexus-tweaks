@@ -219,6 +219,7 @@ pub fn process_names(state: &MonitorState) -> Vec<String> {
 }
 
 pub fn kill(state: &MonitorState, pid: u32, expected_name: &str) -> AppResult<()> {
+    crate::license::require()?;
     let mut g = lock(&state.inner);
     g.sys.refresh_processes(ProcessesToUpdate::All, true);
     let p = g

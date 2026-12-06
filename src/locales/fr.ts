@@ -813,5 +813,18 @@ const d: Dict = {
   "Middle East": "Moyen-Orient",
   "Asia": "Asie",
   "Oceania": "Océanie",
+  "Activate WRATH TWEAKS": "Activer WRATH TWEAKS",
+  "Enter your license key once – you won’t be asked again on this PC.": "Saisis ta clé de licence une seule fois – elle ne te sera plus demandée sur ce PC.",
+  "License check is not configured in this build": "La vérification de licence n’est pas configurée dans cette version",
+  "License key": "Clé de licence",
+  "You received the key after your purchase. Paste it here exactly as you got it – spaces and line breaks don’t matter.": "Tu as reçu la clé après ton achat. Colle-la telle quelle – les espaces et retours à la ligne n’ont pas d’importance.",
+  "License": "Licence",
+  "Activated": "Activée",
+  "Key ID": "ID de clé",
+  "Not activated": "Non activée",
+  "The key is stored on this PC and stays activated after updates.": "La clé est enregistrée sur ce PC et reste active après les mises à jour.",
+  "This is not a valid WRATH key": "Ce n’est pas une clé WRATH valide",
+  "This key has been deactivated": "Cette clé a été désactivée",
+  "Please activate WRATH TWEAKS with your license key first": "Active d’abord WRATH TWEAKS avec ta clé de licence",
 };
 export default d;

@@ -193,6 +193,7 @@ pub struct CleanResult {
 }
 
 pub fn clean(state: &CleanerState, scan_id: &str, categories: &[String]) -> AppResult<CleanResult> {
+    crate::license::require()?;
     let scan = lock(&state.scans)
         .remove(scan_id)
         .ok_or_else(|| AppError::InvalidInput("Scan expired – please scan again".into()))?;

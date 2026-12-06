@@ -813,5 +813,18 @@ const d: Dict = {
   "Middle East": "Orta Doğu",
   "Asia": "Asya",
   "Oceania": "Okyanusya",
+  "Activate WRATH TWEAKS": "WRATH TWEAKS'i etkinleştir",
+  "Enter your license key once – you won’t be asked again on this PC.": "Lisans anahtarını bir kez gir – bu bilgisayarda bir daha sorulmaz.",
+  "License check is not configured in this build": "Lisans denetimi bu sürümde yapılandırılmamış",
+  "License key": "Lisans anahtarı",
+  "You received the key after your purchase. Paste it here exactly as you got it – spaces and line breaks don’t matter.": "Anahtarı satın aldıktan sonra aldın. Aldığın gibi yapıştır – boşluklar ve satır sonları önemli değil.",
+  "License": "Lisans",
+  "Activated": "Etkin",
+  "Key ID": "Anahtar kimliği",
+  "Not activated": "Etkin değil",
+  "The key is stored on this PC and stays activated after updates.": "Anahtar bu bilgisayarda saklanır ve güncellemelerden sonra da etkin kalır.",
+  "This is not a valid WRATH key": "Bu geçerli bir WRATH anahtarı değil",
+  "This key has been deactivated": "Bu anahtar devre dışı bırakıldı",
+  "Please activate WRATH TWEAKS with your license key first": "Lütfen önce WRATH TWEAKS'i lisans anahtarınla etkinleştir",
 };
 export default d;

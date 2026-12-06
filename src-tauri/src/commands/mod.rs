@@ -284,6 +284,7 @@ pub async fn set_power_plan(state: St<'_>, guid: String) -> AppResult<Vec<PlanDt
 
 #[tauri::command]
 pub async fn add_power_plan(kind: String) -> AppResult<Vec<PlanDto>> {
+    crate::license::require()?;
     blocking(move || {
         match kind.as_str() {
             "ultimate" => {
@@ -306,6 +307,7 @@ pub async fn list_startup() -> AppResult<Vec<StartupEntry>> {
 
 #[tauri::command]
 pub async fn set_startup(state: St<'_>, id: String, enabled: bool) -> AppResult<Vec<StartupEntry>> {
+    crate::license::require()?;
     let s = state.inner().clone();
     blocking(move || {
         let (target, val, name) = startup::toggle_target(&id, enabled)?;
@@ -489,6 +491,18 @@ pub async fn measure_latency(host: String, port: u16, count: usize) -> AppResult
 }
 
 #[tauri::command]
+pub async fn license_status(state: St<'_>) -> AppResult<crate::license::LicenseStatus> {
+    let dir = state.data_dir.clone();
+    blocking(move || Ok(crate::license::load(&dir))).await
+}
+
+#[tauri::command]
+pub async fn license_activate(state: St<'_>, key: String) -> AppResult<crate::license::LicenseStatus> {
+    let dir = state.data_dir.clone();
+    blocking(move || crate::license::activate(&dir, &key)).await
+}
+
+#[tauri::command]
 pub async fn measure_icmp(host: String, count: usize) -> AppResult<LatencyResult> {
     blocking(move || network::icmp_latency(host.trim(), count)).await
 }
@@ -628,6 +642,7 @@ pub fn list_game_backups(state: St<'_>, id: String) -> Vec<BackupManifest> {
 
 #[tauri::command]
 pub async fn restore_game_config(state: St<'_>, id: String, backup_id: String) -> AppResult<BackupManifest> {
+    crate::license::require()?;
     let s = state.inner().clone();
     blocking(move || {
         let g = game_or_err(&s, &id)?;

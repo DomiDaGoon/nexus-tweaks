@@ -6,6 +6,7 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { Topbar, type AppNotice } from "./components/layout/Topbar";
 import { FeedbackProvider, useFeedback } from "./components/ui/feedback";
 import { UpdateBanner } from "./components/UpdateBanner";
+import { LicenseGate } from "./components/LicenseGate";
 import { useLiveMetrics } from "./hooks/useLiveMetrics";
 import { useLoad } from "./hooks/useLoad";
 import { AppContext, PROFILE_NAMES } from "./lib/app-context";
@@ -31,7 +32,9 @@ const LIVE_PAGES: ModuleId[] = ["dashboard", "gaming", "hardware"];
 export default function App() {
   return (
     <FeedbackProvider>
-      <Shell />
+      <LicenseGate>
+        <Shell />
+      </LicenseGate>
     </FeedbackProvider>
   );
 }

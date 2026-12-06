@@ -1,7 +1,7 @@
 import { LANGUAGES, lang, setLanguage, t } from "../lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Languages, Settings as SettingsIcon } from "lucide-react";
-import { api } from "../lib/ipc";
+import { api, type LicenseStatus } from "../lib/ipc";
 import { MODULES } from "../lib/modules";
 import { useApp } from "../lib/app-context";
 import { Button, Card, PageHeader, Pill, Spinner, Toggle } from "../components/ui/primitives";
@@ -14,6 +14,8 @@ export function SettingsPage({ version }: { version: string | null }) {
   const [host, setHost] = useState("");
   const [autostart, setAutostart] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(false);
+  const [license, setLicense] = useState<LicenseStatus | null>(null);
+  useEffect(() => { api.licenseStatus().then(setLicense).catch(() => setLicense(null)); }, []);
   const checkUpdate = async () => {
     setChecking(true);
     const r = await fb.run(() => api.checkUpdate());
@@ -104,6 +106,10 @@ export function SettingsPage({ version }: { version: string | null }) {
         </ul>
       </Card>
 
+      <Card title={t("License")}>
+        <p className="text-sm">{license?.active ? <><span className="font-semibold text-emerald-300">{t("Activated")}</span> <span className="text-(--color-faint)">· {t("Key ID")} {license.keyId}</span></> : <span className="text-amber-200">{t("Not activated")}</span>}</p>
+        <p className="mt-1 text-xs text-(--color-faint)">{t("The key is stored on this PC and stays activated after updates.")}</p>
+      </Card>
       <Card title={t("Updates & about")}>
         <p className="text-sm text-(--color-muted)">WRATH TWEAKS {version ? `v${version}` : ""} · {t("No telemetry · All data stays local on this PC.")}</p>
         <p className="mt-1 text-xs text-(--color-faint)">{t("Updates only come signed from github.com/DomiDaGoon/nexus-tweaks and are only installed after you confirm.")}</p>

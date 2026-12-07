@@ -1146,5 +1146,12 @@ const d: Dict = {
   "Invalid crosshair data": "Ungültige Fadenkreuz-Daten",
   "Unsupported format": "Format nicht unterstützt",
   "Invalid file data": "Ungültige Dateidaten",
+  "Crosshair per weapon key": "Fadenkreuz pro Waffentaste",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Wechsle das Fadenkreuz, wenn du eine Waffentaste drückst – z. B. E für die Pump, 1 für die AR. Die Taste geht trotzdem ganz normal ans Spiel.",
+  "Each weapon key can only be used once": "Jede Waffentaste kann nur einmal verwendet werden",
+  "Add weapon key": "Waffentaste hinzufügen",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Erkannt werden nur Tastatur-Tasten. Waffenwechsel per Mausrad oder automatisch im Spiel (z. B. nach dem Aufheben) bemerkt WRATH nicht – drück dann einfach die Waffentaste noch mal. Das Overlay startet mit deinem Haupt-Fadenkreuz.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Neu: ein eigenes Fadenkreuz pro Waffentaste – z. B. E für die Pump, 1 für die AR (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "Höchstens 16 Waffentasten",
 };
 export default d;

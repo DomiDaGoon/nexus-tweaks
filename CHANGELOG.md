@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.4 – Fadenkreuz pro Waffentaste
+- Crosshair Lab → Overlay: **Fadenkreuz pro Waffentaste** (bis zu 16). Beispiel: E → Pump-Fadenkreuz, 1 → AR-Fadenkreuz.
+- Die Taste wird nur mitgelesen und geht normal ans Spiel (kein Blockieren, keine simulierten Eingaben). Optional nur in einem bestimmten Spiel aktiv.
+- Teilt sich den Tastatur-Hook mit den Makros; der Hook läuft nur, solange eins von beiden aktiv ist.
+- Grenzen: nur Tastatur; Waffenwechsel per Mausrad oder automatisch im Spiel werden nicht erkannt.
+
 ## 1.6.3 – Crosshair Lab
 - Neuer Tab **Crosshair Lab** mit Overview, Designer, My Crosshairs und Overlay.
 - **Designer**: Linien oben/unten/links/rechts einzeln (Länge, Dicke, Abstand, Position, Drehung, Farbe, Deckkraft, Umriss, Leuchten, Unschärfe), Mittelpunkt (Kreis/Quadrat/Raute), 14 Formen inkl. Radial (3–8 Arme) und eigenem Polygon mit ziehbaren Punkten, Text- und Bild-Ebenen (PNG/JPEG/WebP/GIF, max. 2 MB).

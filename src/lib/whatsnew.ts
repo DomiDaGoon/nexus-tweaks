@@ -9,6 +9,10 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "1.6.4",
+    items: [{ text: "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).", open: "crosshair" }],
+  },
+  {
     version: "1.6.3",
     items: [
       { text: "New: Crosshair Lab – design your own crosshair with lines, shapes, text and images, layers, outline and glow.", open: "crosshair" },

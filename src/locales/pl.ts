@@ -1031,5 +1031,12 @@ const d: Dict = {
   "Invalid crosshair data": "Nieprawidłowe dane celownika",
   "Unsupported format": "Nieobsługiwany format",
   "Invalid file data": "Nieprawidłowe dane pliku",
+  "Crosshair per weapon key": "Celownik na klawisz broni",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Zmieniaj celownik, gdy naciskasz klawisz broni – np. E dla shotguna, 1 dla karabinu. Klawisz nadal trafia normalnie do gry.",
+  "Each weapon key can only be used once": "Każdego klawisza broni można użyć tylko raz",
+  "Add weapon key": "Dodaj klawisz broni",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Wykrywane są tylko klawisze klawiatury. Zmiany broni kółkiem myszy lub automatycznie w grze (np. po podniesieniu czegoś) nie są wykrywane – po prostu naciśnij klawisz broni ponownie. Nakładka startuje z twoim głównym celownikiem.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Nowość: inny celownik dla każdego klawisza broni – np. E dla shotguna, 1 dla karabinu (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "Maksymalnie 16 klawiszy broni",
 };
 export default d;

@@ -562,7 +562,7 @@ pub async fn overlay_monitors(app: AppHandle) -> AppResult<Vec<crate::overlay::M
 /// Used by the overlay window itself.
 #[tauri::command]
 pub async fn overlay_svg() -> AppResult<String> {
-    Ok(crate::overlay::get().svg)
+    Ok(crate::overlay::shown_svg())
 }
 
 /* ── Macros ─────────────────────────────────────────────────────── */

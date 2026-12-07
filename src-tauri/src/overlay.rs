@@ -26,6 +26,15 @@ pub struct Hotkey {
     pub vk: u16,
 }
 
+/// Weapon key → crosshair (e.g. E = pump crosshair, 1 = AR crosshair).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SlotBinding {
+    pub vk: u16,
+    pub design_id: String,
+    pub svg: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct OverlayConfig {
@@ -37,6 +46,11 @@ pub struct OverlayConfig {
     pub hotkey: Option<Hotkey>,
     pub design_id: Option<String>,
     pub svg: String,
+    /// Switch the crosshair when a weapon key is pressed (key still goes to the game).
+    pub slots_enabled: bool,
+    /// Lower-case process name; None = in every program.
+    pub slots_app: Option<String>,
+    pub slots: Vec<SlotBinding>,
 }
 
 impl Default for OverlayConfig {
@@ -50,6 +64,9 @@ impl Default for OverlayConfig {
             hotkey: Some(Hotkey { ctrl: true, shift: true, alt: false, vk: 0x58 }), // Ctrl+Shift+X
             design_id: None,
             svg: String::new(),
+            slots_enabled: false,
+            slots_app: None,
+            slots: Vec::new(),
         }
     }
 }
@@ -64,6 +81,9 @@ pub struct MonitorInfo {
 }
 
 static DIR: OnceLock<PathBuf> = OnceLock::new();
+static APP: OnceLock<AppHandle> = OnceLock::new();
+/// SVG currently shown (default or a weapon crosshair); not persisted.
+static SHOWN: Mutex<Option<String>> = Mutex::new(None);
 static CONFIG: Mutex<Option<OverlayConfig>> = Mutex::new(None);
 
 fn file(dir: &Path) -> PathBuf {
@@ -96,6 +116,24 @@ fn validate(c: &mut OverlayConfig) -> AppResult<()> {
     if !c.svg.is_empty() && !c.svg.trim_start().starts_with("<svg") {
         return Err(AppError::InvalidInput("Invalid crosshair".into()));
     }
+    if c.slots.len() > 16 {
+        return Err(AppError::InvalidInput("At most 16 weapon keys".into()));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for b in &c.slots {
+        if !(8..=254).contains(&b.vk) || !seen.insert(b.vk) {
+            return Err(AppError::InvalidInput("Each weapon key can only be used once".into()));
+        }
+        if b.svg.len() > MAX_SVG || !b.svg.trim_start().starts_with("<svg") {
+            return Err(AppError::InvalidInput("Invalid crosshair".into()));
+        }
+    }
+    c.slots_app = c.slots_app.as_ref().map(|a| a.trim().to_lowercase()).filter(|a| !a.is_empty());
+    if let Some(a) = &c.slots_app {
+        if a.len() > 260 || !a.ends_with(".exe") || a.contains(['\\', '/', ':']) {
+            return Err(AppError::InvalidInput("Invalid program name".into()));
+        }
+    }
     if let Some(h) = &c.hotkey {
         if !(8..=254).contains(&h.vk) {
             return Err(AppError::InvalidInput("Invalid hotkey".into()));
@@ -110,6 +148,8 @@ pub fn init(app: &AppHandle, dir: &Path) {
     let c: OverlayConfig = std::fs::read_to_string(file(dir)).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
     *lock(&CONFIG) = Some(c.clone());
     crate::hotkey::set(app, c.hotkey.clone());
+    let _ = APP.set(app.clone());
+    sync_listen(&c);
     if c.visible && !c.svg.is_empty() {
         let _ = apply(app, &c);
     }
@@ -167,14 +207,65 @@ fn apply(app: &AppHandle, c: &OverlayConfig) -> AppResult<()> {
     let _ = w.set_ignore_cursor_events(true);
     let _ = w.set_always_on_top(true);
     let _ = w.show();
-    let _ = app.emit_to(LABEL, "wrath://overlay-svg", c.svg.clone());
+    let shown = lock(&SHOWN).clone().unwrap_or_else(|| c.svg.clone());
+    let _ = app.emit_to(LABEL, "wrath://overlay-svg", shown);
     Ok(())
+}
+
+fn sync_listen(c: &OverlayConfig) {
+    crate::macros::set_listen(c.slots_enabled && !c.slots.is_empty());
+}
+
+/// What the overlay window should currently draw.
+pub fn shown_svg() -> String {
+    lock(&SHOWN).clone().unwrap_or_else(|| get().svg)
+}
+
+/// True if weapon keys are limited to one program (the hook then looks up the foreground app).
+pub fn needs_app() -> bool {
+    CONFIG.try_lock().ok().and_then(|c| c.as_ref().map(|c| c.slots_enabled && c.slots_app.is_some())).unwrap_or(false)
+}
+
+/// Called from the keyboard hook thread for every real key-down. Must return fast.
+pub fn on_key(vk: u16, app: Option<&str>) {
+    let Ok(guard) = CONFIG.try_lock() else { return };
+    let Some(c) = guard.as_ref() else { return };
+    if !c.visible || !c.slots_enabled {
+        return;
+    }
+    if let Some(want) = &c.slots_app {
+        if app != Some(want.as_str()) {
+            return;
+        }
+    }
+    let Some(b) = c.slots.iter().find(|b| b.vk == vk) else { return };
+    let svg = b.svg.clone();
+    drop(guard);
+    {
+        let mut shown = lock(&SHOWN);
+        if shown.as_deref() == Some(svg.as_str()) {
+            return;
+        }
+        *shown = Some(svg.clone());
+    }
+    if let Some(app) = APP.get() {
+        // Off the hook thread so the key is never delayed.
+        let app = app.clone();
+        std::thread::spawn(move || {
+            let _ = app.emit_to(LABEL, "wrath://overlay-svg", svg);
+        });
+    }
 }
 
 pub fn set(app: &AppHandle, mut c: OverlayConfig) -> AppResult<OverlayConfig> {
     validate(&mut c)?;
     let old = get();
     store(&c)?;
+    // A changed default or new bindings: start again from the default crosshair.
+    if old.svg != c.svg || old.slots != c.slots {
+        *lock(&SHOWN) = None;
+    }
+    sync_listen(&c);
     if old.hotkey != c.hotkey {
         crate::hotkey::set(app, c.hotkey.clone());
     }

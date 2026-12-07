@@ -1031,5 +1031,12 @@ const d: Dict = {
   "Invalid crosshair data": "Dati del mirino non validi",
   "Unsupported format": "Formato non supportato",
   "Invalid file data": "Dati del file non validi",
+  "Crosshair per weapon key": "Mirino per tasto arma",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Cambia mirino quando premi un tasto arma, ad es. E per il fucile a pompa e 1 per l’AR. Il tasto arriva comunque normalmente al gioco.",
+  "Each weapon key can only be used once": "Ogni tasto arma può essere usato una sola volta",
+  "Add weapon key": "Aggiungi tasto arma",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Vengono rilevati solo i tasti della tastiera. I cambi d’arma con la rotellina o automatici in gioco (ad es. dopo aver raccolto qualcosa) non vengono notati: premi di nuovo il tasto dell’arma. L’overlay parte con il tuo mirino principale.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Novità: un mirino diverso per ogni tasto arma, ad es. E per il fucile a pompa e 1 per l’AR (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "Al massimo 16 tasti arma",
 };
 export default d;

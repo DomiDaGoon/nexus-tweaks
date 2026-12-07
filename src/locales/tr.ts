@@ -1031,5 +1031,12 @@ const d: Dict = {
   "Invalid crosshair data": "Geçersiz nişangah verisi",
   "Unsupported format": "Desteklenmeyen biçim",
   "Invalid file data": "Geçersiz dosya verisi",
+  "Crosshair per weapon key": "Silah tuşuna göre nişangah",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Bir silah tuşuna bastığında nişangahı değiştir – ör. pompalı için E, AR için 1. Tuş yine normal şekilde oyuna gider.",
+  "Each weapon key can only be used once": "Her silah tuşu yalnızca bir kez kullanılabilir",
+  "Add weapon key": "Silah tuşu ekle",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Yalnızca klavye tuşları algılanır. Fare tekerleğiyle ya da oyunda otomatik silah değişimi (ör. bir şey aldıktan sonra) fark edilmez – silah tuşuna tekrar basman yeterli. Overlay ana nişangahınla başlar.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Yeni: her silah tuşu için farklı nişangah – ör. pompalı için E, AR için 1 (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "En fazla 16 silah tuşu",
 };
 export default d;

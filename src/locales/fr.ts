@@ -1031,5 +1031,12 @@ const d: Dict = {
   "Invalid crosshair data": "Données de viseur invalides",
   "Unsupported format": "Format non pris en charge",
   "Invalid file data": "Données de fichier invalides",
+  "Crosshair per weapon key": "Viseur par touche d’arme",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Change de viseur quand tu appuies sur une touche d’arme – p. ex. E pour le pompe, 1 pour le fusil d’assaut. La touche arrive quand même normalement au jeu.",
+  "Each weapon key can only be used once": "Chaque touche d’arme ne peut être utilisée qu’une fois",
+  "Add weapon key": "Ajouter une touche d’arme",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Seules les touches du clavier sont détectées. Un changement d’arme à la molette ou automatique en jeu (p. ex. après un ramassage) n’est pas remarqué – appuie simplement à nouveau sur la touche d’arme. L’overlay démarre avec ton viseur principal.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Nouveau : un viseur différent par touche d’arme – p. ex. E pour le pompe, 1 pour le fusil d’assaut (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "16 touches d’arme au maximum",
 };
 export default d;

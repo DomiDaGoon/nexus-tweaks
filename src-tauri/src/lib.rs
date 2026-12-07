@@ -14,6 +14,7 @@ mod commands;
 mod error;
 mod games;
 mod hardware;
+mod macros;
 pub mod logic;
 mod migrate;
 mod monitoring;
@@ -40,6 +41,7 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let state = Arc::new(state::AppState::new(dir));
+            macros::init(&state.data_dir);
             watcher::spawn(app.handle().clone(), state.clone());
             // Unbestätigte Auflösung aus einer abgestürzten Sitzung zurücksetzen.
             if let Some(msg) = stretched::recover(&state.data_dir) {
@@ -124,6 +126,8 @@ pub fn run() {
             commands::list_adapters,
             commands::measure_latency,
             commands::measure_icmp,
+            commands::macros_get,
+            commands::macros_save,
             commands::dns_benchmark,
             commands::set_dns,
             commands::flush_dns,

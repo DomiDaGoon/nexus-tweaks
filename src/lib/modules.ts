@@ -1,6 +1,6 @@
 import { t } from "../lib/i18n";
 import {
-  Activity, Cpu, Gamepad2, Gauge, Layers, LayoutDashboard, MousePointerClick,
+  Activity, Cpu, Gamepad2, Gauge, Keyboard, Layers, LayoutDashboard, MousePointerClick,
   Network, RotateCcw, Settings, SlidersHorizontal, Sparkles, Trash2, type LucideIcon,
 } from "lucide-react";
 
@@ -8,7 +8,7 @@ import {
 export type ModuleStatus = "ready" | "partial";
 
 export type ModuleId =
-  | "dashboard" | "quick" | "windows" | "gaming" | "profiles" | "hardware" | "input"
+  | "dashboard" | "quick" | "windows" | "gaming" | "profiles" | "hardware" | "input" | "macros"
   | "network" | "process" | "benchmark" | "cleaner" | "restore" | "settings";
 
 export interface ModuleDef {
@@ -30,6 +30,7 @@ export const MODULES: ModuleDef[] = [
   { id: "profiles", label: "Game Profiles", icon: Layers, status: "ready", summary: t("Game detection, config backups, GPU preference, auto profile."), keywords: ["spiel", "fortnite", "valorant", "cs2", "backup", "config"] },
   { id: "hardware", label: "CPU & GPU", icon: Cpu, status: "partial", summary: t("Hardware, drivers, live values, vendor links."), limits: t("Live GPU values (load, clock, temperature, VRAM) only for NVIDIA. CPU temperature not available."), keywords: ["nvidia", "amd", "intel", "treiber", "vram", "reflex"] },
   { id: "input", label: "Input Delay", icon: MousePointerClick, status: "ready", summary: t("Mouse, keyboard, USB power, Reflex/Anti-Lag, VRR."), limits: t("Polling rate and DPC latency can’t be measured reliably without a driver."), keywords: ["maus", "tastatur", "latenz", "usb", "reflex", "anti-lag", "gsync", "freesync"] },
+  { id: "macros", label: "Macros", icon: Keyboard, status: "ready", summary: t("Press extra keys automatically when you press a key."), limits: t("Keyboard only. Doesn’t work in programs running as administrator unless WRATH also runs as administrator."), keywords: ["macro", "makro", "taste", "key", "bind", "remap", "hotkey"] },
   { id: "network", label: "Network", icon: Network, status: "ready", summary: t("Latency, jitter, loss, DNS benchmark and profiles."), keywords: ["ping", "dns", "jitter", "cloudflare", "quad9", "adapter"] },
   { id: "process", label: "Process Manager", icon: Activity, status: "ready", summary: t("Processes, with protection for system-critical services."), keywords: ["prozess", "task", "beenden", "ram", "cpu"] },
   { id: "benchmark", label: "Benchmark", icon: Gauge, status: "partial", summary: t("System, CPU and memory tests with before/after."), limits: t("No FPS/frame-time measurement – use PresentMon for that."), keywords: ["benchmark", "test", "vergleich", "vorher", "nachher"] },

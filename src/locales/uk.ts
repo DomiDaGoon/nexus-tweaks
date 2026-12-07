@@ -1045,5 +1045,12 @@ const d: Dict = {
   "Invalid crosshair data": "Недійсні дані прицілу",
   "Unsupported format": "Формат не підтримується",
   "Invalid file data": "Недійсні дані файлу",
+  "Crosshair per weapon key": "Приціл за клавішею зброї",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Змінюй приціл, коли натискаєш клавішу зброї – наприклад, E для дробовика, 1 для автомата. Клавіша все одно звичайно доходить до гри.",
+  "Each weapon key can only be used once": "Кожну клавішу зброї можна використати лише раз",
+  "Add weapon key": "Додати клавішу зброї",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Розпізнаються лише клавіші клавіатури. Зміну зброї коліщатком миші або автоматично в грі (наприклад, після підбору) WRATH не помічає – просто натисни клавішу зброї ще раз. Оверлей починає з основного прицілу.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Нове: свій приціл для кожної клавіші зброї – наприклад, E для дробовика, 1 для автомата (Crosshair Lab → Оверлей).",
+  "At most 16 weapon keys": "Не більше 16 клавіш зброї",
 };
 export default d;

@@ -143,7 +143,9 @@ export interface OverlayHotkey { ctrl: boolean; shift: boolean; alt: boolean; vk
 export interface OverlayConfig {
   visible: boolean; monitor: number; offsetX: number; offsetY: number; scale: number;
   hotkey: OverlayHotkey | null; designId: string | null; svg: string;
+  slotsEnabled: boolean; slotsApp: string | null; slots: SlotBinding[];
 }
+export interface SlotBinding { vk: number; designId: string; svg: string }
 export interface MonitorInfo { index: number; name: string; width: number; height: number }
 
 export const api = {

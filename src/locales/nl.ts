@@ -1045,5 +1045,12 @@ const d: Dict = {
   "Invalid crosshair data": "Ongeldige vizierdata",
   "Unsupported format": "Formaat niet ondersteund",
   "Invalid file data": "Ongeldige bestandsdata",
+  "Crosshair per weapon key": "Vizier per wapentoets",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Wissel van vizier als je op een wapentoets drukt – bijv. E voor de shotgun, 1 voor de AR. De toets gaat gewoon door naar de game.",
+  "Each weapon key can only be used once": "Elke wapentoets kan maar één keer worden gebruikt",
+  "Add weapon key": "Wapentoets toevoegen",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Alleen toetsenbordtoetsen worden herkend. Wapenwissels met het muiswiel of automatisch in de game (bijv. na iets oppakken) worden niet opgemerkt – druk dan gewoon nog eens op de wapentoets. De overlay begint met je hoofdvizier.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Nieuw: een eigen vizier per wapentoets – bijv. E voor de shotgun, 1 voor de AR (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "Maximaal 16 wapentoetsen",
 };
 export default d;

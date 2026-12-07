@@ -1,7 +1,7 @@
 import { t } from "../../lib/i18n";
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, Keyboard, Monitor, RotateCcw } from "lucide-react";
-import { api, type MonitorInfo, type OverlayHotkey } from "../../lib/ipc";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, Keyboard, Monitor, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
+import { api, type MonitorInfo, type OverlayHotkey, type SlotBinding } from "../../lib/ipc";
 import { vkFromEvent, vkLabel } from "../../lib/keys";
 import { renderSvg } from "../../lib/crosshair/render";
 import type { Lab } from "../../lib/crosshair/useLab";
@@ -40,6 +40,95 @@ function HotkeyCapture({ value, onChange }: { value: OverlayHotkey | null; onCha
       </button>
       {value && <Button size="sm" onClick={() => onChange(null)}>{t("Remove")}</Button>}
     </div>
+  );
+}
+
+function SlotKey({ value, onChange }: { value: number | null; onChange: (vk: number) => void }) {
+  const [listening, setListening] = useState(false);
+  useEffect(() => {
+    if (!listening) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const vk = vkFromEvent(e);
+      if (vk != null && e.key !== "Escape") onChange(vk);
+      setListening(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [listening, onChange]);
+  return (
+    <button onClick={() => setListening((l) => !l)}
+      className={`h-9 w-28 shrink-0 rounded-lg border px-2 font-mono text-sm font-semibold ${listening ? "animate-pulse border-violet-400/60 bg-violet-500/20" : "border-(--color-line-strong) bg-white/[0.04] hover:bg-white/[0.08]"}`}>
+      {listening ? t("Press a key…") : value != null ? vkLabel(value) : t("Choose key")}
+    </button>
+  );
+}
+
+function WeaponSlots({ lab }: { lab: Lab }) {
+  const fb = useFeedback();
+  const ov = lab.overlay!;
+  const designs = lab.lib?.designs ?? [];
+  const gamesLoad = useLoad(() => api.listGames());
+  const games = useMemo(
+    () => (gamesLoad.data ?? []).filter((g) => g.installed && g.processNames[0]).map((g) => ({ name: g.name, exe: g.processNames[0]!.toLowerCase() })),
+    [gamesLoad.data],
+  );
+  const save = (patch: Parameters<Lab["updateOverlay"]>[0]) => void fb.run(() => lab.updateOverlay(patch) as Promise<unknown>);
+  const svgOf = (id: string) => {
+    const d = designs.find((x) => x.id === id);
+    return d ? renderSvg(d, { uid: "ov" }) : "";
+  };
+  const setSlots = (slots: SlotBinding[]) => save({ slots });
+
+  return (
+    <Card title={t("Crosshair per weapon key")} icon={<Swords size={14} />} className="lg:col-span-2"
+      action={<Toggle checked={ov.slotsEnabled} disabled={!ov.slots.length} onChange={(v) => save({ slotsEnabled: v })} label={t("Crosshair per weapon key")} />}>
+      <p className="mb-4 text-sm text-(--color-muted)">
+        {t("Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.")}
+      </p>
+      <div className="space-y-2">
+        {ov.slots.map((b, i) => {
+          const d = designs.find((x) => x.id === b.designId);
+          return (
+            <div key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-(--color-line) bg-white/[0.02] p-2">
+              <SlotKey value={b.vk} onChange={(vk) => {
+                if (ov.slots.some((x, j) => j !== i && x.vk === vk)) return fb.toast("error", t("Each weapon key can only be used once"));
+                setSlots(ov.slots.map((x, j) => (j === i ? { ...x, vk } : x)));
+              }} />
+              <span className="text-(--color-muted)">→</span>
+              {d && <Thumb d={d} className="h-10 w-10 shrink-0" />}
+              <select value={b.designId} onChange={(e) => setSlots(ov.slots.map((x, j) => (j === i ? { ...x, designId: e.target.value, svg: svgOf(e.target.value) } : x)))}
+                className={`${SELECT} max-w-64 flex-1`} aria-label={t("Crosshair")}>
+                {designs.map((x) => <option key={x.id} value={x.id}>{t(x.name)}</option>)}
+              </select>
+              <Button size="sm" variant="danger" icon={<Trash2 size={12} />} title={t("Remove")} onClick={() => {
+                const next = ov.slots.filter((_, j) => j !== i);
+                save({ slots: next, slotsEnabled: next.length ? ov.slotsEnabled : false });
+              }} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button size="sm" icon={<Plus size={12} />} disabled={ov.slots.length >= 16 || !designs.length} onClick={() => {
+          const used = new Set(ov.slots.map((b) => b.vk));
+          const vk = [0x31, 0x32, 0x33, 0x34, 0x35, 0x45, 0x46].find((k) => !used.has(k)) ?? 0x36;
+          const id = ov.designId && designs.some((d) => d.id === ov.designId) ? ov.designId : designs[0]!.id;
+          save({ slots: [...ov.slots, { vk, designId: id, svg: svgOf(id) }], slotsEnabled: true });
+        }}>{t("Add weapon key")}</Button>
+        <label className="ml-auto flex items-center gap-2 text-xs text-(--color-muted)">
+          {t("Active in")}
+          <select value={ov.slotsApp ?? ""} onChange={(e) => save({ slotsApp: e.target.value || null })} className={`${SELECT} w-56`}>
+            <option value="">{t("All programs")}</option>
+            {games.map((g) => <option key={g.exe} value={g.exe}>{g.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-(--color-faint)">
+        {t("Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.")}
+      </p>
+    </Card>
   );
 }
 
@@ -107,7 +196,9 @@ export function OverlayPanel({ lab }: { lab: Lab }) {
         <p className="mt-3 text-xs text-(--color-faint)">{t("This combination is reserved while WRATH runs – pick one you don’t use in games. If another program already uses it, it won’t work.")}</p>
       </Card>
 
-      <div className="space-y-3">
+      <WeaponSlots lab={lab} />
+
+      <div className="space-y-3 lg:col-span-2">
         <InfoNote tone="warn">{t("Exclusive fullscreen draws over every window. Set your game to borderless or windowed fullscreen so the overlay stays visible.")}</InfoNote>
         <InfoNote>{t("Custom crosshair overlays are allowed in most games, but some tournaments forbid them. Check the rules of your game or event.")}</InfoNote>
       </div>

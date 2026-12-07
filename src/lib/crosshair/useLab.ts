@@ -85,9 +85,18 @@ export function useLab() {
     const stamped = { ...d, updatedMs: Date.now() };
     setLib((l) => ({ ...l, designs: l.designs.some((x) => x.id === d.id) ? l.designs.map((x) => (x.id === d.id ? stamped : x)) : [stamped, ...l.designs] }));
     const ov = overlayRef.current;
-    if (ov && ov.designId === d.id) {
+    const inSlots = ov?.slots.some((b) => b.designId === d.id);
+    if (ov && (ov.designId === d.id || inSlots)) {
       window.clearTimeout(syncTimer.current);
-      syncTimer.current = window.setTimeout(() => void updateOverlay({ svg: renderSvg(stamped, { uid: "ov" }) }).catch(() => {}), 250);
+      syncTimer.current = window.setTimeout(() => {
+        const cur = overlayRef.current;
+        if (!cur) return;
+        const svg = renderSvg(stamped, { uid: "ov" });
+        const patch: Partial<OverlayConfig> = {};
+        if (cur.designId === d.id) patch.svg = svg;
+        if (inSlots) patch.slots = cur.slots.map((b) => (b.designId === d.id ? { ...b, svg } : b));
+        void updateOverlay(patch).catch(() => {});
+      }, 250);
     }
   }, [setLib, updateOverlay]);
 

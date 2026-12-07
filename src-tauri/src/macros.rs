@@ -8,6 +8,7 @@
 //! - Config: `macros.json` in the app data folder.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
@@ -59,6 +60,25 @@ fn to_logic(list: &[MacroDto]) -> AppResult<Vec<Macro>> {
         .collect()
 }
 
+static NEED_MACROS: AtomicBool = AtomicBool::new(false);
+static NEED_LISTEN: AtomicBool = AtomicBool::new(false);
+
+/// The keyboard hook is shared: it runs while macros are on or the crosshair overlay
+/// listens for weapon keys, and stops when neither needs it.
+fn update_hook() {
+    if NEED_MACROS.load(Ordering::SeqCst) || NEED_LISTEN.load(Ordering::SeqCst) {
+        hook::start();
+    } else {
+        hook::stop();
+    }
+}
+
+/// Called by the overlay when weapon-key crosshairs are switched on/off.
+pub fn set_listen(on: bool) {
+    NEED_LISTEN.store(on, Ordering::SeqCst);
+    update_hook();
+}
+
 fn engine() -> &'static Mutex<Engine> {
     static E: OnceLock<Mutex<Engine>> = OnceLock::new();
     E.get_or_init(|| Mutex::new(Engine::default()))
@@ -66,7 +86,7 @@ fn engine() -> &'static Mutex<Engine> {
 
 pub fn load(dir: &Path) -> MacroConfig {
     let mut c: MacroConfig = std::fs::read_to_string(file(dir)).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-    c.running = hook::running();
+    c.running = hook::running() && NEED_MACROS.load(Ordering::SeqCst);
     c
 }
 
@@ -77,7 +97,8 @@ pub fn init(dir: &Path) {
         if let Ok(list) = to_logic(&c.macros) {
             if validate_all(&list).is_ok() {
                 hook::send(lock(engine()).set(list));
-                hook::start();
+                NEED_MACROS.store(true, Ordering::SeqCst);
+                update_hook();
             }
         }
     }
@@ -99,18 +120,19 @@ pub fn save(dir: &Path, mut c: MacroConfig) -> AppResult<MacroConfig> {
 
     let ups = lock(engine()).set(if c.enabled { list } else { Vec::new() });
     hook::send(ups);
-    if c.enabled {
-        hook::start();
-    } else {
-        hook::stop();
-    }
-    c.running = hook::running();
+    NEED_MACROS.store(c.enabled, Ordering::SeqCst);
+    update_hook();
+    c.running = hook::running() && NEED_MACROS.load(Ordering::SeqCst);
     Ok(c)
 }
 
 /// Called from the hook thread for every real key event.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn on_key(vk: u16, down: bool, app: Option<&str>) -> bool {
+    // Passive listener (never blocks the key): crosshair per weapon key.
+    if down {
+        crate::overlay::on_key(vk, app);
+    }
     let Ok(mut e) = engine().try_lock() else { return false };
     let r = e.on_key(vk, down, app);
     drop(e);
@@ -122,7 +144,7 @@ fn on_key(vk: u16, down: bool, app: Option<&str>) -> bool {
 
 #[cfg_attr(not(windows), allow(dead_code))]
 fn needs_app() -> bool {
-    engine().try_lock().map(|e| e.uses_app()).unwrap_or(false)
+    engine().try_lock().map(|e| e.uses_app()).unwrap_or(false) || crate::overlay::needs_app()
 }
 
 #[cfg(windows)]

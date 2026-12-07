@@ -1045,5 +1045,12 @@ const d: Dict = {
   "Invalid crosshair data": "Dados de mira inválidos",
   "Unsupported format": "Formato não suportado",
   "Invalid file data": "Dados de arquivo inválidos",
+  "Crosshair per weapon key": "Mira por tecla de arma",
+  "Switch the crosshair when you press a weapon key – e.g. E for the shotgun, 1 for the AR. The key still goes to the game as normal.": "Troque a mira ao pressionar uma tecla de arma – ex.: E para a doze, 1 para o fuzil. A tecla continua indo normalmente para o jogo.",
+  "Each weapon key can only be used once": "Cada tecla de arma só pode ser usada uma vez",
+  "Add weapon key": "Adicionar tecla de arma",
+  "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Só teclas do teclado são detectadas. Trocas de arma pela roda do mouse ou automáticas no jogo (ex.: depois de pegar algo) não são percebidas – é só pressionar a tecla da arma de novo. O overlay começa com sua mira principal.",
+  "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Novo: uma mira diferente por tecla de arma – ex.: E para a doze, 1 para o fuzil (Crosshair Lab → Overlay).",
+  "At most 16 weapon keys": "No máximo 16 teclas de arma",
 };
 export default d;

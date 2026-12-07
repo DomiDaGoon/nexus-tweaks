@@ -526,20 +526,6 @@ pub async fn measure_icmp(host: String, count: usize) -> AppResult<LatencyResult
     blocking(move || network::icmp_latency(host.trim(), count)).await
 }
 
-/* ── Macros ─────────────────────────────────────────────────────── */
-
-#[tauri::command]
-pub async fn macros_get(state: St<'_>) -> AppResult<crate::macros::MacroConfig> {
-    let dir = state.data_dir.clone();
-    blocking(move || Ok(crate::macros::load(&dir))).await
-}
-
-#[tauri::command]
-pub async fn macros_save(state: St<'_>, config: crate::macros::MacroConfig) -> AppResult<crate::macros::MacroConfig> {
-    let dir = state.data_dir.clone();
-    blocking(move || crate::macros::save(&dir, config)).await
-}
-
 #[tauri::command]
 pub async fn dns_benchmark(custom: Option<String>) -> AppResult<Vec<DnsBench>> {
     blocking(move || {

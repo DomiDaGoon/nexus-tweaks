@@ -499,7 +499,26 @@ pub async fn license_status(state: St<'_>) -> AppResult<crate::license::LicenseS
 #[tauri::command]
 pub async fn license_activate(state: St<'_>, key: String) -> AppResult<crate::license::LicenseStatus> {
     let dir = state.data_dir.clone();
-    blocking(move || crate::license::activate(&dir, &key)).await
+    blocking(move || {
+        let st = crate::license::activate(&dir, &key)?;
+        crate::macros::init(&dir);
+        Ok(st)
+    })
+    .await
+}
+
+/* ── Macros ─────────────────────────────────────────────────────── */
+
+#[tauri::command]
+pub async fn macros_get(state: St<'_>) -> AppResult<crate::macros::MacroConfig> {
+    let dir = state.data_dir.clone();
+    blocking(move || Ok(crate::macros::load(&dir))).await
+}
+
+#[tauri::command]
+pub async fn macros_save(state: St<'_>, config: crate::macros::MacroConfig) -> AppResult<crate::macros::MacroConfig> {
+    let dir = state.data_dir.clone();
+    blocking(move || crate::macros::save(&dir, config)).await
 }
 
 #[tauri::command]

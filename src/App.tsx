@@ -19,6 +19,7 @@ import { GameProfiles } from "./pages/GameProfiles";
 import { Gaming } from "./pages/Gaming";
 import { Hardware } from "./pages/Hardware";
 import { InputDelay } from "./pages/InputDelay";
+import { Macros } from "./pages/Macros";
 import { NetworkPage } from "./pages/NetworkPage";
 import { ProcessManager } from "./pages/ProcessManager";
 import { QuickOptimize } from "./pages/QuickOptimize";
@@ -105,6 +106,7 @@ function Shell() {
       case "profiles": return <GameProfiles />;
       case "hardware": return <Hardware latest={live.latest} />;
       case "input": return <InputDelay />;
+      case "macros": return <Macros />;
       case "network": return <NetworkPage />;
       case "process": return <ProcessManager />;
       case "benchmark": return <Benchmark />;

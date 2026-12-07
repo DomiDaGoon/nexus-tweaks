@@ -9,6 +9,7 @@ pub mod games;
 pub mod gpu;
 pub mod ini;
 pub mod launchers;
+pub mod macros;
 pub mod math;
 pub mod net;
 pub mod power;

@@ -81,3 +81,8 @@ Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMo
 ## Recherche-Notizen (1.6.0)
 - Bewusst NICHT umgesetzt (kein Beleg oder Standard bereits optimal): SystemResponsiveness=0 (laut Microsoft auf 20 geklemmt), Win32PrioritySeparation (Client-Standard 2 = kurz/variabel/max. Boost), WLAN-Energiesparen im Netzbetrieb (Standard bereits „Maximale Leistung“ → No-Op), Core Parking (kann AMD-X3D-Optimierung stören, Standardwerte nicht sicher belegt), TCP/Nagle-Keys.
 - Quellen: Microsoft Learn (MMCSS, Delivery-Optimization-Referenz, fsutil behavior, Edge-Richtlinien), Microsoft Support (Optimizations for windowed games), Epic Help („Fortnite latency and ping troubleshooting“), Google Chrome Enterprise Policy.
+
+## Makros (1.7.0)
+- `logic/macros.rs`: reine Engine (Hold/Tap, Verzögerung, Blockieren, App-Filter, Auto-Repeat-Schutz), mit Tests.
+- `macros.rs`: Low-Level-Keyboard-Hook (`WH_KEYBOARD_LL`) in eigenem Thread mit Message-Loop; SendInput (Scancode) aus einem Worker-Thread, damit der Hook sofort zurückkehrt. Injizierte Events werden ignoriert. Hook läuft nur, wenn Makros an sind; Konfiguration in `macros.json`. Einschalten erfordert eine aktive Lizenz.
+- UNVERIFIZIERT: Verhalten in Spielen mit Kernel-Anti-Cheat (manche blockieren simulierte Eingaben); Programme mit Adminrechten sehen keine Eingaben aus einer nicht erhöhten App (UIPI).

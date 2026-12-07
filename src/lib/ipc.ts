@@ -133,6 +133,12 @@ export interface UpdateInfo { available: boolean; current: string; version: stri
 
 /* ── Commands ────────────────────────────────────────────────────── */
 
+export interface MacroDef {
+  id: string; name: string; trigger: number; actions: number[]; mode: "hold" | "tap";
+  delayMs: number; blockTrigger: boolean; app: string | null; enabled: boolean;
+}
+export interface MacroConfig { enabled: boolean; macros: MacroDef[]; running: boolean }
+
 export const api = {
   getSystemInfo: () => call<SystemInfo>("get_system_info"),
   getLiveMetrics: () => call<LiveMetrics>("get_live_metrics"),
@@ -205,6 +211,8 @@ export const api = {
 
   licenseStatus: () => call<LicenseStatus>("license_status"),
   licenseActivate: (key: string) => call<LicenseStatus>("license_activate", { key }),
+  macrosGet: () => call<MacroConfig>("macros_get"),
+  macrosSave: (config: Omit<MacroConfig, "running">) => call<MacroConfig>("macros_save", { config }),
   checkUpdate: () => call<UpdateInfo>("check_update"),
   installUpdate: () => call<void>("install_update"),
 };

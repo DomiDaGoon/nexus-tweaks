@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 – Lizenz & Makros
+- **Lizenz-Key**: Beim ersten Start wird einmalig ein Key abgefragt (offline geprüft). Danach nie wieder, auch nicht nach Updates.
+- Neuer Tab **Macros**: Lege eine Auslösetaste fest (z. B. F) und Tasten, die zusätzlich gedrückt werden (z. B. G).
+  - Modi: *Zusammen halten* (Zusatztasten bleiben gedrückt, solange die Taste gehalten wird) oder *Einmal tippen*.
+  - Optional: Verzögerung, Originaltaste blockieren (Umbelegung), nur in einem bestimmten Spiel/Programm aktiv.
+  - Läuft nur, wenn eingeschaltet; nur echte Tastendrücke lösen aus (keine Endlosschleifen). Keine Änderung an Spieldateien oder Anti-Cheat.
+  - Hinweis: In vielen kompetitiven Spielen/Turnieren sind Makros verboten.
+
 ## 1.6.0 – Recherchierte Tweaks, Ping & Fortnite
 - Neue Tweaks (alle mit Backup, Prüfung und Undo):
   - **Optimierungen für Fensterspiele** (Windows 11, offizieller Schalter; ändert nur dieses eine Feld, VRR/Auto-HDR bleiben unberührt).

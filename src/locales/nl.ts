@@ -854,5 +854,13 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "De triggertoets kan niet ook een extra toets zijn",
   "Invalid program name": "Ongeldige programmanaam",
   "Two active macros use the same trigger key": "Twee actieve macro’s gebruiken dezelfde triggertoets",
+  "New: this “What’s new” window – after every update you see what changed.": "Nieuw: dit venster “Wat is er nieuw” – na elke update zie je wat er veranderd is.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Nieuw tabblad Macro’s: kies een toets (bijv. F) en toetsen die tegelijk worden ingedrukt (bijv. G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "Modi “Samen ingedrukt houden” en “Eén keer tikken”, optionele vertraging, originele toets blokkeren, alleen actief in één game.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Fortnite-serverping: test je latency naar de servers van Epic in elke regio.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Nieuwe onderzochte tweaks, bijv. optimalisaties voor games in venstermodus en beperkte update-downloads op de achtergrond.",
+  "What’s new in v{v}": "Wat is er nieuw in v{v}",
+  "Got it": "Begrepen",
+  "What’s new": "Wat is er nieuw",
 };
 export default d;

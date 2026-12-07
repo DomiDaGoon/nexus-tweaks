@@ -1,3 +1,4 @@
+import { OPEN_WHATS_NEW } from "../components/WhatsNew";
 import { LANGUAGES, lang, setLanguage, t } from "../lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Languages, Settings as SettingsIcon } from "lucide-react";
@@ -107,7 +108,10 @@ export function SettingsPage({ version }: { version: string | null }) {
       <Card title={t("Updates & about")}>
         <p className="text-sm text-(--color-muted)">WRATH TWEAKS {version ? `v${version}` : ""} · {t("No telemetry · All data stays local on this PC.")}</p>
         <p className="mt-1 text-xs text-(--color-faint)">{t("Updates only come signed from github.com/DomiDaGoon/nexus-tweaks and are only installed after you confirm.")}</p>
-        <Button className="mt-3" busy={checking} onClick={checkUpdate}>{t("Check for updates")}</Button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button busy={checking} onClick={checkUpdate}>{t("Check for updates")}</Button>
+          <Button onClick={() => window.dispatchEvent(new Event(OPEN_WHATS_NEW))}>{t("What’s new")}</Button>
+        </div>
       </Card>
     </div>
   );

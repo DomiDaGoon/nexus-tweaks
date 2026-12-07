@@ -854,5 +854,13 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "Клавіша-тригер не може бути також додатковою клавішею",
   "Invalid program name": "Недійсна назва програми",
   "Two active macros use the same trigger key": "Два активні макроси використовують одну клавішу-тригер",
+  "New: this “What’s new” window – after every update you see what changed.": "Нове: це вікно «Що нового» – після кожного оновлення ти бачиш, що змінилося.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Нова вкладка «Макроси»: вибери клавішу (напр. F) і клавіші, які натискаються разом із нею (напр. G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "Режими «Утримувати разом» і «Натиснути один раз», затримка, блокування початкової клавіші, робота лише в одній грі.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Пінг серверів Fortnite: перевір затримку до серверів Epic у кожному регіоні.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Нові перевірені налаштування, напр. оптимізації для віконних ігор і обмеження фонового завантаження оновлень.",
+  "What’s new in v{v}": "Що нового у v{v}",
+  "Got it": "Зрозуміло",
+  "What’s new": "Що нового",
 };
 export default d;

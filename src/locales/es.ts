@@ -854,5 +854,13 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "La tecla de activación no puede ser también una tecla adicional",
   "Invalid program name": "Nombre de programa no válido",
   "Two active macros use the same trigger key": "Dos macros activas usan la misma tecla de activación",
+  "New: this “What’s new” window – after every update you see what changed.": "Nuevo: esta ventana de «Novedades»; tras cada actualización verás qué ha cambiado.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Nueva pestaña Macros: elige una tecla (p. ej., F) y teclas que se pulsan con ella (p. ej., G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "Modos «Mantener juntas» y «Pulsar una vez», retraso opcional, bloquear la tecla original, activa solo en un juego.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Ping a servidores de Fortnite: prueba tu latencia a los servidores de Epic en cada región.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Nuevos ajustes investigados, p. ej., optimizaciones para juegos en ventana y límite de descargas de actualizaciones en segundo plano.",
+  "What’s new in v{v}": "Novedades de v{v}",
+  "Got it": "Entendido",
+  "What’s new": "Novedades",
 };
 export default d;

@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.7.0 – Lizenz & Makros
+## 1.7.0 – Lizenz
 - **Lizenz-Key**: Beim ersten Start wird einmalig ein Key abgefragt (offline geprüft). Danach nie wieder, auch nicht nach Updates.
+- Makros lassen sich nur mit aktivierter Lizenz einschalten.
+
+## 1.6.1 – Makros
 - Neuer Tab **Macros**: Lege eine Auslösetaste fest (z. B. F) und Tasten, die zusätzlich gedrückt werden (z. B. G).
   - Modi: *Zusammen halten* (Zusatztasten bleiben gedrückt, solange die Taste gehalten wird) oder *Einmal tippen*.
   - Optional: Verzögerung, Originaltaste blockieren (Umbelegung), nur in einem bestimmten Spiel/Programm aktiv.

@@ -4,6 +4,11 @@
 - **Lizenz-Key**: Beim ersten Start wird einmalig ein Key abgefragt (offline geprüft). Danach nie wieder, auch nicht nach Updates.
 - Makros lassen sich nur mit aktivierter Lizenz einschalten.
 
+## 1.6.2 – Was ist neu
+- Nach jedem Update zeigt die App einmalig ein Fenster **„Was ist neu“** mit den Neuerungen (mit „Öffnen“-Knopf direkt zum passenden Tab).
+- Jederzeit wieder aufrufbar unter **Settings → Updates & about → What’s new**.
+- Pflege: Neue Einträge in `src/lib/whatsnew.ts` (englisch, übersetzt über die Sprachdateien).
+
 ## 1.6.1 – Makros
 - Neuer Tab **Macros**: Lege eine Auslösetaste fest (z. B. F) und Tasten, die zusätzlich gedrückt werden (z. B. G).
   - Modi: *Zusammen halten* (Zusatztasten bleiben gedrückt, solange die Taste gehalten wird) oder *Einmal tippen*.

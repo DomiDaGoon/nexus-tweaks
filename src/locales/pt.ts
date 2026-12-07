@@ -867,5 +867,14 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "A tecla de ativação não pode ser também uma tecla extra",
   "Invalid program name": "Nome de programa inválido",
   "Two active macros use the same trigger key": "Duas macros ativas usam a mesma tecla de ativação",
+  "New: this “What’s new” window – after every update you see what changed.": "Novo: esta janela de “Novidades” – depois de cada atualização você vê o que mudou.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Nova aba Macros: escolha uma tecla (ex.: F) e teclas pressionadas junto (ex.: G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "Modos “Segurar juntas” e “Tocar uma vez”, atraso opcional, bloquear a tecla original, ativa só em um jogo.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Ping dos servidores do Fortnite: teste sua latência para os servidores da Epic em cada região.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Novos ajustes pesquisados, ex.: otimizações para jogos em janela e limite de downloads de atualizações em segundo plano.",
+  "What’s new in v{v}": "Novidades da v{v}",
+  "Got it": "Entendi",
+  "What’s new": "Novidades",
+  "WRATH TWEAKS is now activated with a license key – entered once, never asked again.": "O WRATH TWEAKS agora é ativado com uma chave de licença – digitada uma vez, nunca mais pedida.",
 };
 export default d;

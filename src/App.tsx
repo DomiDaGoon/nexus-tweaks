@@ -7,6 +7,7 @@ import { Topbar, type AppNotice } from "./components/layout/Topbar";
 import { FeedbackProvider, useFeedback } from "./components/ui/feedback";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { LicenseGate } from "./components/LicenseGate";
+import { WhatsNew } from "./components/WhatsNew";
 import { useLiveMetrics } from "./hooks/useLiveMetrics";
 import { useLoad } from "./hooks/useLoad";
 import { AppContext, PROFILE_NAMES } from "./lib/app-context";
@@ -129,6 +130,7 @@ function Shell() {
             sessionLabel={settings?.session ? t("{p} active", { p: PROFILE_NAMES[settings.session.profileId] ?? t("Profile") }) : null}
           />
           <UpdateBanner />
+          <WhatsNew onNavigate={setActive} />
           <div className="flex min-h-0 flex-1">
             <Sidebar active={active} onSelect={setActive} collapsed={collapsed} />
             <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">

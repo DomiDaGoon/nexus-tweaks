@@ -867,5 +867,14 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "Клавиша-триггер не может быть одновременно дополнительной клавишей",
   "Invalid program name": "Недопустимое имя программы",
   "Two active macros use the same trigger key": "Два активных макроса используют одну клавишу-триггер",
+  "New: this “What’s new” window – after every update you see what changed.": "Новое: это окно «Что нового» – после каждого обновления ты видишь, что изменилось.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Новая вкладка «Макросы»: выбери клавишу (напр. F) и клавиши, которые нажимаются вместе с ней (напр. G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "Режимы «Удерживать вместе» и «Нажать один раз», задержка, блокировка исходной клавиши, работа только в одной игре.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Пинг серверов Fortnite: проверь задержку до серверов Epic в каждом регионе.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Новые проверенные настройки, напр. оптимизации для оконных игр и ограничение фоновой загрузки обновлений.",
+  "What’s new in v{v}": "Что нового в v{v}",
+  "Got it": "Понятно",
+  "What’s new": "Что нового",
+  "WRATH TWEAKS is now activated with a license key – entered once, never asked again.": "WRATH TWEAKS теперь активируется лицензионным ключом – вводится один раз, больше не спрашивается.",
 };
 export default d;

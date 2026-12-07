@@ -867,5 +867,14 @@ const d: Dict = {
   "The trigger key can't also be an extra key": "Tetik tuşu aynı zamanda ek tuş olamaz",
   "Invalid program name": "Geçersiz program adı",
   "Two active macros use the same trigger key": "İki etkin makro aynı tetik tuşunu kullanıyor",
+  "New: this “What’s new” window – after every update you see what changed.": "Yeni: bu “Yenilikler” penceresi – her güncellemeden sonra nelerin değiştiğini görürsün.",
+  "New Macros tab: pick a key (e.g. F) and keys that are pressed with it (e.g. G).": "Yeni Makrolar sekmesi: bir tuş seç (ör. F) ve onunla birlikte basılacak tuşları seç (ör. G).",
+  "Modes “Hold together” and “Tap once”, optional delay, block the original key, only active in one game.": "“Birlikte basılı tut” ve “Bir kez bas” modları, isteğe bağlı gecikme, orijinal tuşu engelleme, yalnızca tek bir oyunda etkin.",
+  "Fortnite server ping: test your latency to Epic’s servers in every region.": "Fortnite sunucu pingi: her bölgedeki Epic sunucularına gecikmeni test et.",
+  "New researched tweaks, e.g. optimizations for windowed games and limiting background update downloads.": "Yeni araştırılmış ayarlar, ör. pencereli oyunlar için optimizasyonlar ve arka planda güncelleme indirmelerini sınırlama.",
+  "What’s new in v{v}": "v{v} sürümündeki yenilikler",
+  "Got it": "Anladım",
+  "What’s new": "Yenilikler",
+  "WRATH TWEAKS is now activated with a license key – entered once, never asked again.": "WRATH TWEAKS artık bir lisans anahtarıyla etkinleştiriliyor – bir kez girilir, bir daha sorulmaz.",
 };
 export default d;

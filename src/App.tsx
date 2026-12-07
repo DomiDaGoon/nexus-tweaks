@@ -20,6 +20,7 @@ import { Gaming } from "./pages/Gaming";
 import { Hardware } from "./pages/Hardware";
 import { InputDelay } from "./pages/InputDelay";
 import { Macros } from "./pages/Macros";
+import { CrosshairLab } from "./pages/CrosshairLab";
 import { NetworkPage } from "./pages/NetworkPage";
 import { ProcessManager } from "./pages/ProcessManager";
 import { QuickOptimize } from "./pages/QuickOptimize";
@@ -105,6 +106,7 @@ function Shell() {
       case "hardware": return <Hardware latest={live.latest} />;
       case "input": return <InputDelay />;
       case "macros": return <Macros />;
+      case "crosshair": return <CrosshairLab />;
       case "network": return <NetworkPage />;
       case "process": return <ProcessManager />;
       case "benchmark": return <Benchmark />;

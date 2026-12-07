@@ -14,11 +14,13 @@ mod commands;
 mod error;
 mod games;
 mod hardware;
+mod hotkey;
 mod macros;
 pub mod logic;
 mod migrate;
 mod monitoring;
 mod network;
+mod overlay;
 mod platform;
 mod potato;
 mod safety;
@@ -36,12 +38,19 @@ use tauri::{Emitter, Manager};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .on_window_event(|window, event| {
+            // The crosshair overlay must not keep the app alive when the main window closes.
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let state = Arc::new(state::AppState::new(dir));
             macros::init(&state.data_dir);
+            overlay::init(app.handle(), &state.data_dir);
             watcher::spawn(app.handle().clone(), state.clone());
             // Unbestätigte Auflösung aus einer abgestürzten Sitzung zurücksetzen.
             if let Some(msg) = stretched::recover(&state.data_dir) {
@@ -128,6 +137,13 @@ pub fn run() {
             commands::measure_icmp,
             commands::macros_get,
             commands::macros_save,
+            commands::crosshair_lib_get,
+            commands::crosshair_lib_save,
+            commands::crosshair_export,
+            commands::overlay_get,
+            commands::overlay_set,
+            commands::overlay_monitors,
+            commands::overlay_svg,
             commands::dns_benchmark,
             commands::set_dns,
             commands::flush_dns,

@@ -493,6 +493,78 @@ pub async fn measure_icmp(host: String, count: usize) -> AppResult<LatencyResult
     blocking(move || network::icmp_latency(host.trim(), count)).await
 }
 
+/* ── Crosshair Lab ──────────────────────────────────────────────── */
+
+const MAX_LIBRARY: usize = 40 * 1024 * 1024;
+
+/// The design library is stored as JSON; the frontend validates its structure.
+#[tauri::command]
+pub async fn crosshair_lib_get(state: St<'_>) -> AppResult<Option<String>> {
+    let p = state.data_dir.join("crosshairs.json");
+    blocking(move || Ok(std::fs::read_to_string(p).ok())).await
+}
+
+#[tauri::command]
+pub async fn crosshair_lib_save(state: St<'_>, json: String) -> AppResult<()> {
+    if json.len() > MAX_LIBRARY {
+        return Err(AppError::InvalidInput("Your crosshair library is too large (images?)".into()));
+    }
+    serde_json::from_str::<serde_json::Value>(&json).map_err(|_| AppError::InvalidInput("Invalid crosshair data".into()))?;
+    let dir = state.data_dir.clone();
+    blocking(move || {
+        let tmp = dir.join("crosshairs.json.tmp");
+        std::fs::write(&tmp, json.as_bytes())?;
+        std::fs::rename(&tmp, dir.join("crosshairs.json"))?;
+        Ok(())
+    })
+    .await
+}
+
+/// Opens a save dialog and writes an exported design (PNG, SVG or JSON). Returns the path or None.
+#[tauri::command]
+pub async fn crosshair_export(app: AppHandle, name: String, ext: String, base64: String) -> AppResult<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    let ext = match ext.as_str() {
+        "png" | "svg" | "json" => ext,
+        _ => return Err(AppError::InvalidInput("Unsupported format".into())),
+    };
+    let bytes = crate::logic::text::base64_decode(&base64).ok_or_else(|| AppError::InvalidInput("Invalid file data".into()))?;
+    if bytes.len() > MAX_LIBRARY {
+        return Err(AppError::InvalidInput("File too large".into()));
+    }
+    let safe: String = name.chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_')).take(60).collect();
+    let file = format!("{}.{ext}", if safe.trim().is_empty() { "crosshair" } else { safe.trim() });
+    blocking(move || {
+        let Some(path) = app.dialog().file().set_file_name(&file).add_filter(ext.to_uppercase(), &[ext.as_str()]).blocking_save_file().and_then(|f| f.into_path().ok()) else {
+            return Ok(None);
+        };
+        std::fs::write(&path, bytes)?;
+        Ok(Some(path.display().to_string()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn overlay_get() -> AppResult<crate::overlay::OverlayConfig> {
+    Ok(crate::overlay::get())
+}
+
+#[tauri::command]
+pub async fn overlay_set(app: AppHandle, config: crate::overlay::OverlayConfig) -> AppResult<crate::overlay::OverlayConfig> {
+    blocking(move || crate::overlay::set(&app, config)).await
+}
+
+#[tauri::command]
+pub async fn overlay_monitors(app: AppHandle) -> AppResult<Vec<crate::overlay::MonitorInfo>> {
+    Ok(crate::overlay::monitors(&app))
+}
+
+/// Used by the overlay window itself.
+#[tauri::command]
+pub async fn overlay_svg() -> AppResult<String> {
+    Ok(crate::overlay::get().svg)
+}
+
 /* ── Macros ─────────────────────────────────────────────────────── */
 
 #[tauri::command]

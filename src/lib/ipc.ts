@@ -137,6 +137,13 @@ export interface MacroDef {
 }
 export interface MacroConfig { enabled: boolean; macros: MacroDef[]; running: boolean }
 
+export interface OverlayHotkey { ctrl: boolean; shift: boolean; alt: boolean; vk: number }
+export interface OverlayConfig {
+  visible: boolean; monitor: number; offsetX: number; offsetY: number; scale: number;
+  hotkey: OverlayHotkey | null; designId: string | null; svg: string;
+}
+export interface MonitorInfo { index: number; name: string; width: number; height: number }
+
 export const api = {
   getSystemInfo: () => call<SystemInfo>("get_system_info"),
   getLiveMetrics: () => call<LiveMetrics>("get_live_metrics"),
@@ -209,6 +216,13 @@ export const api = {
 
   macrosGet: () => call<MacroConfig>("macros_get"),
   macrosSave: (config: Omit<MacroConfig, "running">) => call<MacroConfig>("macros_save", { config }),
+  crosshairLibGet: () => call<string | null>("crosshair_lib_get"),
+  crosshairLibSave: (json: string) => call<void>("crosshair_lib_save", { json }),
+  crosshairExport: (name: string, ext: "png" | "svg" | "json", base64: string) => call<string | null>("crosshair_export", { name, ext, base64 }),
+  overlayGet: () => call<OverlayConfig>("overlay_get"),
+  overlaySet: (config: OverlayConfig) => call<OverlayConfig>("overlay_set", { config }),
+  overlayMonitors: () => call<MonitorInfo[]>("overlay_monitors"),
+  overlaySvg: () => call<string>("overlay_svg"),
   checkUpdate: () => call<UpdateInfo>("check_update"),
   installUpdate: () => call<void>("install_update"),
 };

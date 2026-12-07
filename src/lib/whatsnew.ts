@@ -13,6 +13,14 @@ export const RELEASES: ReleaseNote[] = [
     items: [{ text: "WRATH TWEAKS is now activated with a license key – entered once, never asked again.", open: "settings" }],
   },
   {
+    version: "1.6.3",
+    items: [
+      { text: "New: Crosshair Lab – design your own crosshair with lines, shapes, text and images, layers, outline and glow.", open: "crosshair" },
+      { text: "Show your crosshair as a click-through overlay on top of any game, with a hotkey (default Ctrl+Shift+X)." },
+      { text: "Save, duplicate, favorite and export your crosshairs as PNG, SVG or JSON." },
+    ],
+  },
+  {
     version: "1.6.2",
     items: [{ text: "New: this “What’s new” window – after every update you see what changed." }],
   },

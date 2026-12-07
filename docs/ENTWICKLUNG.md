@@ -86,3 +86,11 @@ Erhalten: `platform/display.rs` (Lesen/Setzen/Zurücksetzen), `Target::DisplayMo
 - `logic/macros.rs`: reine Engine (Hold/Tap, Verzögerung, Blockieren, App-Filter, Auto-Repeat-Schutz), mit Tests.
 - `macros.rs`: Low-Level-Keyboard-Hook (`WH_KEYBOARD_LL`) in eigenem Thread mit Message-Loop; SendInput (Scancode) aus einem Worker-Thread, damit der Hook sofort zurückkehrt. Injizierte Events werden ignoriert. Hook läuft nur, wenn Makros an sind; Konfiguration in `macros.json`. Einschalten erfordert eine aktive Lizenz.
 - UNVERIFIZIERT: Verhalten in Spielen mit Kernel-Anti-Cheat (manche blockieren simulierte Eingaben); Programme mit Adminrechten sehen keine Eingaben aus einer nicht erhöhten App (UIPI).
+
+## Crosshair Lab (1.6.3)
+- Datenmodell `src/lib/crosshair/model.ts` (Format-Version, Validierung aller Importe), ein Renderer `render.ts` (SVG) für Designer, Vorschaubilder, Export und Overlay.
+- Bibliothek: `crosshairs.json` im App-Datenordner (Commands `crosshair_lib_get/save`), Export über Speichern-Dialog (`crosshair_export`).
+- Overlay: `overlay.rs` – zweites Fenster `overlay` (transparent, ohne Rahmen, always-on-top, `set_ignore_cursor_events`), lädt dasselbe Bundle und rendert nur das SVG (`CrosshairOverlayView`). Hotkey: `hotkey.rs` mit `RegisterHotKey`.
+- Schließt das Hauptfenster, beendet sich die App (Overlay hält sie nicht am Leben).
+- UNVERIFIZIERT bis zum Test auf Windows: Transparenz des Overlay-Fensters, Durchklicken, Hotkey, Verhalten bei mehreren Bildschirmen/DPI.
+- Offen: Animation Studio, Draw-Layer, Gruppen, Collections/Profile, Discover (mit Backend-Schnittstelle).

@@ -4,6 +4,15 @@
 - **Lizenz-Key**: Beim ersten Start wird einmalig ein Key abgefragt (offline geprüft). Danach nie wieder, auch nicht nach Updates.
 - Makros lassen sich nur mit aktivierter Lizenz einschalten.
 
+## 1.6.3 – Crosshair Lab
+- Neuer Tab **Crosshair Lab** mit Overview, Designer, My Crosshairs und Overlay.
+- **Designer**: Linien oben/unten/links/rechts einzeln (Länge, Dicke, Abstand, Position, Drehung, Farbe, Deckkraft, Umriss, Leuchten, Unschärfe), Mittelpunkt (Kreis/Quadrat/Raute), 14 Formen inkl. Radial (3–8 Arme) und eigenem Polygon mit ziehbaren Punkten, Text- und Bild-Ebenen (PNG/JPEG/WebP/GIF, max. 2 MB).
+- Ebenen: sichtbar/gesperrt, umbenennen, duplizieren, Reihenfolge per Drag-and-drop, Mehrfachauswahl, gemeinsames Bearbeiten.
+- Fläche: Zoom (Mausrad), Verschieben (mittlere Maustaste), Ziehen, Größe über Eckgriff, Drehen über Griff, Auswahlrahmen, Rechtsklickmenü, Raster, Einrasten, Hilfslinien, Hintergründe. Tastenkürzel Strg+Z/Y/C/V/D/A, Entf, Pfeiltasten.
+- **My Crosshairs**: automatisch gespeichert, Suche, Sortierung, Favoriten, Raster-/Listenansicht, Duplizieren, Umbenennen, Löschen, Export als PNG/SVG/JSON, JSON-Import mit Prüfung und Vorschau.
+- **Desktop-Overlay**: transparentes, randloses, durchklickbares Fenster immer im Vordergrund; Bildschirmwahl, Versatz, Größe 25–400 %, globaler Hotkey (Standard Strg+Umschalt+X). Keine Eingriffe ins Spiel. Nicht sichtbar in exklusivem Vollbild.
+- Noch nicht enthalten (folgt): Animationen, Freihand-Zeichnen, Gruppen, Sammlungen/Profile, Discover.
+
 ## 1.6.2 – Was ist neu
 - Nach jedem Update zeigt die App einmalig ein Fenster **„Was ist neu“** mit den Neuerungen (mit „Öffnen“-Knopf direkt zum passenden Tab).
 - Jederzeit wieder aufrufbar unter **Settings → Updates & about → What’s new**.

@@ -39,6 +39,35 @@ pub fn base64(data: &[u8]) -> String {
     out
 }
 
+/// Decodes standard Base64 (padding optional, whitespace ignored). None on invalid input.
+pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
+    let mut out = Vec::with_capacity(s.len() / 4 * 3);
+    let mut buf = 0u32;
+    let mut bits = 0u32;
+    let mut pad = false;
+    for c in s.bytes() {
+        if c.is_ascii_whitespace() {
+            continue;
+        }
+        if c == b'=' {
+            pad = true;
+            continue;
+        }
+        if pad {
+            return None;
+        }
+        let v = B64.iter().position(|&b| b == c)? as u32;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buf >> bits) as u8);
+            buf &= (1 << bits) - 1;
+        }
+    }
+    Some(out)
+}
+
 /// PowerShell `-EncodedCommand` erwartet Base64 von UTF-16LE.
 /// So entfallen alle Quoting-Probleme bei der Übergabe.
 pub fn powershell_encoded(script: &str) -> String {
@@ -121,6 +150,10 @@ mod tests {
     #[test]
     fn b64() {
         assert_eq!(base64(b""), "");
+        for sample in [&b""[..], b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", &[0u8, 255, 128, 7][..]] {
+            assert_eq!(base64_decode(&base64(sample)).as_deref(), Some(sample));
+        }
+        assert!(base64_decode("ab$c").is_none());
         assert_eq!(base64(b"f"), "Zg==");
         assert_eq!(base64(b"fo"), "Zm8=");
         assert_eq!(base64(b"foo"), "Zm9v");

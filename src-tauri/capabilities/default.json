@@ -1,8 +1,11 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Minimale Rechte für das Hauptfenster. Keine Shell-, FS- oder HTTP-Plugins – das Frontend erreicht ausschließlich die explizit registrierten WRATH-Commands.",
-  "windows": ["main"],
+  "description": "Minimale Rechte für das Hauptfenster und das Crosshair-Overlay. Keine Shell-, FS- oder HTTP-Plugins – das Frontend erreicht ausschließlich die explizit registrierten WRATH-Commands.",
+  "windows": [
+    "main",
+    "overlay"
+  ],
   "permissions": [
     "core:default"
   ]

@@ -1052,5 +1052,10 @@ const d: Dict = {
   "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Yalnızca klavye tuşları algılanır. Fare tekerleğiyle ya da oyunda otomatik silah değişimi (ör. bir şey aldıktan sonra) fark edilmez – silah tuşuna tekrar basman yeterli. Overlay ana nişangahınla başlar.",
   "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Yeni: her silah tuşu için farklı nişangah – ör. pompalı için E, AR için 1 (Crosshair Lab → Overlay).",
   "At most 16 weapon keys": "En fazla 16 silah tuşu",
+  "Start with Windows": "Windows ile başlat",
+  "WRATH TWEAKS opens automatically every time you sign in to Windows. Needed for automatic profile activation.": "WRATH TWEAKS her Windows oturum açılışında otomatik açılır. Otomatik profil etkinleştirme için gerekir.",
+  "Start minimised": "Simge durumunda başlat",
+  "Opens in the taskbar instead of in front of everything.": "Öne gelmek yerine görev çubuğunda açılır.",
+  "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Ayarlar: “Windows ile başlat” artık WRATH TWEAKS'i normal açar – simge durumunda başlatma ayrı bir seçenek.",
 };
 export default d;

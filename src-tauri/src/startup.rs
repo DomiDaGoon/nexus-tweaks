@@ -123,14 +123,25 @@ pub const SELF_NAME: &str = "WRATH TWEAKS";
 /// Name des Autostart-Eintrags der Vorgängerversion (NEXUS TWEAKS ≤ 1.1).
 pub const LEGACY_SELF_NAME: &str = "NEXUS TWEAKS";
 
-pub fn self_autostart_enabled() -> bool {
-    registry::read_string(Hive::Hkcu, RUN, SELF_NAME).is_some()
+#[derive(Debug, Clone, Copy, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SelfAutostart {
+    pub enabled: bool,
+    pub minimized: bool,
 }
 
-pub fn set_self_autostart(enable: bool) -> AppResult<()> {
+/// WRATH's own entry under HKCU\…\Run (no admin rights needed).
+pub fn self_autostart() -> SelfAutostart {
+    match registry::read_string(Hive::Hkcu, RUN, SELF_NAME) {
+        Some(cmd) => SelfAutostart { enabled: true, minimized: cmd.contains("--minimized") },
+        None => SelfAutostart { enabled: false, minimized: false },
+    }
+}
+
+pub fn set_self_autostart(enable: bool, minimized: bool) -> AppResult<()> {
     let val = if enable {
         let exe = std::env::current_exe()?;
-        Val::Sz(format!("\"{}\" --minimized", exe.display()))
+        Val::Sz(format!("\"{}\"{}", exe.display(), if minimized { " --minimized" } else { "" }))
     } else {
         Val::Absent
     };

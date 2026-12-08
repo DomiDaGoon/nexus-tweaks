@@ -13,6 +13,10 @@ export const RELEASES: ReleaseNote[] = [
     items: [{ text: "WRATH TWEAKS is now activated with a license key – entered once, never asked again.", open: "settings" }],
   },
   {
+    version: "1.6.5",
+    items: [{ text: "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.", open: "settings" }],
+  },
+  {
     version: "1.6.4",
     items: [{ text: "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).", open: "crosshair" }],
   },

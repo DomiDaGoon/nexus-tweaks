@@ -1,6 +1,6 @@
 [package]
 name = "wrath-tweaks"
-version = "1.6.4"
+version = "1.6.5"
 description = "WRATH TWEAKS – PC & Gaming Optimization Suite"
 edition = "2021"
 rust-version = "1.77"

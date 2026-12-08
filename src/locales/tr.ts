@@ -1057,5 +1057,12 @@ const d: Dict = {
   "Start minimised": "Simge durumunda başlat",
   "Opens in the taskbar instead of in front of everything.": "Öne gelmek yerine görev çubuğunda açılır.",
   "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Ayarlar: “Windows ile başlat” artık WRATH TWEAKS'i normal açar – simge durumunda başlatma ayrı bir seçenek.",
+  "hold to spam": "spam için basılı tut",
+  "Spam while held": "Basılı tutarken spam",
+  "Speed": "Hız",
+  "{n} per second": "Saniyede {n}",
+  "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Tuşu basılı tuttuğun sürece seçilen hızda tekrar tekrar basılır – oyun yalnızca tekrarlanan basışları görür.",
+  "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Tetik tuşunu basılı tuttuğun sürece ek tuşlar seçilen hızda tekrar tekrar basılır.",
+  "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Makrolar: yeni “Basılı tutarken spam” modu – bir tuşu basılı tut, o (veya başka tuşlar) saniyede 1–50 kez tekrar tekrar basılsın.",
 };
 export default d;

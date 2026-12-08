@@ -134,8 +134,10 @@ export interface UpdateInfo { available: boolean; current: string; version: stri
 /* ── Commands ────────────────────────────────────────────────────── */
 
 export interface MacroDef {
-  id: string; name: string; trigger: number; actions: number[]; mode: "hold" | "tap";
+  id: string; name: string; trigger: number; actions: number[]; mode: "hold" | "tap" | "repeat";
   delayMs: number; blockTrigger: boolean; app: string | null; enabled: boolean;
+  /** Presses per second in spam mode. */
+  rate: number;
 }
 export interface MacroConfig { enabled: boolean; macros: MacroDef[]; running: boolean }
 

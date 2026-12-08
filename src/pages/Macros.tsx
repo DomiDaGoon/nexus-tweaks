@@ -64,7 +64,7 @@ function MacroCard({ m, games, onChange, onDelete }: {
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-(--color-muted)">{t("When I press")}</span>
         <KeyCapture value={m.trigger || null} onChange={(vk) => set({ trigger: vk })} placeholder={t("Choose key")} />
-        <span className="text-(--color-muted)">{m.blockTrigger ? t("press instead") : t("also press")}</span>
+        <span className="text-(--color-muted)">{m.mode === "repeat" ? t("hold to spam") : m.blockTrigger ? t("press instead") : t("also press")}</span>
         {m.actions.map((vk, i) => (
           <span key={i} className="inline-flex h-9 items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 pr-1 pl-3 font-mono font-semibold text-cyan-100">
             {vkLabel(vk)}
@@ -74,16 +74,21 @@ function MacroCard({ m, games, onChange, onDelete }: {
           </span>
         ))}
         {m.actions.length < MAX_ACTIONS && (
-          <KeyCapture value={null} onChange={(vk) => !m.actions.includes(vk) && set({ actions: [...m.actions, vk] })} placeholder={m.actions.length ? "+" : t("Add key")} />
+          <KeyCapture value={null} onChange={(vk) => !m.actions.includes(vk) && (vk !== m.trigger || m.mode === "repeat") && set({ actions: [...m.actions, vk] })} placeholder={m.actions.length ? "+" : t("Add key")} />
         )}
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-xs text-(--color-muted)">
           {t("Mode")}
-          <select value={m.mode} onChange={(e) => set({ mode: e.target.value as MacroDef["mode"] })} className={`${SELECT} mt-1 block w-full`}>
+          <select value={m.mode} onChange={(e) => {
+            const mode = e.target.value as MacroDef["mode"];
+            // Leaving spam mode: the trigger can't be one of its own extra keys any more.
+            set({ mode, actions: mode === "repeat" ? m.actions : m.actions.filter((a) => a !== m.trigger) });
+          }} className={`${SELECT} mt-1 block w-full`}>
             <option value="hold">{t("Hold together")}</option>
             <option value="tap">{t("Tap once")}</option>
+            <option value="repeat">{t("Spam while held")}</option>
           </select>
         </label>
         <label className="text-xs text-(--color-muted)">
@@ -120,10 +125,30 @@ function MacroCard({ m, games, onChange, onDelete }: {
           </div>
         </div>
       </div>
+      {m.mode === "repeat" && (
+        <div className="mt-4 rounded-xl border border-(--color-line) bg-white/[0.02] p-3">
+          <label className="block text-xs text-(--color-muted)">
+            <span className="flex items-center justify-between">
+              {t("Speed")}
+              <span className="font-mono text-sm font-semibold text-white">{t("{n} per second", { n: m.rate })} · {Math.round(1000 / Math.max(1, m.rate))} ms</span>
+            </span>
+            <input type="range" min={1} max={50} step={1} value={m.rate} onChange={(e) => set({ rate: Number(e.target.value) })} className="mt-2 w-full accent-violet-500" />
+          </label>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {[5, 10, 15, 20, 30, 50].map((r) => (
+              <button key={r} onClick={() => set({ rate: r })} className={`rounded-md border px-2 py-0.5 text-xs ${m.rate === r ? "border-violet-400/60 bg-violet-500/20 text-white" : "border-(--color-line) text-(--color-muted) hover:text-white"}`}>{r}/s</button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="mt-3 text-xs text-(--color-muted)">
         {m.mode === "hold"
           ? t("The extra keys stay pressed as long as you hold the trigger key.")
-          : t("The extra keys are pressed and released once, one after another.")}
+          : m.mode === "tap"
+            ? t("The extra keys are pressed and released once, one after another.")
+            : m.actions.includes(m.trigger)
+              ? t("While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.")
+              : t("While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.")}
       </p>
     </Card>
   );
@@ -167,7 +192,7 @@ export function Macros() {
   const add = () =>
     setDraft((d) => d && {
       ...d,
-      macros: [...d.macros, { id: newId(), name: t("Macro {n}", { n: d.macros.length + 1 }), trigger: 0, actions: [], mode: "hold", delayMs: 0, blockTrigger: false, app: null, enabled: true }],
+      macros: [...d.macros, { id: newId(), name: t("Macro {n}", { n: d.macros.length + 1 }), trigger: 0, actions: [], mode: "hold", delayMs: 0, blockTrigger: false, app: null, enabled: true, rate: 10 }],
     });
 
   return (

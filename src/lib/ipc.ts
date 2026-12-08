@@ -146,6 +146,8 @@ export interface OverlayConfig {
 export interface SlotBinding { vk: number; designId: string; svg: string }
 export interface MonitorInfo { index: number; name: string; width: number; height: number }
 
+export interface SelfAutostart { enabled: boolean; minimized: boolean }
+
 export const api = {
   getSystemInfo: () => call<SystemInfo>("get_system_info"),
   getLiveMetrics: () => call<LiveMetrics>("get_live_metrics"),
@@ -153,8 +155,8 @@ export const api = {
   getSettings: () => call<Settings>("get_settings"),
   updateSettings: (patch: Partial<Pick<Settings, "monitoringIntervalMs" | "latencyHost" | "latencyPort" | "autoGamingEnabled" | "autoGamingProfile" | "reduceMotion">>) =>
     call<Settings>("update_settings", { patch }),
-  getSelfAutostart: () => call<boolean>("get_self_autostart"),
-  setSelfAutostart: (enabled: boolean) => call<boolean>("set_self_autostart", { enabled }),
+  getSelfAutostart: () => call<SelfAutostart>("get_self_autostart"),
+  setSelfAutostart: (enabled: boolean, minimized: boolean) => call<SelfAutostart>("set_self_autostart", { enabled, minimized }),
   openExternal: (target: string) => call<void>("open_external", { target }),
   revealPath: (path: string) => call<void>("reveal_path", { path }),
 

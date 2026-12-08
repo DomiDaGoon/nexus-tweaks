@@ -1038,5 +1038,10 @@ const d: Dict = {
   "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Розпізнаються лише клавіші клавіатури. Зміну зброї коліщатком миші або автоматично в грі (наприклад, після підбору) WRATH не помічає – просто натисни клавішу зброї ще раз. Оверлей починає з основного прицілу.",
   "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Нове: свій приціл для кожної клавіші зброї – наприклад, E для дробовика, 1 для автомата (Crosshair Lab → Оверлей).",
   "At most 16 weapon keys": "Не більше 16 клавіш зброї",
+  "Start with Windows": "Запускати разом із Windows",
+  "WRATH TWEAKS opens automatically every time you sign in to Windows. Needed for automatic profile activation.": "WRATH TWEAKS відкривається автоматично під час кожного входу в Windows. Потрібно для автоматичної активації профілів.",
+  "Start minimised": "Запускати згорнутим",
+  "Opens in the taskbar instead of in front of everything.": "Відкривається на панелі завдань, а не поверх усіх вікон.",
+  "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Налаштування: «Запускати разом із Windows» тепер відкриває WRATH TWEAKS як зазвичай – запуск згорнутим став окремою опцією.",
 };
 export default d;

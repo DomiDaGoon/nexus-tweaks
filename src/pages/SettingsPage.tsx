@@ -2,7 +2,7 @@ import { OPEN_WHATS_NEW } from "../components/WhatsNew";
 import { LANGUAGES, lang, setLanguage, t } from "../lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Languages, Settings as SettingsIcon } from "lucide-react";
-import { api } from "../lib/ipc";
+import { api, type SelfAutostart } from "../lib/ipc";
 import { MODULES } from "../lib/modules";
 import { useApp } from "../lib/app-context";
 import { Button, Card, PageHeader, Pill, Spinner, Toggle } from "../components/ui/primitives";
@@ -13,7 +13,7 @@ export function SettingsPage({ version }: { version: string | null }) {
   const fb = useFeedback();
   const [interval, setIntervalMs] = useState(1000);
   const [host, setHost] = useState("");
-  const [autostart, setAutostart] = useState<boolean | null>(null);
+  const [autostart, setAutostart] = useState<SelfAutostart | null>(null);
   const [checking, setChecking] = useState(false);
   const checkUpdate = async () => {
     setChecking(true);
@@ -78,9 +78,20 @@ export function SettingsPage({ version }: { version: string | null }) {
 
       <Card title={t("Behaviour")}>
         <div className="space-y-4">
-          <SettingRow title={t("Start with Windows (minimised)")} desc={t("Needed so automatic profile activation works without opening the app manually.")}>
-            <Toggle checked={!!autostart} disabled={autostart === null} onChange={async (v) => { const r = await fb.run(() => api.setSelfAutostart(v), v ? t("WRATH starts with Windows.") : t("Autostart removed.")); if (r !== undefined) setAutostart(r); }} />
+          <SettingRow title={t("Start with Windows")} desc={t("WRATH TWEAKS opens automatically every time you sign in to Windows. Needed for automatic profile activation.")}>
+            <Toggle checked={!!autostart?.enabled} disabled={autostart === null} label={t("Start with Windows")} onChange={async (v) => {
+              const r = await fb.run(() => api.setSelfAutostart(v, autostart?.minimized ?? false), v ? t("WRATH starts with Windows.") : t("Autostart removed."));
+              if (r !== undefined) setAutostart(r);
+            }} />
           </SettingRow>
+          {autostart?.enabled && (
+            <SettingRow title={t("Start minimised")} desc={t("Opens in the taskbar instead of in front of everything.")}>
+              <Toggle checked={autostart.minimized} label={t("Start minimised")} onChange={async (v) => {
+                const r = await fb.run(() => api.setSelfAutostart(true, v), t("Saved."));
+                if (r !== undefined) setAutostart(r);
+              }} />
+            </SettingRow>
+          )}
           <SettingRow title={t("Activate profile automatically when a game starts")} desc={t("Configure per game under Game Profiles.")}>
             <Toggle checked={settings.autoGamingEnabled} onChange={(v) => save({ autoGamingEnabled: v })} />
           </SettingRow>

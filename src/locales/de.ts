@@ -1153,5 +1153,10 @@ const d: Dict = {
   "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Erkannt werden nur Tastatur-Tasten. Waffenwechsel per Mausrad oder automatisch im Spiel (z. B. nach dem Aufheben) bemerkt WRATH nicht – drück dann einfach die Waffentaste noch mal. Das Overlay startet mit deinem Haupt-Fadenkreuz.",
   "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Neu: ein eigenes Fadenkreuz pro Waffentaste – z. B. E für die Pump, 1 für die AR (Crosshair Lab → Overlay).",
   "At most 16 weapon keys": "Höchstens 16 Waffentasten",
+  "Start with Windows": "Mit Windows starten",
+  "WRATH TWEAKS opens automatically every time you sign in to Windows. Needed for automatic profile activation.": "WRATH TWEAKS öffnet sich bei jeder Windows-Anmeldung automatisch. Nötig für die automatische Profil-Aktivierung.",
+  "Start minimised": "Minimiert starten",
+  "Opens in the taskbar instead of in front of everything.": "Öffnet sich in der Taskleiste statt im Vordergrund.",
+  "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Settings: „Mit Windows starten“ öffnet WRATH TWEAKS jetzt normal – minimiert starten ist eine eigene Option.",
 };
 export default d;

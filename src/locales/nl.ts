@@ -1038,5 +1038,10 @@ const d: Dict = {
   "Only keyboard keys are detected. Switching weapons with the mouse wheel or automatically in game (e.g. after picking something up) isn’t noticed – just press the weapon key again. The overlay starts with your main crosshair.": "Alleen toetsenbordtoetsen worden herkend. Wapenwissels met het muiswiel of automatisch in de game (bijv. na iets oppakken) worden niet opgemerkt – druk dan gewoon nog eens op de wapentoets. De overlay begint met je hoofdvizier.",
   "New: a different crosshair per weapon key – e.g. E for the shotgun, 1 for the AR (Crosshair Lab → Overlay).": "Nieuw: een eigen vizier per wapentoets – bijv. E voor de shotgun, 1 voor de AR (Crosshair Lab → Overlay).",
   "At most 16 weapon keys": "Maximaal 16 wapentoetsen",
+  "Start with Windows": "Starten met Windows",
+  "WRATH TWEAKS opens automatically every time you sign in to Windows. Needed for automatic profile activation.": "WRATH TWEAKS opent automatisch telkens als je je aanmeldt bij Windows. Nodig voor automatische profielactivering.",
+  "Start minimised": "Geminimaliseerd starten",
+  "Opens in the taskbar instead of in front of everything.": "Opent in de taakbalk in plaats van op de voorgrond.",
+  "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Instellingen: “Starten met Windows” opent WRATH TWEAKS nu normaal – geminimaliseerd starten is een aparte optie.",
 };
 export default d;

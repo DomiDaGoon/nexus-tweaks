@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.5 – Autostart
+- Settings → Behaviour: **„Mit Windows starten“** öffnet WRATH TWEAKS jetzt normal im Vordergrund.
+- Neue Unteroption **„Minimiert starten“** (vorher immer minimiert; bestehende Einstellungen bleiben erhalten).
+- Eintrag liegt unter HKCU\…\Run (keine Adminrechte nötig) und wird beim Ausschalten wieder entfernt.
+
 ## 1.6.4 – Fadenkreuz pro Waffentaste
 - Crosshair Lab → Overlay: **Fadenkreuz pro Waffentaste** (bis zu 16). Beispiel: E → Pump-Fadenkreuz, 1 → AR-Fadenkreuz.
 - Die Taste wird nur mitgelesen und geht normal ans Spiel (kein Blockieren, keine simulierten Eingaben). Optional nur in einem bestimmten Spiel aktiv.

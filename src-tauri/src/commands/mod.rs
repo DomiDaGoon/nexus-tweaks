@@ -115,14 +115,14 @@ pub fn update_settings(state: St<'_>, patch: SettingsPatch) -> AppResult<Setting
 }
 
 #[tauri::command]
-pub fn get_self_autostart() -> bool {
-    startup::self_autostart_enabled()
+pub fn get_self_autostart() -> startup::SelfAutostart {
+    startup::self_autostart()
 }
 
 #[tauri::command]
-pub fn set_self_autostart(enabled: bool) -> AppResult<bool> {
-    startup::set_self_autostart(enabled)?;
-    Ok(startup::self_autostart_enabled())
+pub fn set_self_autostart(enabled: bool, minimized: bool) -> AppResult<startup::SelfAutostart> {
+    startup::set_self_autostart(enabled, minimized)?;
+    Ok(startup::self_autostart())
 }
 
 /// Öffnet ausschließlich fest hinterlegte Ziele (Herstellerseiten, Windows-Einstellungen).

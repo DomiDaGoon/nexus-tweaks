@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.6 – Spam-Makros
+- Makros: neuer Modus **„Spammen solange gedrückt“**. Solange die Auslösetaste gehalten wird, werden die Tasten immer wieder kurz gedrückt.
+- Geschwindigkeit 1–50 pro Sekunde (Regler + Schnellwahl 5/10/15/20/30/50).
+- Die Auslösetaste darf selbst die gespammte Taste sein (E hält → E wird gespammt); dann wird die echte Taste blockiert, damit das Spiel nur die Spam-Drücke sieht.
+- Läuft in eigenem Thread mit festem Takt, stoppt sofort beim Loslassen und beim Ausschalten der Makros.
+
 ## 1.6.5 – Autostart
 - Settings → Behaviour: **„Mit Windows starten“** öffnet WRATH TWEAKS jetzt normal im Vordergrund.
 - Neue Unteroption **„Minimiert starten“** (vorher immer minimiert; bestehende Einstellungen bleiben erhalten).

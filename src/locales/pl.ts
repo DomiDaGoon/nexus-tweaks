@@ -1043,5 +1043,12 @@ const d: Dict = {
   "Start minimised": "Uruchamiaj zminimalizowany",
   "Opens in the taskbar instead of in front of everything.": "Otwiera się na pasku zadań zamiast na pierwszym planie.",
   "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Ustawienia: „Uruchamiaj z Windows” otwiera teraz WRATH TWEAKS normalnie – start zminimalizowany to osobna opcja.",
+  "hold to spam": "przytrzymaj, aby spamować",
+  "Spam while held": "Spamuj podczas trzymania",
+  "Speed": "Szybkość",
+  "{n} per second": "{n} na sekundę",
+  "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Dopóki trzymasz klawisz, jest on naciskany raz za razem w wybranym tempie – gra widzi tylko powtarzane naciśnięcia.",
+  "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Dopóki trzymasz klawisz wyzwalający, dodatkowe klawisze są naciskane raz za razem w wybranym tempie.",
+  "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Makra: nowy tryb „Spamuj podczas trzymania” – przytrzymaj klawisz, a on (lub inne klawisze) będzie naciskany raz za razem, 1–50 razy na sekundę.",
 };
 export default d;

@@ -1043,5 +1043,12 @@ const d: Dict = {
   "Start minimised": "Запускать свёрнутым",
   "Opens in the taskbar instead of in front of everything.": "Открывается на панели задач, а не поверх всех окон.",
   "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Настройки: «Запускать вместе с Windows» теперь открывает WRATH TWEAKS как обычно – запуск свёрнутым стал отдельной опцией.",
+  "hold to spam": "удерживай для спама",
+  "Spam while held": "Спамить при удержании",
+  "Speed": "Скорость",
+  "{n} per second": "{n} в секунду",
+  "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Пока ты держишь клавишу, она нажимается снова и снова с выбранной скоростью – игра видит только повторные нажатия.",
+  "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Пока ты держишь клавишу-триггер, дополнительные клавиши нажимаются снова и снова с выбранной скоростью.",
+  "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Макросы: новый режим «Спамить при удержании» – удерживай клавишу, и она (или другие клавиши) нажимается снова и снова, от 1 до 50 раз в секунду.",
 };
 export default d;

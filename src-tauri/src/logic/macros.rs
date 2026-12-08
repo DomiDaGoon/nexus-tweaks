@@ -3,6 +3,8 @@
 //! A macro has a trigger key and up to `MAX_ACTIONS` extra keys:
 //! - `Hold`: the extra keys go down with the trigger and up when it is released.
 //! - `Tap`:  each extra key is pressed and released once when the trigger goes down.
+//! - `Repeat`: the keys are tapped again and again ("spam") while the trigger is held,
+//!   `rate` times per second. The trigger itself may be one of the keys (E spams E).
 //!
 //! Simulated (injected) input is never fed into the engine, so macros cannot
 //! trigger each other or loop.
@@ -14,11 +16,14 @@ pub const MAX_ACTIONS: usize = 8;
 pub const MAX_DELAY_MS: u32 = 2000;
 /// Gap between down and up of a tapped key; many games poll input per frame.
 pub const TAP_HOLD_MS: u32 = 15;
+pub const MIN_RATE: u32 = 1;
+pub const MAX_RATE: u32 = 50;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Hold,
     Tap,
+    Repeat,
 }
 
 impl Mode {
@@ -26,6 +31,7 @@ impl Mode {
         match s {
             "hold" => Some(Mode::Hold),
             "tap" => Some(Mode::Tap),
+            "repeat" => Some(Mode::Repeat),
             _ => None,
         }
     }
@@ -33,6 +39,7 @@ impl Mode {
         match self {
             Mode::Hold => "hold",
             Mode::Tap => "tap",
+            Mode::Repeat => "repeat",
         }
     }
 }
@@ -49,6 +56,8 @@ pub struct Macro {
     /// Lower-case process name (e.g. "fortniteclient-win64-shipping.exe"); None = everywhere.
     pub app: Option<String>,
     pub enabled: bool,
+    /// Presses per second for `Repeat`.
+    pub rate: u32,
 }
 
 /// One simulated key event; `delay_ms` is waited before sending it.
@@ -90,8 +99,11 @@ pub fn validate(m: &Macro) -> Result<(), String> {
     if m.actions.iter().any(|&a| !valid_vk(a)) {
         return Err("Invalid key in macro".into());
     }
-    if m.actions.contains(&m.trigger) {
+    if m.mode != Mode::Repeat && m.actions.contains(&m.trigger) {
         return Err("The trigger key can't also be an extra key".into());
+    }
+    if m.mode == Mode::Repeat && !(MIN_RATE..=MAX_RATE).contains(&m.rate) {
+        return Err(format!("Speed must be between {MIN_RATE} and {MAX_RATE} per second"));
     }
     if m.delay_ms > MAX_DELAY_MS {
         return Err(format!("Delay must be at most {MAX_DELAY_MS} ms"));
@@ -127,16 +139,32 @@ pub struct Engine {
     macros: Vec<Macro>,
     /// Physically held trigger keys (to ignore auto-repeat).
     held: HashSet<u16>,
+    /// Triggers with a running repeat ("spam").
+    repeating: HashSet<u16>,
     /// Triggers whose key-down was swallowed – their key-up must be swallowed too.
     blocked: HashSet<u16>,
     /// Extra keys currently held down by Hold macros, per trigger.
     holding: Vec<(u16, Vec<u16>)>,
 }
 
+/// Start/stop of a repeating ("spam") macro; the timing runs on the Windows side.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Repeat {
+    Start { trigger: u16, keys: Vec<u16>, interval_ms: u32, delay_ms: u32 },
+    Stop { trigger: u16 },
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Reaction {
     pub block: bool,
     pub out: Vec<Out>,
+    pub repeat: Option<Repeat>,
+}
+
+/// Interval between presses, and how long each press is held (a short, game-friendly tap).
+pub fn repeat_timing(rate: u32) -> (u32, u32) {
+    let interval = 1000 / rate.clamp(MIN_RATE, MAX_RATE);
+    (interval, (interval / 3).clamp(1, TAP_HOLD_MS))
 }
 
 impl Engine {
@@ -159,6 +187,7 @@ impl Engine {
     pub fn release_all(&mut self) -> Vec<Out> {
         self.held.clear();
         self.blocked.clear();
+        self.repeating.clear();
         self.holding
             .drain(..)
             .flat_map(|(_, keys)| keys.into_iter().rev().map(|vk| Out { vk, down: false, delay_ms: 0 }))
@@ -186,9 +215,11 @@ impl Engine {
                 return Reaction::default();
             };
             if repeat {
-                return Reaction { block: self.blocked.contains(&vk), out: vec![] };
+                return Reaction { block: self.blocked.contains(&vk), ..Default::default() };
             }
-            if m.block_trigger {
+            // Spamming the trigger key itself: the game must only see the simulated taps.
+            let block = m.block_trigger || (m.mode == Mode::Repeat && m.actions.contains(&vk));
+            if block {
                 self.blocked.insert(vk);
             }
             let mut out = Vec::new();
@@ -205,8 +236,17 @@ impl Engine {
                         out.push(Out { vk: a, down: false, delay_ms: TAP_HOLD_MS });
                     }
                 }
+                Mode::Repeat => {
+                    self.repeating.insert(vk);
+                    let (interval_ms, _) = repeat_timing(m.rate);
+                    return Reaction {
+                        block,
+                        out,
+                        repeat: Some(Repeat::Start { trigger: vk, keys: m.actions.clone(), interval_ms, delay_ms: m.delay_ms }),
+                    };
+                }
             }
-            Reaction { block: m.block_trigger, out }
+            Reaction { block, out, repeat: None }
         } else {
             self.held.remove(&vk);
             let mut out = Vec::new();
@@ -215,7 +255,8 @@ impl Engine {
                 out.extend(keys.into_iter().rev().map(|a| Out { vk: a, down: false, delay_ms: 0 }));
             }
             let _ = app;
-            Reaction { block: self.blocked.remove(&vk), out }
+            let repeat = self.repeating.remove(&vk).then_some(Repeat::Stop { trigger: vk });
+            Reaction { block: self.blocked.remove(&vk), out, repeat }
         }
     }
 }
@@ -229,7 +270,7 @@ mod tests {
     const H: u16 = 0x48;
 
     fn mk(mode: Mode) -> Macro {
-        Macro { trigger: F, actions: vec![G], mode, delay_ms: 0, block_trigger: false, app: None, enabled: true }
+        Macro { trigger: F, actions: vec![G], mode, delay_ms: 0, block_trigger: false, app: None, enabled: true, rate: 10 }
     }
 
     #[test]
@@ -320,6 +361,33 @@ mod tests {
         let ups = e.set(vec![]);
         assert_eq!(ups, vec![Out { vk: G, down: false, delay_ms: 0 }]);
         assert!(e.on_key(F, false, None).out.is_empty());
+    }
+
+    #[test]
+    fn repeat_spams_while_held() {
+        let mut m = mk(Mode::Repeat);
+        m.actions = vec![F]; // E spams E
+        m.rate = 20;
+        let mut e = Engine::new(vec![m.clone()]);
+        assert!(validate(&m).is_ok());
+        let r = e.on_key(F, true, None);
+        assert!(r.block, "own key must be blocked while spamming");
+        assert_eq!(r.repeat, Some(Repeat::Start { trigger: F, keys: vec![F], interval_ms: 50, delay_ms: 0 }));
+        // auto-repeat of the held key: no second start
+        assert_eq!(e.on_key(F, true, None).repeat, None);
+        let r = e.on_key(F, false, None);
+        assert!(r.block);
+        assert_eq!(r.repeat, Some(Repeat::Stop { trigger: F }));
+        // spamming another key keeps the trigger itself unless blocked
+        let mut e = Engine::new(vec![mk(Mode::Repeat)]);
+        assert!(!e.on_key(F, true, None).block);
+        assert_eq!(repeat_timing(50), (20, 6));
+        assert_eq!(repeat_timing(1), (1000, 15));
+        let mut bad = mk(Mode::Repeat);
+        bad.rate = 0;
+        assert!(validate(&bad).is_err());
+        bad.rate = 51;
+        assert!(validate(&bad).is_err());
     }
 
     #[test]

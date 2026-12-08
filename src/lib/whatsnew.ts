@@ -9,6 +9,10 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "1.6.6",
+    items: [{ text: "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.", open: "macros" }],
+  },
+  {
     version: "1.6.5",
     items: [{ text: "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.", open: "settings" }],
   },

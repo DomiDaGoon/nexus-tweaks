@@ -14,7 +14,7 @@ use std::sync::{Mutex, OnceLock};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{lock, AppError, AppResult};
-use crate::logic::macros::{validate_all, Engine, Macro, Mode, Out};
+use crate::logic::macros::{validate_all, Engine, Macro, Mode, Out, Repeat};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,6 +28,13 @@ pub struct MacroDto {
     pub block_trigger: bool,
     pub app: Option<String>,
     pub enabled: bool,
+    /// Presses per second (spam mode).
+    #[serde(default = "default_rate")]
+    pub rate: u32,
+}
+
+fn default_rate() -> u32 {
+    10
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -55,6 +62,7 @@ fn to_logic(list: &[MacroDto]) -> AppResult<Vec<Macro>> {
                 block_trigger: d.block_trigger,
                 app: d.app.as_ref().map(|a| a.trim().to_lowercase()).filter(|a| !a.is_empty()),
                 enabled: d.enabled,
+                rate: d.rate,
             })
         })
         .collect()
@@ -116,6 +124,7 @@ pub fn save(dir: &Path, mut c: MacroConfig) -> AppResult<MacroConfig> {
     std::fs::rename(&tmp, file(dir))?;
 
     let ups = lock(engine()).set(if c.enabled { list } else { Vec::new() });
+    hook::stop_repeats();
     hook::send(ups);
     NEED_MACROS.store(c.enabled, Ordering::SeqCst);
     update_hook();
@@ -136,6 +145,9 @@ fn on_key(vk: u16, down: bool, app: Option<&str>) -> bool {
     if !r.out.is_empty() {
         hook::send(r.out);
     }
+    if let Some(cmd) = r.repeat {
+        hook::repeat(cmd);
+    }
     r.block
 }
 
@@ -146,7 +158,10 @@ fn needs_app() -> bool {
 
 #[cfg(windows)]
 mod hook {
-    use super::{needs_app, on_key, Out};
+    use super::{needs_app, on_key, Out, Repeat};
+    use std::collections::HashMap;
+    use std::sync::atomic::AtomicBool;
+    use std::sync::Arc;
     use crate::logic::macros::is_extended;
     use std::ffi::c_void;
     use std::sync::atomic::{AtomicU32, Ordering};
@@ -264,6 +279,61 @@ mod hook {
         })
     }
 
+    fn repeaters() -> &'static Mutex<HashMap<u16, Arc<AtomicBool>>> {
+        static R: OnceLock<Mutex<HashMap<u16, Arc<AtomicBool>>>> = OnceLock::new();
+        R.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    /// Spam mode: taps the keys `rate` times per second on its own thread until stopped.
+    pub fn repeat(cmd: Repeat) {
+        let Ok(mut map) = repeaters().lock() else { return };
+        match cmd {
+            Repeat::Start { trigger, keys, interval_ms, delay_ms } => {
+                if map.contains_key(&trigger) {
+                    return;
+                }
+                let run = Arc::new(AtomicBool::new(true));
+                map.insert(trigger, run.clone());
+                let hold = (interval_ms / 3).clamp(1, crate::logic::macros::TAP_HOLD_MS);
+                let _ = std::thread::Builder::new().name("wrath-macro-repeat".into()).spawn(move || {
+                    if delay_ms > 0 {
+                        std::thread::sleep(Duration::from_millis(delay_ms as u64));
+                    }
+                    let mut next = std::time::Instant::now();
+                    while run.load(Ordering::SeqCst) {
+                        for &k in &keys {
+                            send_key(k, true);
+                        }
+                        std::thread::sleep(Duration::from_millis(hold as u64));
+                        for &k in keys.iter().rev() {
+                            send_key(k, false);
+                        }
+                        next += Duration::from_millis(interval_ms as u64);
+                        let now = std::time::Instant::now();
+                        if next > now {
+                            std::thread::sleep(next - now);
+                        } else {
+                            next = now;
+                        }
+                    }
+                });
+            }
+            Repeat::Stop { trigger } => {
+                if let Some(run) = map.remove(&trigger) {
+                    run.store(false, Ordering::SeqCst);
+                }
+            }
+        }
+    }
+
+    pub fn stop_repeats() {
+        if let Ok(mut map) = repeaters().lock() {
+            for (_, run) in map.drain() {
+                run.store(false, Ordering::SeqCst);
+            }
+        }
+    }
+
     pub fn send(out: Vec<Out>) {
         if out.is_empty() {
             return;
@@ -355,6 +425,7 @@ mod hook {
     }
 
     pub fn stop() {
+        stop_repeats();
         let id = THREAD.load(Ordering::SeqCst);
         if id != 0 {
             unsafe { PostThreadMessageW(id, WM_QUIT, 0, 0) };
@@ -370,7 +441,9 @@ mod hook {
 
 #[cfg(not(windows))]
 mod hook {
-    use super::Out;
+    use super::{Out, Repeat};
+    pub fn repeat(_cmd: Repeat) {}
+    pub fn stop_repeats() {}
     pub fn running() -> bool {
         false
     }

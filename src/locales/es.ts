@@ -1043,5 +1043,12 @@ const d: Dict = {
   "Start minimised": "Iniciar minimizado",
   "Opens in the taskbar instead of in front of everything.": "Se abre en la barra de tareas en lugar de en primer plano.",
   "Settings: “Start with Windows” now opens WRATH TWEAKS normally – starting minimised is a separate option.": "Ajustes: «Iniciar con Windows» ahora abre WRATH TWEAKS normalmente; iniciar minimizado es una opción aparte.",
+  "hold to spam": "mantener para repetir",
+  "Spam while held": "Repetir mientras se mantiene",
+  "Speed": "Velocidad",
+  "{n} per second": "{n} por segundo",
+  "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Mientras mantienes la tecla, se pulsa una y otra vez a la velocidad elegida; el juego solo ve las pulsaciones repetidas.",
+  "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Mientras mantienes la tecla de activación, las teclas adicionales se pulsan una y otra vez a la velocidad elegida.",
+  "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Macros: nuevo modo «Repetir mientras se mantiene»: mantén una tecla y ella (u otras teclas) se pulsa una y otra vez, de 1 a 50 veces por segundo.",
 };
 export default d;

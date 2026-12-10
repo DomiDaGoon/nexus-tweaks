@@ -18,6 +18,9 @@ pub const MAX_DELAY_MS: u32 = 2000;
 pub const TAP_HOLD_MS: u32 = 15;
 pub const MIN_RATE: u32 = 1;
 pub const MAX_RATE: u32 = 50;
+/// Per-key spam interval limits in ms.
+pub const MIN_INTERVAL_MS: u32 = 1;
+pub const MAX_INTERVAL_MS: u32 = 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -56,8 +59,18 @@ pub struct Macro {
     /// Lower-case process name (e.g. "fortniteclient-win64-shipping.exe"); None = everywhere.
     pub app: Option<String>,
     pub enabled: bool,
-    /// Presses per second for `Repeat`.
+    /// Presses per second for `Repeat` (used when `intervals` is empty).
     pub rate: u32,
+    /// `Repeat`: own interval in ms for each extra key (same order as `actions`).
+    pub intervals: Vec<u32>,
+}
+
+impl Macro {
+    /// Each spammed key with its interval in ms.
+    pub fn repeat_keys(&self) -> Vec<(u16, u32)> {
+        let fallback = repeat_timing(self.rate).0;
+        self.actions.iter().enumerate().map(|(i, &k)| (k, self.intervals.get(i).copied().unwrap_or(fallback))).collect()
+    }
 }
 
 /// One simulated key event; `delay_ms` is waited before sending it.
@@ -102,8 +115,14 @@ pub fn validate(m: &Macro) -> Result<(), String> {
     if m.mode != Mode::Repeat && m.actions.contains(&m.trigger) {
         return Err("The trigger key can't also be an extra key".into());
     }
-    if m.mode == Mode::Repeat && !(MIN_RATE..=MAX_RATE).contains(&m.rate) {
-        return Err(format!("Speed must be between {MIN_RATE} and {MAX_RATE} per second"));
+    if m.mode == Mode::Repeat {
+        if m.intervals.is_empty() {
+            if !(MIN_RATE..=MAX_RATE).contains(&m.rate) {
+                return Err(format!("Speed must be between {MIN_RATE} and {MAX_RATE} per second"));
+            }
+        } else if m.intervals.len() != m.actions.len() || m.intervals.iter().any(|i| !(MIN_INTERVAL_MS..=MAX_INTERVAL_MS).contains(i)) {
+            return Err(format!("Each interval must be between {MIN_INTERVAL_MS} and {MAX_INTERVAL_MS} ms"));
+        }
     }
     if m.delay_ms > MAX_DELAY_MS {
         return Err(format!("Delay must be at most {MAX_DELAY_MS} ms"));
@@ -150,7 +169,8 @@ pub struct Engine {
 /// Start/stop of a repeating ("spam") macro; the timing runs on the Windows side.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Repeat {
-    Start { trigger: u16, keys: Vec<u16>, interval_ms: u32, delay_ms: u32 },
+    /// Each key is spammed on its own schedule: (key, interval in ms).
+    Start { trigger: u16, keys: Vec<(u16, u32)>, delay_ms: u32 },
     Stop { trigger: u16 },
 }
 
@@ -164,7 +184,16 @@ pub struct Reaction {
 /// Interval between presses, and how long each press is held (a short, game-friendly tap).
 pub fn repeat_timing(rate: u32) -> (u32, u32) {
     let interval = 1000 / rate.clamp(MIN_RATE, MAX_RATE);
-    (interval, (interval / 3).clamp(1, TAP_HOLD_MS))
+    (interval, tap_hold(interval))
+}
+
+/// How long one spammed press is held. Below 3 ms there's no room: down and up go out back to back.
+pub fn tap_hold(interval_ms: u32) -> u32 {
+    if interval_ms < 3 {
+        0
+    } else {
+        (interval_ms / 3).clamp(1, TAP_HOLD_MS)
+    }
 }
 
 impl Engine {
@@ -238,11 +267,10 @@ impl Engine {
                 }
                 Mode::Repeat => {
                     self.repeating.insert(vk);
-                    let (interval_ms, _) = repeat_timing(m.rate);
                     return Reaction {
                         block,
                         out,
-                        repeat: Some(Repeat::Start { trigger: vk, keys: m.actions.clone(), interval_ms, delay_ms: m.delay_ms }),
+                        repeat: Some(Repeat::Start { trigger: vk, keys: m.repeat_keys(), delay_ms: m.delay_ms }),
                     };
                 }
             }
@@ -270,7 +298,7 @@ mod tests {
     const H: u16 = 0x48;
 
     fn mk(mode: Mode) -> Macro {
-        Macro { trigger: F, actions: vec![G], mode, delay_ms: 0, block_trigger: false, app: None, enabled: true, rate: 10 }
+        Macro { trigger: F, actions: vec![G], mode, delay_ms: 0, block_trigger: false, app: None, enabled: true, rate: 10, intervals: vec![] }
     }
 
     #[test]
@@ -372,7 +400,7 @@ mod tests {
         assert!(validate(&m).is_ok());
         let r = e.on_key(F, true, None);
         assert!(r.block, "own key must be blocked while spamming");
-        assert_eq!(r.repeat, Some(Repeat::Start { trigger: F, keys: vec![F], interval_ms: 50, delay_ms: 0 }));
+        assert_eq!(r.repeat, Some(Repeat::Start { trigger: F, keys: vec![(F, 50)], delay_ms: 0 }));
         // auto-repeat of the held key: no second start
         assert_eq!(e.on_key(F, true, None).repeat, None);
         let r = e.on_key(F, false, None);
@@ -382,6 +410,22 @@ mod tests {
         let mut e = Engine::new(vec![mk(Mode::Repeat)]);
         assert!(!e.on_key(F, true, None).block);
         assert_eq!(repeat_timing(50), (20, 6));
+        assert_eq!(tap_hold(1), 0);
+        assert_eq!(tap_hold(3), 1);
+        // own interval per key: P held → F every 1 ms, G every 3 ms
+        let mut pm = mk(Mode::Repeat);
+        pm.trigger = 0x50;
+        pm.actions = vec![F, G];
+        pm.intervals = vec![1, 3];
+        assert!(validate(&pm).is_ok());
+        let mut e = Engine::new(vec![pm.clone()]);
+        assert_eq!(e.on_key(0x50, true, None).repeat, Some(Repeat::Start { trigger: 0x50, keys: vec![(F, 1), (G, 3)], delay_ms: 0 }));
+        pm.intervals = vec![1];
+        assert!(validate(&pm).is_err(), "one interval per key");
+        pm.intervals = vec![0, 3];
+        assert!(validate(&pm).is_err());
+        pm.intervals = vec![1, 1001];
+        assert!(validate(&pm).is_err());
         assert_eq!(repeat_timing(1), (1000, 15));
         let mut bad = mk(Mode::Repeat);
         bad.rate = 0;

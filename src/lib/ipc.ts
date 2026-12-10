@@ -136,8 +136,10 @@ export interface UpdateInfo { available: boolean; current: string; version: stri
 export interface MacroDef {
   id: string; name: string; trigger: number; actions: number[]; mode: "hold" | "tap" | "repeat";
   delayMs: number; blockTrigger: boolean; app: string | null; enabled: boolean;
-  /** Presses per second in spam mode. */
+  /** Presses per second in spam mode (fallback when `intervals` is empty). */
   rate: number;
+  /** Spam mode: own interval in ms per extra key (same order as `actions`). */
+  intervals: number[];
 }
 export interface MacroConfig { enabled: boolean; macros: MacroDef[]; running: boolean }
 

@@ -4,6 +4,12 @@
 - **Lizenz-Key**: Beim ersten Start wird einmalig ein Key abgefragt (offline geprüft). Danach nie wieder, auch nicht nach Updates.
 - Makros lassen sich nur mit aktivierter Lizenz einschalten.
 
+## 1.6.7 – Tempo pro Taste
+- Spam-Makros: **Jede gespammte Taste hat ihren eigenen Abstand in ms** (1–1000 ms). Beispiel: P halten → F alle 1 ms, G alle 3 ms.
+- Jede Taste läuft in eigenem Takt (eigener Thread), Schnellwahl „Alle Tasten“ 1/5/10/16/33/50/100 ms.
+- Unter 3 ms werden Drücken und Loslassen direkt hintereinander gesendet. Hinweis in der App: Spiele lesen Eingaben meist nur einmal pro Frame.
+- Ältere Spam-Makros (ein Tempo für alle) laufen unverändert weiter.
+
 ## 1.6.6 – Spam-Makros
 - Makros: neuer Modus **„Spammen solange gedrückt“**. Solange die Auslösetaste gehalten wird, werden die Tasten immer wieder kurz gedrückt.
 - Geschwindigkeit 1–50 pro Sekunde (Regler + Schnellwahl 5/10/15/20/30/50).

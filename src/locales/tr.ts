@@ -1064,5 +1064,11 @@ const d: Dict = {
   "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Tuşu basılı tuttuğun sürece seçilen hızda tekrar tekrar basılır – oyun yalnızca tekrarlanan basışları görür.",
   "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Tetik tuşunu basılı tuttuğun sürece ek tuşlar seçilen hızda tekrar tekrar basılır.",
   "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Makrolar: yeni “Basılı tutarken spam” modu – bir tuşu basılı tut, o (veya başka tuşlar) saniyede 1–50 kez tekrar tekrar basılsın.",
+  "Speed per key": "Tuş başına hız",
+  "every": "her",
+  "Interval in ms": "ms cinsinden aralık",
+  "All keys:": "Tüm tuşlar:",
+  "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "~16 ms'nin altında çoğu oyun basışları ayırt edemez – girdiyi kare başına bir kez okur (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Çok kısa aralıklar ayrıca daha fazla CPU kullanır.",
+  "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Spam makroları: her tuşun artık ms cinsinden kendi hızı var – ör. P basılı: F her 1 ms, G her 3 ms.",
 };
 export default d;

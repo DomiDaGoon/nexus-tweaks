@@ -14,6 +14,9 @@ const SELECT = "h-9 rounded-lg border border-(--color-line) bg-(--color-surface-
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
+/** Spam interval per extra key in ms (older macros only stored one speed for all keys). */
+const msOf = (m: MacroDef) => m.actions.map((_, i) => m.intervals?.[i] ?? Math.round(1000 / Math.max(1, m.rate)));
+
 /** Button that waits for the next key press. */
 function KeyCapture({ value, onChange, placeholder }: { value: number | null; onChange: (vk: number) => void; placeholder: string }) {
   const [listening, setListening] = useState(false);
@@ -68,13 +71,13 @@ function MacroCard({ m, games, onChange, onDelete }: {
         {m.actions.map((vk, i) => (
           <span key={i} className="inline-flex h-9 items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 pr-1 pl-3 font-mono font-semibold text-cyan-100">
             {vkLabel(vk)}
-            <button aria-label={t("Remove")} onClick={() => set({ actions: m.actions.filter((_, j) => j !== i) })} className="rounded p-1 hover:bg-white/10">
+            <button aria-label={t("Remove")} onClick={() => set({ actions: m.actions.filter((_, j) => j !== i), intervals: msOf(m).filter((_, j) => j !== i) })} className="rounded p-1 hover:bg-white/10">
               <X size={12} />
             </button>
           </span>
         ))}
         {m.actions.length < MAX_ACTIONS && (
-          <KeyCapture value={null} onChange={(vk) => !m.actions.includes(vk) && (vk !== m.trigger || m.mode === "repeat") && set({ actions: [...m.actions, vk] })} placeholder={m.actions.length ? "+" : t("Add key")} />
+          <KeyCapture value={null} onChange={(vk) => !m.actions.includes(vk) && (vk !== m.trigger || m.mode === "repeat") && set({ actions: [...m.actions, vk], intervals: [...msOf(m), msOf(m)[0] ?? 100] })} placeholder={m.actions.length ? "+" : t("Add key")} />
         )}
       </div>
 
@@ -125,20 +128,35 @@ function MacroCard({ m, games, onChange, onDelete }: {
           </div>
         </div>
       </div>
-      {m.mode === "repeat" && (
+      {m.mode === "repeat" && m.actions.length > 0 && (
         <div className="mt-4 rounded-xl border border-(--color-line) bg-white/[0.02] p-3">
-          <label className="block text-xs text-(--color-muted)">
-            <span className="flex items-center justify-between">
-              {t("Speed")}
-              <span className="font-mono text-sm font-semibold text-white">{t("{n} per second", { n: m.rate })} · {Math.round(1000 / Math.max(1, m.rate))} ms</span>
-            </span>
-            <input type="range" min={1} max={50} step={1} value={m.rate} onChange={(e) => set({ rate: Number(e.target.value) })} className="mt-2 w-full accent-violet-500" />
-          </label>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {[5, 10, 15, 20, 30, 50].map((r) => (
-              <button key={r} onClick={() => set({ rate: r })} className={`rounded-md border px-2 py-0.5 text-xs ${m.rate === r ? "border-violet-400/60 bg-violet-500/20 text-white" : "border-(--color-line) text-(--color-muted) hover:text-white"}`}>{r}/s</button>
+          <p className="mb-2 text-xs font-semibold text-(--color-muted)">{t("Speed per key")}</p>
+          <div className="space-y-2">
+            {m.actions.map((vk, i) => {
+              const ms = msOf(m)[i]!;
+              return (
+                <div key={i} className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="inline-flex h-8 min-w-14 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2 font-mono font-semibold text-cyan-100">{vkLabel(vk)}</span>
+                  <span className="text-(--color-muted)">{t("every")}</span>
+                  <input type="number" min={1} max={1000} step={1} value={ms}
+                    onChange={(e) => set({ intervals: msOf(m).map((x, j) => (j === i ? Math.max(1, Math.min(1000, Math.round(Number(e.target.value) || 1))) : x)) })}
+                    className={`${INPUT} w-24 text-right font-mono`} aria-label={t("Interval in ms")} />
+                  <span className="text-(--color-muted)">ms</span>
+                  <span className="text-xs text-(--color-faint)">= {t("{n} per second", { n: Math.round(1000 / ms) })}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-(--color-muted)">
+            {t("All keys:")}
+            {[1, 5, 10, 16, 33, 50, 100].map((ms) => (
+              <button key={ms} onClick={() => set({ intervals: m.actions.map(() => ms) })}
+                className="rounded-md border border-(--color-line) px-2 py-0.5 hover:text-white">{ms} ms</button>
             ))}
           </div>
+          {msOf(m).some((x) => x < 16) && (
+            <p className="mt-3 text-xs text-amber-200/90">{t("Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.")}</p>
+          )}
         </div>
       )}
       <p className="mt-3 text-xs text-(--color-muted)">
@@ -180,7 +198,7 @@ export function Macros() {
       }
     }
     setSaving(true);
-    const r = await fb.run(() => api.macrosSave({ enabled: next.enabled, macros: next.macros }), (c) => (c.enabled ? t("Macros saved and active.") : t("Macros saved – switched off.")));
+    const r = await fb.run(() => api.macrosSave({ enabled: next.enabled, macros: next.macros.map((m) => ({ ...m, intervals: m.mode === "repeat" ? msOf(m) : [] })) }), (c) => (c.enabled ? t("Macros saved and active.") : t("Macros saved – switched off.")));
     setSaving(false);
     if (r) {
       setDraft(r);
@@ -192,7 +210,7 @@ export function Macros() {
   const add = () =>
     setDraft((d) => d && {
       ...d,
-      macros: [...d.macros, { id: newId(), name: t("Macro {n}", { n: d.macros.length + 1 }), trigger: 0, actions: [], mode: "hold", delayMs: 0, blockTrigger: false, app: null, enabled: true, rate: 10 }],
+      macros: [...d.macros, { id: newId(), name: t("Macro {n}", { n: d.macros.length + 1 }), trigger: 0, actions: [], mode: "hold", delayMs: 0, blockTrigger: false, app: null, enabled: true, rate: 10, intervals: [] }],
     });
 
   return (

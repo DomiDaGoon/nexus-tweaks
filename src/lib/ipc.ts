@@ -148,6 +148,8 @@ export interface OverlayConfig {
   visible: boolean; monitor: number; offsetX: number; offsetY: number; scale: number;
   hotkey: OverlayHotkey | null; designId: string | null; svg: string;
   slotsEnabled: boolean; slotsApp: string | null; slots: SlotBinding[];
+  /** Only show while one of these programs is in the foreground (lower-case exe). Empty = always. */
+  onlyApps: string[];
 }
 export interface SlotBinding { vk: number; designId: string; svg: string }
 export interface MonitorInfo { index: number; name: string; width: number; height: number }

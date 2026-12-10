@@ -1070,5 +1070,11 @@ const d: Dict = {
   "All keys:": "Todas as teclas:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Abaixo de ~16 ms a maioria dos jogos não diferencia as pressionadas – eles leem a entrada uma vez por quadro (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Intervalos muito curtos também usam mais CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Macros de spam: cada tecla agora tem sua própria velocidade em ms – ex.: segurar P: F a cada 1 ms, G a cada 3 ms.",
+  "Only show in": "Mostrar só em",
+  "Everywhere": "Em todo lugar",
+  "All my games": "Todos os meus jogos",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "A mira some assim que você sai do jogo e volta quando você retorna.",
+  "The crosshair is shown on top of every program, also on the desktop.": "A mira aparece por cima de todos os programas, inclusive na área de trabalho.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Overlay de mira: nova opção “Mostrar só em” – ex.: só no Fortnite. Saiu do jogo, a mira some.",
 };
 export default d;

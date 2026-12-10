@@ -1171,5 +1171,11 @@ const d: Dict = {
   "All keys:": "Alle Tasten:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Unter ~16 ms können die meisten Spiele die Drücke nicht mehr auseinanderhalten – sie lesen Eingaben einmal pro Frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Sehr kurze Abstände kosten außerdem mehr CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Spam-Makros: Jede Taste hat jetzt ihr eigenes Tempo in ms – z. B. P halten: F alle 1 ms, G alle 3 ms.",
+  "Only show in": "Nur anzeigen in",
+  "Everywhere": "Überall",
+  "All my games": "Allen meinen Spielen",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Das Fadenkreuz verschwindet, sobald du aus dem Spiel tabst, und kommt zurück, wenn du wieder reingehst.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Das Fadenkreuz wird über jedem Programm angezeigt, auch auf dem Desktop.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Fadenkreuz-Overlay: neue Einstellung „Nur anzeigen in“ – z. B. nur in Fortnite. Tabst du raus, verschwindet das Fadenkreuz.",
 };
 export default d;

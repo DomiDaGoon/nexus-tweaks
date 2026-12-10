@@ -1056,5 +1056,11 @@ const d: Dict = {
   "All keys:": "Все клавиши:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "При интервале меньше ~16 мс большинство игр не различает нажатия – они читают ввод раз за кадр (60 FPS ≈ 16 мс, 240 FPS ≈ 4 мс). Очень короткие интервалы также сильнее нагружают CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Спам-макросы: у каждой клавиши теперь своя скорость в мс – например, держишь P: F каждые 1 мс, G каждые 3 мс.",
+  "Only show in": "Показывать только в",
+  "Everywhere": "Везде",
+  "All my games": "Всех моих играх",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Прицел исчезает, как только ты выходишь из игры, и появляется снова, когда возвращаешься.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Прицел показывается поверх любой программы, в том числе на рабочем столе.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Оверлей прицела: новая настройка «Показывать только в» – например, только в Fortnite. Вышел из игры – прицел исчез.",
 };
 export default d;

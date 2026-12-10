@@ -1056,5 +1056,11 @@ const d: Dict = {
   "All keys:": "Toutes les touches :",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Sous ~16 ms, la plupart des jeux ne distinguent plus les appuis – ils lisent les entrées une fois par image (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Des intervalles très courts consomment aussi plus de CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Macros de spam : chaque touche a maintenant sa propre vitesse en ms – p. ex. maintenir P : F toutes les 1 ms, G toutes les 3 ms.",
+  "Only show in": "Afficher uniquement dans",
+  "Everywhere": "Partout",
+  "All my games": "Tous mes jeux",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Le viseur disparaît dès que tu quittes le jeu et revient quand tu y retournes.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Le viseur s’affiche par-dessus tous les programmes, y compris le bureau.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Overlay de viseur : nouveau réglage « Afficher uniquement dans » – p. ex. seulement dans Fortnite. Quand tu quittes le jeu, le viseur disparaît.",
 };
 export default d;

@@ -1056,5 +1056,11 @@ const d: Dict = {
   "All keys:": "Wszystkie klawisze:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Poniżej ~16 ms większość gier nie rozróżnia naciśnięć – odczytują wejście raz na klatkę (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Bardzo krótkie odstępy zużywają też więcej CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Makra spam: każdy klawisz ma teraz własne tempo w ms – np. trzymaj P: F co 1 ms, G co 3 ms.",
+  "Only show in": "Pokazuj tylko w",
+  "Everywhere": "Wszędzie",
+  "All my games": "Wszystkich moich grach",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Celownik znika, gdy wyjdziesz z gry, i wraca, gdy do niej wrócisz.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Celownik jest widoczny nad każdym programem, także na pulpicie.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Nakładka celownika: nowe ustawienie „Pokazuj tylko w” – np. tylko w Fortnite. Wyjdziesz z gry, a celownik zniknie.",
 };
 export default d;

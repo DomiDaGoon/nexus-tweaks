@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.8 – Fadenkreuz nur im Spiel
+- Crosshair Lab → Overlay: neue Einstellung **„Nur anzeigen in“** (Überall / alle meine Spiele / ein bestimmtes Spiel / anderes Programm).
+- Ein Hintergrund-Thread prüft ~7× pro Sekunde das Vordergrundfenster und blendet das Fadenkreuz außerhalb des Spiels aus.
+- Das Overlay-Fenster bleibt dabei offen und wird nur leer gezeichnet – das Spiel verliert nie den Fokus.
+
 ## 1.6.7 – Tempo pro Taste
 - Spam-Makros: **Jede gespammte Taste hat ihren eigenen Abstand in ms** (1–1000 ms). Beispiel: P halten → F alle 1 ms, G alle 3 ms.
 - Jede Taste läuft in eigenem Takt (eigener Thread), Schnellwahl „Alle Tasten“ 1/5/10/16/33/50/100 ms.

@@ -9,6 +9,10 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "1.6.8",
+    items: [{ text: "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.", open: "crosshair" }],
+  },
+  {
     version: "1.6.7",
     items: [{ text: "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.", open: "macros" }],
   },

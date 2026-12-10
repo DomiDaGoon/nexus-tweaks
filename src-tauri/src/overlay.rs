@@ -51,6 +51,9 @@ pub struct OverlayConfig {
     /// Lower-case process name; None = in every program.
     pub slots_app: Option<String>,
     pub slots: Vec<SlotBinding>,
+    /// Only show the crosshair while one of these programs is in the foreground (lower-case exe names).
+    /// Empty = always.
+    pub only_apps: Vec<String>,
 }
 
 impl Default for OverlayConfig {
@@ -67,6 +70,7 @@ impl Default for OverlayConfig {
             slots_enabled: false,
             slots_app: None,
             slots: Vec::new(),
+            only_apps: Vec::new(),
         }
     }
 }
@@ -84,6 +88,30 @@ static DIR: OnceLock<PathBuf> = OnceLock::new();
 static APP: OnceLock<AppHandle> = OnceLock::new();
 /// SVG currently shown (default or a weapon crosshair); not persisted.
 static SHOWN: Mutex<Option<String>> = Mutex::new(None);
+/// True while the crosshair is blanked because no allowed game is in the foreground.
+static OUT_OF_GAME: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// What the overlay window draws right now ("" = nothing).
+fn effective_svg(c: &OverlayConfig) -> String {
+    if OUT_OF_GAME.load(std::sync::atomic::Ordering::SeqCst) {
+        return String::new();
+    }
+    lock(&SHOWN).clone().unwrap_or_else(|| c.svg.clone())
+}
+
+/// Watches the foreground window and blanks the crosshair outside the chosen games.
+/// The overlay window itself stays open, so the game never loses focus.
+fn spawn_game_watch(app: AppHandle) {
+    let _ = std::thread::Builder::new().name("wrath-overlay-watch".into()).spawn(move || loop {
+        let c = get();
+        let active = c.visible && !c.only_apps.is_empty();
+        let out = active && !crate::macros::foreground_exe().is_some_and(|exe| c.only_apps.contains(&exe));
+        if out != OUT_OF_GAME.swap(out, std::sync::atomic::Ordering::SeqCst) {
+            let _ = app.emit_to(LABEL, "wrath://overlay-svg", effective_svg(&c));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(if active { 150 } else { 1000 }));
+    });
+}
 static CONFIG: Mutex<Option<OverlayConfig>> = Mutex::new(None);
 
 fn file(dir: &Path) -> PathBuf {
@@ -134,6 +162,11 @@ fn validate(c: &mut OverlayConfig) -> AppResult<()> {
             return Err(AppError::InvalidInput("Invalid program name".into()));
         }
     }
+    c.only_apps = c.only_apps.iter().map(|a| a.trim().to_lowercase()).filter(|a| !a.is_empty()).collect();
+    c.only_apps.dedup();
+    if c.only_apps.len() > 64 || c.only_apps.iter().any(|a| a.len() > 260 || !a.ends_with(".exe") || a.contains(['\\', '/', ':'])) {
+        return Err(AppError::InvalidInput("Invalid program name".into()));
+    }
     if let Some(h) = &c.hotkey {
         if !(8..=254).contains(&h.vk) {
             return Err(AppError::InvalidInput("Invalid hotkey".into()));
@@ -149,6 +182,7 @@ pub fn init(app: &AppHandle, dir: &Path) {
     *lock(&CONFIG) = Some(c.clone());
     crate::hotkey::set(app, c.hotkey.clone());
     let _ = APP.set(app.clone());
+    spawn_game_watch(app.clone());
     sync_listen(&c);
     if c.visible && !c.svg.is_empty() {
         let _ = apply(app, &c);
@@ -207,8 +241,7 @@ fn apply(app: &AppHandle, c: &OverlayConfig) -> AppResult<()> {
     let _ = w.set_ignore_cursor_events(true);
     let _ = w.set_always_on_top(true);
     let _ = w.show();
-    let shown = lock(&SHOWN).clone().unwrap_or_else(|| c.svg.clone());
-    let _ = app.emit_to(LABEL, "wrath://overlay-svg", shown);
+    let _ = app.emit_to(LABEL, "wrath://overlay-svg", effective_svg(c));
     Ok(())
 }
 
@@ -218,7 +251,7 @@ fn sync_listen(c: &OverlayConfig) {
 
 /// What the overlay window should currently draw.
 pub fn shown_svg() -> String {
-    lock(&SHOWN).clone().unwrap_or_else(|| get().svg)
+    effective_svg(&get())
 }
 
 /// True if weapon keys are limited to one program (the hook then looks up the foreground app).
@@ -247,6 +280,9 @@ pub fn on_key(vk: u16, app: Option<&str>) {
             return;
         }
         *shown = Some(svg.clone());
+    }
+    if OUT_OF_GAME.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
     }
     if let Some(app) = APP.get() {
         // Off the hook thread so the key is never delayed.

@@ -364,7 +364,7 @@ mod hook {
         unsafe { SendInput(1, &input, std::mem::size_of::<Input>() as i32) };
     }
 
-    fn foreground_exe() -> Option<String> {
+    pub fn foreground_exe() -> Option<String> {
         static LAST: Mutex<(usize, Option<String>)> = Mutex::new((0, None));
         let hwnd = unsafe { GetForegroundWindow() };
         let mut last = LAST.lock().ok()?;
@@ -449,6 +449,9 @@ mod hook {
 #[cfg(not(windows))]
 mod hook {
     use super::{Out, Repeat};
+    pub fn foreground_exe() -> Option<String> {
+        None
+    }
     pub fn repeat(_cmd: Repeat) {}
     pub fn stop_repeats() {}
     pub fn running() -> bool {
@@ -457,4 +460,9 @@ mod hook {
     pub fn send(_out: Vec<Out>) {}
     pub fn start() {}
     pub fn stop() {}
+}
+
+/// Lower-case process name of the window in the foreground (e.g. "fortniteclient-win64-shipping.exe").
+pub fn foreground_exe() -> Option<String> {
+    hook::foreground_exe()
 }

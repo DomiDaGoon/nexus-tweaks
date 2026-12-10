@@ -69,11 +69,7 @@ function WeaponSlots({ lab }: { lab: Lab }) {
   const fb = useFeedback();
   const ov = lab.overlay!;
   const designs = lab.lib?.designs ?? [];
-  const gamesLoad = useLoad(() => api.listGames());
-  const games = useMemo(
-    () => (gamesLoad.data ?? []).filter((g) => g.installed && g.processNames[0]).map((g) => ({ name: g.name, exe: g.processNames[0]!.toLowerCase() })),
-    [gamesLoad.data],
-  );
+  const games = useGameExes();
   const save = (patch: Parameters<Lab["updateOverlay"]>[0]) => void fb.run(() => lab.updateOverlay(patch) as Promise<unknown>);
   const svgOf = (id: string) => {
     const d = designs.find((x) => x.id === id);
@@ -132,6 +128,59 @@ function WeaponSlots({ lab }: { lab: Lab }) {
   );
 }
 
+/** Lower-case exe names of installed games WRATH knows. */
+function useGameExes() {
+  const gamesLoad = useLoad(() => api.listGames());
+  return useMemo(
+    () => (gamesLoad.data ?? []).filter((g) => g.installed && g.processNames[0]).map((g) => ({ name: g.name, exe: g.processNames[0]!.toLowerCase() })),
+    [gamesLoad.data],
+  );
+}
+
+function OnlyInGames({ lab }: { lab: Lab }) {
+  const fb = useFeedback();
+  const ov = lab.overlay!;
+  const games = useGameExes();
+  const allExes = games.map((g) => g.exe);
+  const only = ov.onlyApps ?? [];
+  const isAll = only.length > 1 && allExes.length > 1 && only.length === allExes.length && allExes.every((e) => only.includes(e));
+  const known = only.length === 1 && games.some((g) => g.exe === only[0]);
+  const [custom, setCustom] = useState(only.length === 1 && !known);
+  const [customText, setCustomText] = useState(custom ? only[0]! : "");
+  const value = custom ? "__custom" : only.length === 0 ? "" : isAll ? "__all" : known ? only[0]! : "__all";
+  const save = (onlyApps: string[]) => void fb.run(() => lab.updateOverlay({ onlyApps }) as Promise<unknown>);
+
+  return (
+    <div className="mt-4 space-y-2 border-t border-(--color-line) pt-4">
+      <label className="block text-xs text-(--color-muted)">
+        {t("Only show in")}
+        <select value={value} onChange={(e) => {
+          const v = e.target.value;
+          if (v === "__custom") return setCustom(true);
+          setCustom(false);
+          save(v === "" ? [] : v === "__all" ? allExes : [v]);
+        }} className={`${SELECT} mt-1`}>
+          <option value="">{t("Everywhere")}</option>
+          {allExes.length > 1 && <option value="__all">{t("All my games")}</option>}
+          {games.map((g) => <option key={g.exe} value={g.exe}>{g.name}</option>)}
+          <option value="__custom">{t("Other program…")}</option>
+        </select>
+      </label>
+      {custom && (
+        <div className="flex gap-2">
+          <input value={customText} onChange={(e) => setCustomText(e.target.value)} placeholder="game.exe" className="h-9 min-w-0 flex-1 rounded-lg border border-(--color-line) bg-black/30 px-3 text-sm outline-none focus:border-violet-400/40" />
+          <Button size="sm" onClick={() => customText.trim() && save([customText.trim().toLowerCase()])}>{t("Save")}</Button>
+        </div>
+      )}
+      <p className="text-xs text-(--color-faint)">
+        {only.length
+          ? t("The crosshair disappears as soon as you tab out of the game and comes back when you return.")
+          : t("The crosshair is shown on top of every program, also on the desktop.")}
+      </p>
+    </div>
+  );
+}
+
 export function OverlayPanel({ lab }: { lab: Lab }) {
   const fb = useFeedback();
   const ov = lab.overlay;
@@ -162,6 +211,7 @@ export function OverlayPanel({ lab }: { lab: Lab }) {
             </label>
           </div>
         </div>
+        <OnlyInGames lab={lab} />
         <div className="mt-4 space-y-2 text-xs leading-relaxed text-(--color-muted)">
           <p>{t("The overlay is a transparent window on top of everything – clicks go straight through to your game. WRATH doesn’t touch the game itself.")}</p>
         </div>

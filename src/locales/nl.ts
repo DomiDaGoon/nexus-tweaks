@@ -1056,5 +1056,11 @@ const d: Dict = {
   "All keys:": "Alle toetsen:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Onder ~16 ms kunnen de meeste games de aanslagen niet meer uit elkaar houden – ze lezen invoer één keer per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Heel korte intervallen kosten ook meer CPU.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Spam-macro’s: elke toets heeft nu een eigen snelheid in ms – bijv. P vasthouden: F elke 1 ms, G elke 3 ms.",
+  "Only show in": "Alleen tonen in",
+  "Everywhere": "Overal",
+  "All my games": "Al mijn games",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Het vizier verdwijnt zodra je de game uit tabt en komt terug als je teruggaat.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Het vizier wordt boven elk programma getoond, ook op het bureaublad.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Vizier-overlay: nieuwe instelling “Alleen tonen in” – bijv. alleen in Fortnite. Tab je eruit, dan verdwijnt het vizier.",
 };
 export default d;

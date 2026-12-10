@@ -1056,5 +1056,11 @@ const d: Dict = {
   "All keys:": "Tüm tuşlar:",
   "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "~16 ms'nin altında çoğu oyun basışları ayırt edemez – girdiyi kare başına bir kez okur (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Çok kısa aralıklar ayrıca daha fazla CPU kullanır.",
   "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Spam makroları: her tuşun artık ms cinsinden kendi hızı var – ör. P basılı: F her 1 ms, G her 3 ms.",
+  "Only show in": "Yalnızca şurada göster",
+  "Everywhere": "Her yerde",
+  "All my games": "Tüm oyunlarım",
+  "The crosshair disappears as soon as you tab out of the game and comes back when you return.": "Oyundan çıktığın anda nişangah kaybolur, geri döndüğünde yeniden görünür.",
+  "The crosshair is shown on top of every program, also on the desktop.": "Nişangah masaüstü dahil her programın üzerinde gösterilir.",
+  "Crosshair overlay: new “Only show in” setting – e.g. only in Fortnite. Tab out and the crosshair disappears.": "Nişangah overlay'i: yeni “Yalnızca şurada göster” ayarı – ör. yalnızca Fortnite'ta. Oyundan çıkınca nişangah kaybolur.",
 };
 export default d;

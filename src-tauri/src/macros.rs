@@ -31,6 +31,9 @@ pub struct MacroDto {
     /// Presses per second (spam mode).
     #[serde(default = "default_rate")]
     pub rate: u32,
+    /// Spam mode: own interval in ms per extra key.
+    #[serde(default)]
+    pub intervals: Vec<u32>,
 }
 
 fn default_rate() -> u32 {
@@ -63,6 +66,7 @@ fn to_logic(list: &[MacroDto]) -> AppResult<Vec<Macro>> {
                 app: d.app.as_ref().map(|a| a.trim().to_lowercase()).filter(|a| !a.is_empty()),
                 enabled: d.enabled,
                 rate: d.rate,
+                intervals: d.intervals.clone(),
             })
         })
         .collect()
@@ -288,35 +292,38 @@ mod hook {
     pub fn repeat(cmd: Repeat) {
         let Ok(mut map) = repeaters().lock() else { return };
         match cmd {
-            Repeat::Start { trigger, keys, interval_ms, delay_ms } => {
+            Repeat::Start { trigger, keys, delay_ms } => {
                 if map.contains_key(&trigger) {
                     return;
                 }
                 let run = Arc::new(AtomicBool::new(true));
                 map.insert(trigger, run.clone());
-                let hold = (interval_ms / 3).clamp(1, crate::logic::macros::TAP_HOLD_MS);
-                let _ = std::thread::Builder::new().name("wrath-macro-repeat".into()).spawn(move || {
-                    if delay_ms > 0 {
-                        std::thread::sleep(Duration::from_millis(delay_ms as u64));
-                    }
-                    let mut next = std::time::Instant::now();
-                    while run.load(Ordering::SeqCst) {
-                        for &k in &keys {
-                            send_key(k, true);
+                // One thread per key, so every key keeps its own tempo.
+                for (key, interval_ms) in keys {
+                    let run = run.clone();
+                    let hold = crate::logic::macros::tap_hold(interval_ms);
+                    let _ = std::thread::Builder::new().name("wrath-macro-repeat".into()).spawn(move || {
+                        if delay_ms > 0 {
+                            std::thread::sleep(Duration::from_millis(delay_ms as u64));
                         }
-                        std::thread::sleep(Duration::from_millis(hold as u64));
-                        for &k in keys.iter().rev() {
-                            send_key(k, false);
+                        let step = Duration::from_millis(interval_ms as u64);
+                        let mut next = std::time::Instant::now();
+                        while run.load(Ordering::SeqCst) {
+                            send_key(key, true);
+                            if hold > 0 {
+                                std::thread::sleep(Duration::from_millis(hold as u64));
+                            }
+                            send_key(key, false);
+                            next += step;
+                            let now = std::time::Instant::now();
+                            if next > now {
+                                std::thread::sleep(next - now);
+                            } else {
+                                next = now;
+                            }
                         }
-                        next += Duration::from_millis(interval_ms as u64);
-                        let now = std::time::Instant::now();
-                        if next > now {
-                            std::thread::sleep(next - now);
-                        } else {
-                            next = now;
-                        }
-                    }
-                });
+                    });
+                }
             }
             Repeat::Stop { trigger } => {
                 if let Some(run) = map.remove(&trigger) {

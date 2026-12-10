@@ -1050,5 +1050,11 @@ const d: Dict = {
   "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Пока ты держишь клавишу, она нажимается снова и снова с выбранной скоростью – игра видит только повторные нажатия.",
   "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Пока ты держишь клавишу-триггер, дополнительные клавиши нажимаются снова и снова с выбранной скоростью.",
   "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Макросы: новый режим «Спамить при удержании» – удерживай клавишу, и она (или другие клавиши) нажимается снова и снова, от 1 до 50 раз в секунду.",
+  "Speed per key": "Скорость для каждой клавиши",
+  "every": "каждые",
+  "Interval in ms": "Интервал в мс",
+  "All keys:": "Все клавиши:",
+  "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "При интервале меньше ~16 мс большинство игр не различает нажатия – они читают ввод раз за кадр (60 FPS ≈ 16 мс, 240 FPS ≈ 4 мс). Очень короткие интервалы также сильнее нагружают CPU.",
+  "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Спам-макросы: у каждой клавиши теперь своя скорость в мс – например, держишь P: F каждые 1 мс, G каждые 3 мс.",
 };
 export default d;

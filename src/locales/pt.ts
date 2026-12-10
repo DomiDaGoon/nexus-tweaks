@@ -1050,5 +1050,11 @@ const d: Dict = {
   "While you hold the key, it is pressed again and again at the chosen speed – the game only sees the spammed presses.": "Enquanto você segura a tecla, ela é pressionada várias vezes na velocidade escolhida – o jogo só vê as pressionadas repetidas.",
   "While you hold the trigger key, the extra keys are pressed again and again at the chosen speed.": "Enquanto você segura a tecla de ativação, as teclas extras são pressionadas várias vezes na velocidade escolhida.",
   "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.": "Macros: novo modo “Spammar enquanto segura” – segure uma tecla e ela (ou outras teclas) é pressionada sem parar, de 1 a 50 vezes por segundo.",
+  "Speed per key": "Velocidade por tecla",
+  "every": "a cada",
+  "Interval in ms": "Intervalo em ms",
+  "All keys:": "Todas as teclas:",
+  "Under ~16 ms most games can’t tell the presses apart – they read input once per frame (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Very short intervals also cost more CPU.": "Abaixo de ~16 ms a maioria dos jogos não diferencia as pressionadas – eles leem a entrada uma vez por quadro (60 FPS ≈ 16 ms, 240 FPS ≈ 4 ms). Intervalos muito curtos também usam mais CPU.",
+  "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.": "Macros de spam: cada tecla agora tem sua própria velocidade em ms – ex.: segurar P: F a cada 1 ms, G a cada 3 ms.",
 };
 export default d;

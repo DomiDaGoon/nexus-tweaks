@@ -9,6 +9,10 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "1.6.7",
+    items: [{ text: "Spam macros: every key now has its own speed in ms – e.g. hold P: F every 1 ms, G every 3 ms.", open: "macros" }],
+  },
+  {
     version: "1.6.6",
     items: [{ text: "Macros: new “Spam while held” mode – hold a key and it (or other keys) is pressed again and again, 1–50 times per second.", open: "macros" }],
   },
